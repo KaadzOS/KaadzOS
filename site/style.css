@@ -240,6 +240,9 @@ img { max-width: 100%; }
 .ascii-stage {
   position: relative;
   width: 100%;
+  /* The oversized identity wordmark is decorative; clip it instead of making
+     the whole page scroll sideways at mid-width viewports. */
+  overflow: hidden;
 }
 
 .ascii-hero {

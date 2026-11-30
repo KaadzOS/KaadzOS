@@ -11,6 +11,11 @@
   <meta property="og:title" content="KaadzOS Documentation">
   <meta property="og:description" content="The manual for KaadzOS: install, packs, theming, the APT archive, building and CI.">
   <meta property="og:image" content="https://kaadzos.pages.dev/shots/desktop.png">
+  <meta property="og:image:alt" content="The KaadzOS live session: Sway, Waybar and a pure-black AMOLED desktop">
+  <meta property="og:url" content="https://kaadzos.pages.dev/docs/">
+  <meta property="og:site_name" content="KaadzOS">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://kaadzos.pages.dev/docs/">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="/fonts/inter-tight-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/style.css">
@@ -42,7 +47,7 @@
       <span aria-hidden="true">/</span>
       <span aria-current="page">Documentation</span>
     </nav>
-    <p class="mono docs-bar-meta">Release 0.4.0 · Updated 21 Nov 2026</p>
+    <p class="mono docs-bar-meta">Release 0.4.0 · Updated 30 Nov 2026</p>
   </div>
 </div>
 
@@ -134,7 +139,7 @@
       </div>
     </nav>
 
-    <p class="mono docs-side-meta">KaadzOS 0.4.0<br>Updated 21 November 2026</p>
+    <p class="mono docs-side-meta">KaadzOS 0.4.0<br>Updated 30 November 2026</p>
   </aside>
 
   <article class="docs-article" id="docs-content">
@@ -578,6 +583,10 @@ kaadzos-bluetooth status</code></pre>
       <h2 id="search-title">Search</h2>
       <p><kbd>Super</kbd>+<kbd>D</kbd> runs <code>kaadzos-search</code>. It builds one TAB-separated list from desktop entries, recent files, the 200 newest files under <code>$HOME</code>, a bounded text-content index, settings pages, installed/available packs and a fixed command map, then passes the selected line to <code>fuzzel --dmenu</code>. The index lives in <code>~/.cache/kaadzos/search-content.tsv</code> and is built lazily with <code>ripgrep</code> from at most 2,000 text files (depth 6, 1 MiB per file). When fuzzel returns raw input because nothing matched, the helper makes one bounded <code>rg -F</code> pass and then opens DuckDuckGo Lite in <code>w3m</code> inside foot. <kbd>Super</kbd>+<kbd>Shift</kbd>+<kbd>D</kbd> keeps the plain launcher.</p>
       <p>The same exclusions as the filename scan apply, plus <code>.env</code>, <code>*.pem</code>, <code>*.key</code> and <code>id_rsa*</code>. Set <code>KAADZOS_SEARCH_NO_INDEX=1</code> to skip the content index, <code>KAADZOS_SEARCH_WEB=0</code> to disable the network fallback, or <code>KAADZOS_SEARCH_WEB_URL</code> to override the DuckDuckGo Lite prefix. Queries are URL-encoded with the base <code>python3</code> and never evaluated as shell.</p>
+      <aside class="note">
+        <p class="mono">Version note</p>
+        <p>The content index and web fallback landed on <code>main</code> after 0.4.0. The published 0.4.0 ISO ships the filename-only search; the next image will include this chapter as written.</p>
+      </aside>
 
       <div class="table-wrap">
         <table class="docs-table">
