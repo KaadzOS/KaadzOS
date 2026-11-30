@@ -576,7 +576,8 @@ kaadzos-bluetooth status</code></pre>
 
     <section id="search" aria-labelledby="search-title">
       <h2 id="search-title">Search</h2>
-      <p><kbd>Super</kbd>+<kbd>D</kbd> runs <code>kaadzos-search</code>. It builds one TAB-separated list from desktop entries, recent files, the 200 newest files under <code>$HOME</code>, settings pages, installed/available packs and a fixed command map, then passes the selected line to <code>fuzzel --dmenu</code>. <kbd>Super</kbd>+<kbd>Shift</kbd>+<kbd>D</kbd> keeps the plain launcher.</p>
+      <p><kbd>Super</kbd>+<kbd>D</kbd> runs <code>kaadzos-search</code>. It builds one TAB-separated list from desktop entries, recent files, the 200 newest files under <code>$HOME</code>, a bounded text-content index, settings pages, installed/available packs and a fixed command map, then passes the selected line to <code>fuzzel --dmenu</code>. The index lives in <code>~/.cache/kaadzos/search-content.tsv</code> and is built lazily with <code>ripgrep</code> from at most 2,000 text files (depth 6, 1 MiB per file). When fuzzel returns raw input because nothing matched, the helper makes one bounded <code>rg -F</code> pass and then opens DuckDuckGo Lite in <code>w3m</code> inside foot. <kbd>Super</kbd>+<kbd>Shift</kbd>+<kbd>D</kbd> keeps the plain launcher.</p>
+      <p>The same exclusions as the filename scan apply, plus <code>.env</code>, <code>*.pem</code>, <code>*.key</code> and <code>id_rsa*</code>. Set <code>KAADZOS_SEARCH_NO_INDEX=1</code> to skip the content index, <code>KAADZOS_SEARCH_WEB=0</code> to disable the network fallback, or <code>KAADZOS_SEARCH_WEB_URL</code> to override the DuckDuckGo Lite prefix. Queries are URL-encoded with the base <code>python3</code> and never evaluated as shell.</p>
 
       <div class="table-wrap">
         <table class="docs-table">

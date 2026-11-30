@@ -33,6 +33,11 @@ waybar
 foot
 xwayland
 fuzzel
+# Search: ripgrep builds the bounded text-content index and w3m is the
+# terminal-browser fallback for queries with no local match. Both are small,
+# daemon-free and keep the Spotlight-style helper useful without a GUI browser.
+ripgrep
+w3m
 mako-notifier
 grim
 xdg-utils

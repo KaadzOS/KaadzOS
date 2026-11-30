@@ -1,9 +1,14 @@
 #!/bin/sh
 # KaadzOS search. One fuzzel prompt over applications, recent files, a bounded
-# home scan, settings pages, packs and a small static command map. Candidates
-# are TAB-separated (kind, label, value); filenames are never evaluated, only
-# passed as argv to gio/xdg-open or a fixed command dispatch.
+# home scan, a bounded text-content index, settings pages, packs and a small
+# static command map. Candidates are TAB-separated (kind, label, value);
+# filenames are never evaluated, only passed as argv to gio/xdg-open or a fixed
+# command dispatch. fuzzel prints raw input when nothing matches; that string is
+# treated as a web query and opened in a terminal browser.
 set -eu
+
+tab=$(printf '\t')
+index=${KAADZOS_SEARCH_INDEX:-${XDG_CACHE_HOME:-$HOME/.cache}/kaadzos/search-content.tsv}
 
 have() {
   command -v "$1" >/dev/null 2>&1
@@ -100,6 +105,137 @@ file_candidates() {
       done
 }
 
+index_stale() {
+  [ -s "$index" ] || return 0
+  [ -n "$(find "$index" -mmin +1440 -print -quit 2>/dev/null)" ]
+}
+
+build_content_index() {
+  have rg || return 0
+  have python3 || return 0
+  case $index in
+    */*) mkdir -p "${index%/*}" 2>/dev/null || return 0 ;;
+  esac
+  tmp="$index.$$"
+  script="$tmp.py"
+  rm -f "$tmp" "$script"
+  cat > "$script" <<'PY'
+import json
+import os
+import sys
+
+out_path = sys.argv[1]
+home = sys.argv[2].rstrip('/')
+max_files = 2000
+max_words = 40
+files = {}
+seen = {}
+
+for raw in sys.stdin:
+    try:
+        event = json.loads(raw)
+    except Exception:
+        continue
+    if event.get('type') != 'match':
+        continue
+    data = event.get('data') or {}
+    path = (data.get('path') or {}).get('text') or ''
+    if not path.startswith(home + '/'):
+        continue
+    if any(ord(ch) < 32 or ord(ch) == 127 for ch in path):
+        continue
+    if path not in files:
+        if len(files) >= max_files:
+            continue
+        files[path] = []
+        seen[path] = set()
+    if len(files[path]) >= max_words:
+        continue
+    text = (data.get('lines') or {}).get('text') or ''
+    for word in text.split():
+        word = word.strip('_').lower()
+        if len(word) < 3 or not word.isalnum() or word in seen[path]:
+            continue
+        seen[path].add(word)
+        files[path].append(word)
+        if len(files[path]) >= max_words:
+            break
+
+with open(out_path, 'w', encoding='utf-8', errors='replace') as out:
+    for path, words in files.items():
+        if not words:
+            continue
+        label = os.path.basename(path) or path
+        if any(ord(ch) < 32 or ord(ch) == 127 for ch in label):
+            continue
+        out.write('Content\t%s — %s\t%s\n' % (label, ' '.join(words), path))
+PY
+  status=0
+  timeout 12 rg --json --hidden --max-depth 6 --max-filesize 1M \
+    --max-count 40 -o '[[:alnum:]_]{3,}' \
+    -g '!**/.ssh/**' -g '!**/.gnupg/**' -g '!**/.cache/**' \
+    -g '!**/node_modules/**' -g '!**/.git/**' -g '!**/Trash/**' \
+    -g '!**/keyrings/**' -g '!**/.mozilla/**' -g '!**/.thunderbird/**' \
+    -g '!**/google-chrome/**' -g '!**/chromium/**' -g '!**/BraveSoftware/**' \
+    -g '!**/*.pem' -g '!**/*.key' -g '!**/id_rsa*' \
+    -g '!**/.env' -g '!**/.env.*' \
+    "$HOME" 2>/dev/null | python3 "$script" "$tmp" "$HOME" || status=$?
+  rm -f "$script"
+  [ "$status" -eq 0 ] || { rm -f "$tmp"; return 0; }
+  if [ -s "$tmp" ]; then
+    mv -f "$tmp" "$index" 2>/dev/null || rm -f "$tmp"
+  else
+    rm -f "$tmp"
+  fi
+}
+
+content_candidates() {
+  if [ -n "${KAADZOS_SEARCH_NO_INDEX:-}" ]; then
+    return 0
+  fi
+  if index_stale; then
+    build_content_index || :
+  fi
+  [ -r "$index" ] || return 0
+  head -n 2000 "$index" 2>/dev/null | while IFS= read -r line; do
+    case $line in
+      Content"$tab"*"$tab"*) printf '%s\n' "$line" ;;
+    esac
+  done
+}
+
+content_search() {
+  query=$1
+  if [ -n "${KAADZOS_SEARCH_NO_INDEX:-}" ]; then
+    return 1
+  fi
+  have rg || return 1
+  have fuzzel || return 1
+  results=$(timeout 4 rg -l -F -i --hidden --max-depth 6 --max-filesize 1M \
+    -g '!**/.ssh/**' -g '!**/.gnupg/**' -g '!**/.cache/**' \
+    -g '!**/node_modules/**' -g '!**/.git/**' -g '!**/Trash/**' \
+    -g '!**/keyrings/**' -g '!**/.mozilla/**' -g '!**/.thunderbird/**' \
+    -g '!**/google-chrome/**' -g '!**/chromium/**' -g '!**/BraveSoftware/**' \
+    -g '!**/*.pem' -g '!**/*.key' -g '!**/id_rsa*' \
+    -g '!**/.env' -g '!**/.env.*' \
+    -- "$query" "$HOME" 2>/dev/null | head -n 100)
+  [ -n "$results" ] || return 1
+  choice=$(
+    printf '%s\n' "$results" | while IFS= read -r path; do
+      case $path in "$HOME"/*) ;; *) continue ;; esac
+      [ -f "$path" ] || continue
+      case $path in *[[:cntrl:]]*) continue ;; esac
+      printf 'Content\t%s\t%s\n' "${path##*/}" "$path"
+    done | fuzzel --dmenu --prompt "Content> " --lines 14 --width 72
+  ) || return 0
+  [ -n "$choice" ] || return 0
+  case $choice in
+    Content"$tab"*"$tab"*) dispatch "$choice" ;;
+    *) error "Search" "Unknown content result." ;;
+  esac
+  return 0
+}
+
 settings_candidates() {
   printf 'Setting\tAppearance\tappearance\n'
   printf 'Setting\tInput\tinput\n'
@@ -152,7 +288,7 @@ dispatch() {
         error "Search" "gio is not installed."
       fi
       ;;
-    File)
+    File|Content)
       if have xdg-open; then
         xdg-open "$value" >/dev/null 2>&1 || error "Search" "Could not open $value."
       else
@@ -188,6 +324,41 @@ dispatch() {
   esac
 }
 
+web_search() {
+  query=$1
+  [ -n "$query" ] || return 0
+  case $query in
+    -*) error "Search" "Refusing a query that starts with a dash."; return 0 ;;
+    *[[:cntrl:]]*) error "Search" "Refusing a query with control characters."; return 0 ;;
+  esac
+  if [ "${KAADZOS_SEARCH_WEB:-1}" = "0" ]; then
+    error "Search" "No local result. Web search is disabled."
+    return 0
+  fi
+  if ! have python3; then
+    error "Search" "python3 is required for web search."
+    return 0
+  fi
+  encoded=$(python3 -c 'import sys, urllib.parse; print(urllib.parse.quote(sys.argv[1], safe=""))' "$query") || {
+    error "Search" "Could not encode the web query."
+    return 0
+  }
+  base=${KAADZOS_SEARCH_WEB_URL:-https://lite.duckduckgo.com/lite/?q=}
+  url="${base}${encoded}"
+  if have foot; then
+    for browser in w3m lynx links; do
+      if have "$browser"; then
+        exec foot -T "Web: $query" -e "$browser" "$url"
+      fi
+    done
+  fi
+  if have xdg-open; then
+    xdg-open "$url" >/dev/null 2>&1 || error "Search" "Could not open the web search."
+    return 0
+  fi
+  error "Search" "No terminal browser is installed."
+}
+
 if ! have fuzzel; then
   error "Search" "fuzzel is not installed."
   exit 1
@@ -198,6 +369,7 @@ choice=$(
     desktop_candidates
     recent_candidates
     file_candidates
+    content_candidates
     settings_candidates
     pack_candidates
     command_candidates
@@ -205,4 +377,17 @@ choice=$(
 ) || exit 0
 
 [ -n "$choice" ] || exit 0
-dispatch "$choice"
+case $choice in
+  App"$tab"*|File"$tab"*|Content"$tab"*|Setting"$tab"*|Pack"$tab"*|Command"$tab"*)
+    dispatch "$choice"
+    ;;
+  *"$tab"*)
+    error "Search" "Unknown candidate."
+    exit 2
+    ;;
+  *)
+    if ! content_search "$choice"; then
+      web_search "$choice"
+    fi
+    ;;
+esac
