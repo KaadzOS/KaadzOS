@@ -1,10 +1,10 @@
 /* KaadzOS website — hand-authored editorial stylesheet.
    Pure black, pure white, one grotesk. No cards, no decoration that does not
-   carry information. Three React Bits accents (an ASCII gradient at the top, a
-   flowing pack menu and a dashed-path wordmark above the footer) sit beside a
-   hand-authored waypoint field behind the download chapter. They are mounted
-   by src/main.jsx and degrade to the static markup in index.html when
-   JavaScript is unavailable. */
+   carry information. React Bits accents (ASCII hero gradient, ScrollExpand
+   framebuffer reveal, PixelTransition installer preview, FlowingMenu packs,
+   GradualBlur reading horizon and TechText footer) sit beside a hand-authored
+   waypoint field behind the download chapter. They are mounted by src/main.jsx
+   and degrade to the static markup in index.html when JavaScript is off. */
 
 @font-face {
   font-family: "Inter Tight";
@@ -386,6 +386,13 @@ h1 .serif {
   margin: 0;
   border-top: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
+  background: var(--black);
+}
+
+.shot-stage {
+  position: relative;
+  width: 100%;
+  background: var(--black);
 }
 
 .shot picture { display: block; }
@@ -395,6 +402,18 @@ h1 .serif {
   width: 100%;
   height: auto;
   background: var(--black);
+}
+
+.shot-expand .scroll-expand__media {
+  height: 100%;
+  object-fit: cover;
+}
+
+.shot-expand .scroll-expand__hint {
+  bottom: clamp(10px, 2.6%, 24px);
+  color: var(--grey);
+  font-size: 0.66rem;
+  letter-spacing: 0.14em;
 }
 
 .shot figcaption {
@@ -526,6 +545,77 @@ code {
   line-height: 1.46;
   letter-spacing: -0.01em;
   color: var(--ink);
+}
+
+/* ----------------------------------------------------- desktop specimen */
+.desktop-specimen {
+  margin-top: clamp(28px, 4vw, 48px);
+  border: 1px solid var(--line);
+  background: var(--black);
+}
+
+.desktop-specimen__frame img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.desktop-specimen .desktop-specimen__card {
+  width: 100%;
+  border-radius: 0;
+  background: var(--black);
+  cursor: pointer;
+}
+
+.desktop-specimen .desktop-specimen__card:focus-visible {
+  outline: 2px solid var(--white);
+  outline-offset: -3px;
+}
+
+.desktop-specimen__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 20px;
+  padding: 10px 14px;
+  border-top: 1px solid var(--line);
+}
+
+.desktop-specimen__caption {
+  margin: 0;
+  font-size: 0.64rem;
+  color: var(--grey);
+}
+
+.desktop-specimen__switch {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.desktop-specimen__btn {
+  padding: 6px 10px;
+  border: 1px solid var(--line-strong);
+  background: var(--black);
+  color: var(--grey);
+  font-size: 0.58rem;
+  letter-spacing: 0.12em;
+  line-height: 1;
+  cursor: pointer;
+  transition: none;
+}
+
+.desktop-specimen__btn:hover,
+.desktop-specimen__btn:focus-visible {
+  border-color: var(--white);
+  color: var(--white);
+}
+
+.desktop-specimen__btn.is-active {
+  border-color: var(--white);
+  background: var(--white);
+  color: var(--black);
 }
 
 /* ----------------------------------------------------------------- packs */

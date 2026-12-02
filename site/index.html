@@ -83,17 +83,19 @@
   </div>
 
   <figure class="shot">
-    <picture>
-      <source type="image/avif"
-              srcset="/shots/desktop-640.avif 640w, /shots/desktop.avif 1280w"
-              sizes="100vw">
-      <source type="image/webp"
-              srcset="/shots/desktop-640.webp 640w, /shots/desktop.webp 1280w"
-              sizes="100vw">
-      <img src="/shots/desktop.png"
-           alt="The KaadzOS live session: Sway with Waybar, a floating terminal and the AMOLED black wallpaper"
-           width="1280" height="800" loading="lazy" decoding="async">
-    </picture>
+    <div class="shot-stage" id="shot-expand">
+      <picture>
+        <source type="image/avif"
+                srcset="/shots/desktop-640.avif 640w, /shots/desktop.avif 1280w"
+                sizes="100vw">
+        <source type="image/webp"
+                srcset="/shots/desktop-640.webp 640w, /shots/desktop.webp 1280w"
+                sizes="100vw">
+        <img src="/shots/desktop.png"
+             alt="The KaadzOS live session: Sway with Waybar, a floating terminal and the AMOLED black wallpaper"
+             width="1280" height="800" loading="lazy" decoding="async">
+      </picture>
+    </div>
     <figcaption class="mono shell shot-caption">
       <span>Fig. 01 — KaadzOS live session, captured from the QEMU framebuffer by CI. Not staged. The run fails on any Sway warning.</span>
       <span class="shot-verified">Last verified · 2026-11-21 · BIOS + UEFI</span>
@@ -158,6 +160,17 @@
             <dd>Debian's signed shim and GRUB ship in the image, so the installed system boots with Secure Boot enabled. The live USB still needs it off.</dd>
           </div>
         </dl>
+
+        <div class="desktop-specimen" id="desktop-specimen">
+          <div class="desktop-specimen__frame">
+            <img src="/shots/installer-welcome.png"
+                 alt="Calamares welcome screen in KaadzOS's pure-black AMOLED branding"
+                 width="1600" height="900" loading="lazy" decoding="async">
+          </div>
+          <div class="desktop-specimen__bar">
+            <p class="mono desktop-specimen__caption">Fig. 02 — Calamares branding rendered from <code>theme/palette</code>.</p>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -407,6 +420,7 @@ sudo dd if=KaadzOS-trixie-amd64.iso \
 </footer>
 
 <p class="mono pack-status" id="pack-copy-status" role="status" aria-live="polite"></p>
+<div id="page-blur" aria-hidden="true"></div>
 
 </body>
 </html>
