@@ -409,8 +409,27 @@ h1 .serif {
   object-fit: cover;
 }
 
+.shot-expand__eyebrow {
+  max-width: 100%;
+  font-size: clamp(0.48rem, 1.4vw, 0.7rem);
+  color: var(--ink);
+  letter-spacing: clamp(0.06em, 0.24vw, 0.16em);
+}
+
+.shot-expand__heading {
+  font-weight: 760;
+  letter-spacing: -0.045em;
+}
+
+.shot-expand__heading .serif {
+  font-family: var(--serif);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+}
+
 .shot-expand .scroll-expand__hint {
-  bottom: clamp(10px, 2.6%, 24px);
+  bottom: clamp(12px, 4%, 28px);
   color: var(--grey);
   font-size: 0.66rem;
   letter-spacing: 0.14em;

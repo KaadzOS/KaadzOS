@@ -41,6 +41,7 @@ const ScrollExpand = ({
   holdDistance = 0.35,
   smoothing = 0.1,
   overlayScrim = 0.45,
+  restScrim = 0,
   stageAspect = 0,
   stickyTop = 0,
   showFrame = false,
@@ -59,12 +60,17 @@ const ScrollExpand = ({
   const titleRef = useRef(null);
   const overlayRef = useRef(null);
   const scrimRef = useRef(null);
+  const restScrimRef = useRef(null);
   const hintRef = useRef(null);
   const borderBoxRef = useRef(null);
   const borderTopRef = useRef(null);
   const borderBottomRef = useRef(null);
   const borderLeftRef = useRef(null);
   const borderRightRef = useRef(null);
+  const cornerTLRef = useRef(null);
+  const cornerTRRef = useRef(null);
+  const cornerBLRef = useRef(null);
+  const cornerBRRef = useRef(null);
   const stageSizeRef = useRef({ width: 0, height: 0 });
 
   const propsRef = useRef({});
@@ -78,6 +84,7 @@ const ScrollExpand = ({
     holdDistance,
     smoothing,
     overlayScrim,
+    restScrim,
     stageAspect,
     stickyTop,
     showFrame,
@@ -108,19 +115,42 @@ const ScrollExpand = ({
       const iyPx = (iy / 100) * stageH;
       const sx = w / 100;
       const sy = h / 100;
-      borderBoxRef.current.style.opacity = `${1 - 0.55 * e}`;
+      borderBoxRef.current.style.opacity = `${1 - 0.5 * e}`;
       if (borderTopRef.current) borderTopRef.current.style.transform = `translate3d(0, ${iyPx}px, 0) scaleX(${sx})`;
       if (borderBottomRef.current) borderBottomRef.current.style.transform = `translate3d(0, ${-iyPx}px, 0) scaleX(${sx})`;
       if (borderLeftRef.current) borderLeftRef.current.style.transform = `translate3d(${ixPx}px, 0, 0) scaleY(${sy})`;
       if (borderRightRef.current) borderRightRef.current.style.transform = `translate3d(${-ixPx}px, 0, 0) scaleY(${sy})`;
+
+      const cornerFade = 1 - smoothstep(0.65, 1, e);
+      if (cornerTLRef.current) {
+        cornerTLRef.current.style.opacity = `${cornerFade}`;
+        cornerTLRef.current.style.transform = `translate3d(${ixPx}px, ${iyPx}px, 0)`;
+      }
+      if (cornerTRRef.current) {
+        cornerTRRef.current.style.opacity = `${cornerFade}`;
+        cornerTRRef.current.style.transform = `translate3d(${-ixPx}px, ${iyPx}px, 0)`;
+      }
+      if (cornerBLRef.current) {
+        cornerBLRef.current.style.opacity = `${cornerFade}`;
+        cornerBLRef.current.style.transform = `translate3d(${ixPx}px, ${-iyPx}px, 0)`;
+      }
+      if (cornerBRRef.current) {
+        cornerBRRef.current.style.opacity = `${cornerFade}`;
+        cornerBRRef.current.style.transform = `translate3d(${-ixPx}px, ${-iyPx}px, 0)`;
+      }
+    }
+
+    if (restScrimRef.current) {
+      const veil = 1 - smoothstep(0.06, 0.72, p);
+      restScrimRef.current.style.opacity = `${c.restScrim * veil}`;
     }
 
     if (scrimRef.current) scrimRef.current.style.opacity = `${c.overlayScrim * e}`;
 
     if (titleRef.current) {
-      const out = smoothstep(0.4, 0.88, p);
+      const out = smoothstep(0.18, 0.74, p);
       titleRef.current.style.opacity = `${1 - out}`;
-      titleRef.current.style.transform = `translate3d(0, ${-28 * out}px, 0) scale(${1 + 0.06 * out})`;
+      titleRef.current.style.transform = `translate3d(0, ${-32 * out}px, 0) scale(${1 + 0.05 * out})`;
     }
 
     if (hintRef.current) {
@@ -180,7 +210,7 @@ const ScrollExpand = ({
           ? `${stageH}px`
           : `${stageH * (1 + Math.max(0, c.scrollDistance) + Math.max(0, c.holdDistance))}px`;
 
-      stage.style.setProperty('--se-title-size', `${clamp(stageW * 0.075, 20, 84)}px`);
+      stage.style.setProperty('--se-title-size', `${clamp(stageW * 0.065, 22, 76)}px`);
     };
 
     const readProgress = () => {
@@ -188,8 +218,8 @@ const ScrollExpand = ({
       if (!c.enabled || reduceMotion) return 1;
       if (compactScroll && c.useWindowScroll) {
         const rect = track.getBoundingClientRect();
-        const startY = window.innerHeight * 0.85;
-        const endY = Math.max(c.stickyTop + 16, window.innerHeight * 0.34);
+        const startY = window.innerHeight * 0.88;
+        const endY = Math.max(c.stickyTop + 16, window.innerHeight * 0.3);
         return clamp((startY - rect.top) / Math.max(1, startY - endY), 0, 1);
       }
       const span = stageH * Math.max(0.01, c.scrollDistance);
@@ -309,6 +339,7 @@ const ScrollExpand = ({
         <div ref={stageRef} className="scroll-expand__stage">
           <div ref={frameRef} className="scroll-expand__frame">
             {media}
+            {restScrim > 0 ? <div ref={restScrimRef} className="scroll-expand__rest-scrim" /> : null}
             <div ref={scrimRef} className="scroll-expand__scrim" />
             {children ? (
               <div ref={overlayRef} className="scroll-expand__overlay">
@@ -322,6 +353,10 @@ const ScrollExpand = ({
               <span ref={borderBottomRef} className="scroll-expand__edge scroll-expand__edge--bottom" />
               <span ref={borderLeftRef} className="scroll-expand__edge scroll-expand__edge--left" />
               <span ref={borderRightRef} className="scroll-expand__edge scroll-expand__edge--right" />
+              <span ref={cornerTLRef} className="scroll-expand__corner scroll-expand__corner--tl" />
+              <span ref={cornerTRRef} className="scroll-expand__corner scroll-expand__corner--tr" />
+              <span ref={cornerBLRef} className="scroll-expand__corner scroll-expand__corner--bl" />
+              <span ref={cornerBRRef} className="scroll-expand__corner scroll-expand__corner--br" />
             </div>
           ) : null}
           {title ? (

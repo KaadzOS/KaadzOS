@@ -55,6 +55,14 @@
   -webkit-user-drag: none;
 }
 
+.scroll-expand__rest-scrim {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse 75% 75% at 50% 50%, rgba(0, 0, 0, 0.78), rgba(0, 0, 0, 0.48));
+  will-change: opacity;
+}
+
 .scroll-expand__hairlines {
   position: absolute;
   inset: 0;
@@ -63,7 +71,7 @@
 
 .scroll-expand__edge {
   position: absolute;
-  background: rgba(255, 255, 255, 0.28);
+  background: rgba(255, 255, 255, 0.24);
   will-change: transform;
 }
 
@@ -99,6 +107,41 @@
   transform-origin: right center;
 }
 
+.scroll-expand__corner {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  will-change: transform, opacity;
+}
+
+.scroll-expand__corner--tl {
+  top: 0;
+  left: 0;
+  border-top: 1px solid #fff;
+  border-left: 1px solid #fff;
+}
+
+.scroll-expand__corner--tr {
+  top: 0;
+  right: 0;
+  border-top: 1px solid #fff;
+  border-right: 1px solid #fff;
+}
+
+.scroll-expand__corner--bl {
+  bottom: 0;
+  left: 0;
+  border-bottom: 1px solid #fff;
+  border-left: 1px solid #fff;
+}
+
+.scroll-expand__corner--br {
+  bottom: 0;
+  right: 0;
+  border-bottom: 1px solid #fff;
+  border-right: 1px solid #fff;
+}
+
 .scroll-expand__scrim {
   position: absolute;
   inset: 0;
@@ -124,17 +167,18 @@
   position: absolute;
   inset: 0;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
+  gap: 0.35em;
   margin: 0;
   padding: 0 6%;
   text-align: center;
   font-size: var(--se-title-size);
   font-weight: 700;
-  letter-spacing: -0.03em;
-  line-height: 1;
+  letter-spacing: -0.04em;
+  line-height: 0.94;
   color: #fff;
-  text-shadow: 0 2px 24px rgba(0, 0, 0, 0.45);
   pointer-events: none;
   will-change: opacity, transform;
 }
@@ -149,7 +193,7 @@
   font-size: 0.68rem;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.58);
+  color: rgba(255, 255, 255, 0.62);
   pointer-events: none;
   will-change: opacity, transform;
 }
@@ -164,6 +208,8 @@
   }
 
   .scroll-expand__hairlines,
+  .scroll-expand__rest-scrim,
+  .scroll-expand__title,
   .scroll-expand__hint {
     display: none;
   }

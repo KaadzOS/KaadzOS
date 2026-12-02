@@ -52,16 +52,25 @@ if (shotMount) {
       alt="The KaadzOS live session: Sway with Waybar, a floating terminal and the AMOLED black wallpaper"
       width={1280}
       height={800}
+      title={
+        <>
+          <span className="mono shot-expand__eyebrow">QEMU Framebuffer · 1280×800</span>
+          <span className="shot-expand__heading">
+            Captured <em className="serif">live.</em>
+          </span>
+        </>
+      }
       scrollHint="Scroll to expand · Fig. 01"
-      startWidth={82}
-      startHeight={82}
+      startWidth={48}
+      startHeight={62}
       startRadius={0}
       endRadius={0}
-      mediaZoom={0.82}
-      scrollDistance={0.55}
-      holdDistance={0.04}
+      mediaZoom={1.2}
+      scrollDistance={1}
+      holdDistance={0.16}
       smoothing={0.09}
       overlayScrim={0}
+      restScrim={0.68}
       stageAspect={16 / 10}
       stickyTop={56}
       showFrame
