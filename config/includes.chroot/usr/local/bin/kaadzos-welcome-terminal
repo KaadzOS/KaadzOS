@@ -1,6 +1,70 @@
 #!/bin/sh
-# Print the live-session welcome text in the autostarted terminal, then hand
-# the terminal to the user's shell. A terminal emulator does not print the
-# login MOTD, so this keeps the installer shortcut visible after Sway starts.
-cat /etc/motd 2>/dev/null || true
+# Print the AMOLED-shaded KaadzOS banner, live session telemetry and shortcuts
+# in the autostarted welcome terminal, then hand off to the user's shell.
+set -u
+
+if [ -t 1 ]; then
+  ESC=$(printf '\033')
+  W="${ESC}[97m"
+  S="${ESC}[37m"
+  D="${ESC}[90m"
+  R="${ESC}[0m"
+
+  os_name="KaadzOS 0.4 (trixie)"
+  if [ -r /etc/os-release ]; then
+    parsed_os=$(awk -F= '/^PRETTY_NAME=/ { gsub(/^"|"$/, "", $2); print $2; exit }' /etc/os-release 2>/dev/null || true)
+    [ -n "$parsed_os" ] && os_name="$parsed_os"
+  fi
+
+  kernel=$(uname -r 2>/dev/null || printf 'linux')
+  arch=$(uname -m 2>/dev/null || printf 'amd64')
+  mem_info=$(awk '
+    /^MemTotal:/ { t = $2 }
+    /^MemAvailable:/ { a = $2 }
+    END {
+      if (t > 0) {
+        printf "%d MiB / %d MiB", int((t - a) / 1024), int(t / 1024)
+      }
+    }
+  ' /proc/meminfo 2>/dev/null || true)
+  [ -n "$mem_info" ] || mem_info="live"
+
+  pack_count=0
+  for p in /usr/share/kaadzos/packs/*.pack; do
+    [ -e "$p" ] && pack_count=$((pack_count + 1))
+  done
+  [ "$pack_count" -gt 0 ] || pack_count=16
+
+  rule="  ${D}──────────────────────────────────────────────────────────────────────────────────────────${R}"
+
+  printf '\n'
+  printf '%s\n' "  ${W}▄▄▄▄   ▄▄▄▄   ▄▄▄▄▄▄▄▄▄    ▄▄▄▄▄▄▄▄▄   ▄▄▄▄▄▄▄▄▄▄   ▄▄▄▄▄▄▄▄▄▄    ▄▄▄▄▄▄▄▄▄    ▄▄▄▄▄▄▄▄▄▄ ${R}"
+  printf '%s\n' "  ${W}███${S}▓${D}│  ${W}███${S}▓${D}│ ${W}███${S}▓${D}┌─ ${W}███${S}▓${D}┐ ${W}███${S}▓${D}┌─ ${W}███${S}▓${D}┐ ${W}███${S}▓${D}┌─ ${W}███${S}▓${D}┐ ${S}▓${W}███${D}┌─ ${S}▓${W}███${D}│ ${W}▄${S}▓${W}█${S}▓${D}┌─ ${W}███${S}▓${D}┐ ${W}▄██${S}▓${D}┌─ ${W}███${S}▓${D}│${R}"
+  printf '%s\n' "  ${W}████▄▄▄██▀${D}┌┘ ${W}███${S}▓${D}│${W}▄▄████${D}│ ${W}███${S}▓${D}│${W}▄▄████${D}│ ${W}███${S}▓${D}│  ${W}████${D}│  ${W}▄▄▄▄▄▄██${S}▓ ${D}┘ ${W}███${S}▓${D}│  ${W}████${D}│ ${W}▀███▄▄▄▄▄ ${D}─┘${R}"
+  printf '%s\n' "  ${W}███${S}▓${D}┌─ ${W}███▄${D}┐ ${W}███${S}▓${D}├─ ${W}████${D}│ ${W}███${S}▓${D}├─ ${W}████${D}│ ${W}███${S}▓${D}│  ${W}███${S}▓${D}│ ${S}▓${W}███${D}┌─ ${W}▄▄▄▄${D}┐ ${W}███${S}▓${D}│  ${W}███${S}▓${D}│ ${W}▄▄▄▄${D}┌─ ${W}███${S}▓${D}│${R}"
+  printf '%s\n' "  ${S}▓${W}██${S}▓${D}│  ${S}▓${W}██${S}▓${D}│ ${S}▓${W}██${S}▓${D}│  ${S}▓${W}██${S}▓${D}│ ${S}▓${W}██${S}▓${D}│  ${S}▓${W}██${S}▓${D}│ ${S}▓${W}███▄▄▄█${S}▓${D}┌─┘ ${W}████▄▄▄███${S}▓${D}│ └${S}▓${W}██▄▄▄█${S}▓${D}┌─┘ ${S}▓${W}███▄▄▄██${S}▓${D}┌┘${R}"
+  printf '%s\n' "   ${D}───┘   ───┘  ───┘   ───┘  ───┘   ───┘  ────────┘    ──────────┘   ───────┘    ─────────┘ ${R}"
+  printf '\n'
+  printf '  %s%s%s %s· %s · Sway / Wayland · AMOLED%s\n' "$W" "$os_name" "$R" "$D" "$arch" "$R"
+  printf '%s\n' "$rule"
+  printf '  %s%-9s%s %s%-34s%s %s%-9s%s %s%s%s\n' \
+    "$W" "OS" "$R" "$S" "$os_name" "$R" "$W" "Kernel" "$R" "$S" "$kernel" "$R"
+  printf '  %s%-9s%s %s%-34s%s %s%-9s%s %s%s%s\n' \
+    "$W" "Session" "$R" "$S" "Sway + Waybar + foot + fuzzel" "$R" "$W" "Memory" "$R" "$S" "$mem_info" "$R"
+  printf '  %s%-9s%s %s%-34s%s %s%-9s%s %s%s%s\n' \
+    "$W" "Theme" "$R" "$S" "AMOLED (#000000 / #ffffff)" "$R" "$W" "Packs" "$R" "$S" "$pack_count on-demand (kaadzos)" "$R"
+  printf '%s\n' "$rule"
+  printf '  %s%-9s%s %sSway + Waybar + foot (AMOLED palette). Super is the modifier.%s\n' "$W" "Desktop" "$R" "$S" "$R"
+  printf '  %s%-9s%s %sSuper+d search · Super+Shift+d apps · Super+Return term · Super+Shift+x lock%s\n' "$W" "Launcher" "$R" "$S" "$R"
+  printf '  %s%-9s%s %skaadzos list | kaadzos add dev  (Super+a opens the pack menu)%s\n' "$W" "Packs" "$R" "$S" "$R"
+  printf '  %s%-9s%s %sSuper+Shift+s control · Super+, settings · Super+Shift+p packages%s\n' "$W" "System" "$R" "$S" "$R"
+  printf '  %s%-9s%s %sPrint full shot · Shift+Print region · Super+Print record MP4%s\n' "$W" "Media" "$R" "$S" "$R"
+  printf '  %s%-9s%s %sGNOME Web, Thunar, Mousepad, imv, zathura%s\n' "$W" "Apps" "$R" "$S" "$R"
+  printf '  %s%-9s%s %sSuper+i launches Calamares · or click Install in Waybar%s\n' "$W" "Install" "$R" "$W" "$R"
+  printf '\n'
+  printf '  %shttps://github.com/KaadzOS/KaadzOS%s\n\n' "$D" "$R"
+else
+  cat /etc/motd 2>/dev/null || true
+fi
+
 exec "${SHELL:-/bin/sh}"
