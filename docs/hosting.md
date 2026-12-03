@@ -229,14 +229,15 @@ verification steps are in
   path from R2; object misses at a directory-style prefix return a generated
   index of the files and subdirectories beneath it. R2 Public Access is
   disabled.
-- GitHub Releases: `v0.4.0` (21 Nov 2026), the daily-driver release published by
-  CI from tag `v0.4.0` after the full validation matrix. Exact run and asset
-  evidence is recorded in `AGENTS.md`.
+- GitHub Releases: `v0.5.0` (3 Dec 2026), the search and editorial-installer
+  release published by CI from tag `v0.5.0` after the full validation matrix.
+  Exact run and asset evidence is recorded in `AGENTS.md`.
   Assets: the ISO, its checksum, a detached signature and the archive public
-  keyring; the ISO is mirrored under `releases/v0.4.0/`.
-  The `v0.3.0`, `v0.2.1`, `v0.2.0` and `v0.1.0` releases remain available.
+  keyring; the ISO is mirrored under `releases/v0.5.0/`.
+  The `v0.4.0`, `v0.3.0`, `v0.2.1`, `v0.2.0` and `v0.1.0` releases remain
+  available.
 - The optional APT archive is live at https://iso.kaadzos.pages.dev/apt for
-  `trixie main amd64`. The current package is `kaadzos-pack-defs` 0.4.0; its
+  `trixie main amd64`. The current package is `kaadzos-pack-defs` 0.5.0; its
   `Packages` SHA-256 and publication evidence are recorded in `AGENTS.md`. The
   `InRelease` signature verifies against the archive key (fingerprint
   `7FC3 1B27 E931 570B 2D8C 3E42 9A4F 8D9E 9D5B 0C7A`). The keyring, source
