@@ -512,6 +512,8 @@ apt=git curl wget build-essential make cmake python3 python3-venv nodejs npm neo
         <li><strong>Summary, then install.</strong> The partition bars are monochrome: a build hook rewrites Calamares' hardcoded Breeze colours to same-length greys. The progress page uses a pre-rendered AMOLED slide rather than a QML scene, so the first frame is black and the text cannot race rendering.</li>
       </ol>
 
+      <p>The installer chrome follows the same editorial rules as this website: true-black fields, square controls, hairline borders, Inter Tight labels, muted sidebar steps and a white primary action. Forms, menus, tables and scrollbars have explicit AMOLED states, so Calamares' default rounded grey chrome is not visible. The welcome image uses one hairline and a waypoint dot, matching the flat artwork elsewhere.</p>
+
       <p>During the copy, Calamares unpacks the squashfs with <code>unsquashfs</code> and <code>rsync</code>, purges live-only packages before generating the initramfs, removes the live NOPASSWD sudo rule and CI configuration, writes the bootloader, and enables <code>greetd</code> for the installed system.</p>
 
       <h3 id="install-first-boot">The installed system</h3>
@@ -791,7 +793,7 @@ apt-cache policy kaadzos-pack-defs</code></pre>
 sh theme/generate.sh</code></pre>
       </figure>
 
-      <p>The script writes Sway, Waybar, foot, fuzzel, mako, swaylock, GTK3/4, Qt6ct, the wallpaper, the virtual-console palette, the Plymouth splash and the Calamares branding. The boot-menu artwork and overrides are hand-authored from the same values. If Python and Pillow are available, the script also regenerates the raster artwork and the install slide; otherwise the committed PNGs are kept, so a machine without Python still builds a complete image.</p>
+      <p>The script writes Sway, Waybar, foot, fuzzel, mako, swaylock, GTK3/4, Qt6ct, the wallpaper, the virtual-console palette, the Plymouth splash and the Calamares branding, including its QSS. The boot-menu artwork and overrides are hand-authored from the same values. If Python and Pillow are available, the script also regenerates the raster artwork and the install slide; otherwise the committed PNGs are kept, so a machine without Python still builds a complete image.</p>
 
       <h3 id="theming-type">Typography</h3>
       <p>The UI face is Inter Tight, the same variable family as this website. Debian's <code>fonts-inter</code> package ships Inter and InterDisplay but not Inter Tight, so the variable TTFs are vendored under <code>config/includes.chroot/usr/share/fonts/truetype/kaadzos/</code> with their OFL licence, and <code>KAADZ_FONT_UI="Inter Tight"</code> is wired through every generated config. JetBrains Mono remains the terminal and code face, and DejaVu Sans is the fallback. The Calamares stylesheet names the family directly because the installer runs as root without the live user's font configuration.</p>
@@ -800,7 +802,7 @@ sh theme/generate.sh</code></pre>
       <p>All OS artwork is flat: the wallpaper, the installer welcome and slide imagery, the boot-menu <code>splash.svg</code> and the Plymouth background are true black with hairline contour lines and waypoint dots only. There are no gradient washes or glows, and the generated GTK CSS flattens Adwaita's headerbar and button gradient overlays. The raster pieces are committed, so a build without Python still produces the complete, identical look.</p>
 
       <h3 id="theming-installer">Installer surfaces</h3>
-      <p>Two Calamares surfaces are not palette-configurable and are neutralised explicitly. The locale map is converted to neutral greys at load time by <code>kaadzos-calamares-map.so</code>, with alpha preserved for timezone hit-testing. A build hook rewrites the hardcoded Breeze partition colours — the existing, new and unknown-disklabel fills — to same-length greys, and fails the build if Calamares ever changes those strings. A Calamares upgrade therefore cannot silently reintroduce a colour bar into the Summary or Location pages.</p>
+      <p>The generated QSS uses the same editorial language as this website: pure-black fields, square corners, hairline borders, Inter Tight labels, muted sidebar steps and a white default action. Forms, menus, lists and scrollbars have explicit states, and the product mark is a flat square frame with a white K. Two Calamares surfaces are not palette-configurable and are neutralised explicitly. The locale map is converted to neutral greys at load time by <code>kaadzos-calamares-map.so</code>, with alpha preserved for timezone hit-testing. A build hook rewrites the hardcoded Breeze partition colours — the existing, new and unknown-disklabel fills — to same-length greys, and fails the build if Calamares ever changes those strings. A Calamares upgrade therefore cannot silently reintroduce a colour bar into the Summary or Location pages.</p>
 
       <p>The website is a separate design system sharing the same black-and-white editorial language. The palette governs the OS surfaces, not the site.</p>
     </section>

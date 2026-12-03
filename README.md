@@ -164,6 +164,8 @@ Phase 5 adds a Calamares installer. It does not debootstrap: it unpacks the live
 
 On the live desktop, launch it from the **Install** button in Waybar, with `$mod+i`, or by running `kaadzos-install` in a terminal. Do not run the raw `calamares` binary: it refuses to run as a normal user, and `sudo calamares` bypasses the wrapper that supplies `-c /etc/calamares` and preserves the Wayland environment.
 
+The installer chrome is generated from the same palette as the desktop: true-black fields, square controls, hairline borders, Inter Tight labels, muted sidebar steps and a white primary action. Forms, menus, tables and scrollbars have explicit AMOLED states, and the launcher uses the KaadzOS mark rather than Calamares' generic icon.
+
 `install-test` runs the whole thing unattended in QEMU: it creates a sparse 12 GB disk, drives Calamares with synthetic Sway clicks and `wtype`, powers off, then boots the installed disk *without* the ISO and asserts the markers that matter — `KAADZOS_MODE installed`, `KAADZOS_FIRSTBOOT_DONE`, `KAADZOS_LIVE_SUDOERS_ABSENT`, `KAADZOS_CALAMARES_ABSENT` — plus the same `swaynag` gate as the live boot.
 
 The installed login is greetd plus tuigreet. `kaadzos-install-finalize` pins VT 7, keeps the AMOLED white/grey theme, adds the `KaadzOS` greeting and uses the same `%a %d %b  %H:%M` clock format as Waybar. tuigreet draws in the Linux VT font, so Inter Tight cannot be used there; a proportional font would need a compositor greeter, and the image deliberately keeps the smaller TUI path. The install test requires `KAADZOS_GREETER_OK`.
