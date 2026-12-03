@@ -654,113 +654,160 @@ slideshow:
     - "slide-install.png"
 
 style:
-    SidebarBackground:        "${KAADZ_BG_ALT}"
-    SidebarText:              "${KAADZ_FG}"
-    SidebarTextCurrent:       "${KAADZ_BG}"
-    SidebarBackgroundCurrent: "${KAADZ_ACCENT}"
+    SidebarBackground:        "${KAADZ_BG}"
+    SidebarText:              "${KAADZ_FG_MUTED}"
+    SidebarTextCurrent:       "${KAADZ_FG}"
+    SidebarBackgroundCurrent: "${KAADZ_SURFACE}"
 
 uploadServer:
     type: "none"
 BRAND
 
 cat > "$cal_brand/stylesheet.qss" <<QSS
-/* KaadzOS Calamares stylesheet (generated from theme/palette). */
+/* KaadzOS Calamares stylesheet (generated from theme/palette).
+   Editorial Qt styling: true black, white type, square corners and hairline
+   rules, matching site/style.css. No cards, gradients or coloured chrome. */
 
 QWidget {
     background-color: ${KAADZ_BG};
     color: ${KAADZ_FG};
     /* The whole installer speaks the website's Inter Tight, independent of
-       root's Qt configuration. */
+       root's Qt configuration; fontconfig supplies DejaVu Sans if needed. */
     font-family: "${KAADZ_FONT_UI}";
+    font-size: ${KAADZ_FONT_SIZE}pt;
     selection-background-color: ${KAADZ_ACCENT};
-    selection-color: ${KAADZ_BG};
+    selection-color: ${KAADZ_URGENT_FG};
 }
 
-QMainWindow, QDialog {
+QMainWindow, QDialog, QMessageBox {
     background-color: ${KAADZ_BG};
+    color: ${KAADZ_FG};
 }
 
 /* The image slideshow is a plain QLabel with object name "image". Its pixmap
    covers the label, and this background keeps any letterbox area AMOLED on a
    larger screen. */
-#image {
-    background-color: ${KAADZ_BG};
-}
+#image { background-color: ${KAADZ_BG}; }
 
+/* The sidebar reads like the website masthead: black field, muted step labels,
+   white current step and one hairline divider. */
 #sidebarApp {
-    background-color: ${KAADZ_BG_ALT};
+    background-color: ${KAADZ_BG};
+    border-right: 1px solid ${KAADZ_BORDER};
 }
 
 #logoApp {
-    padding: 12px;
+    background-color: ${KAADZ_BG};
+    padding: 18px 16px;
+    border-bottom: 1px solid ${KAADZ_BORDER};
 }
 
-QPushButton {
-    background-color: ${KAADZ_OVERLAY};
+QPushButton, QToolButton {
+    background-color: ${KAADZ_BG};
     color: ${KAADZ_FG};
     border: 1px solid ${KAADZ_BORDER};
-    border-radius: 6px;
-    padding: 7px 18px;
-    min-width: 84px;
+    border-radius: 0;
+    padding: 10px 22px;
+    min-width: 96px;
 }
 
-QPushButton:hover {
+QToolButton { padding: 6px 10px; min-width: 0; }
+
+QPushButton:hover, QToolButton:hover {
+    background-color: ${KAADZ_SURFACE};
     border-color: ${KAADZ_ACCENT};
     color: ${KAADZ_FG};
 }
 
-QPushButton:default, QPushButton:focus {
+QPushButton:default {
     background-color: ${KAADZ_ACCENT};
     border-color: ${KAADZ_ACCENT};
     color: ${KAADZ_URGENT_FG};
     font-weight: 600;
 }
 
-QPushButton:disabled {
-    background-color: ${KAADZ_SURFACE};
+QPushButton:default:hover {
+    background-color: ${KAADZ_BG};
+    color: ${KAADZ_FG};
+}
+
+QPushButton:focus, QToolButton:focus {
+    border: 2px solid ${KAADZ_ACCENT};
+}
+
+QPushButton:disabled, QToolButton:disabled {
+    background-color: ${KAADZ_BG};
     border-color: ${KAADZ_OVERLAY};
     color: ${KAADZ_FG_MUTED};
 }
 
 QLineEdit, QSpinBox, QDoubleSpinBox, QComboBox, QTextEdit, QPlainTextEdit {
-    background-color: ${KAADZ_SURFACE};
+    background-color: ${KAADZ_BG};
     color: ${KAADZ_FG};
     border: 1px solid ${KAADZ_BORDER};
-    border-radius: 4px;
-    padding: 5px 8px;
+    border-radius: 0;
+    padding: 7px 10px;
+    selection-background-color: ${KAADZ_ACCENT};
+    selection-color: ${KAADZ_URGENT_FG};
 }
 
-QLineEdit:focus, QSpinBox:focus, QDoubleSpinBox:focus, QComboBox:focus {
-    border-color: ${KAADZ_ACCENT};
+QLineEdit:focus, QSpinBox:focus, QDoubleSpinBox:focus, QComboBox:focus,
+QTextEdit:focus, QPlainTextEdit:focus {
+    border: 2px solid ${KAADZ_ACCENT};
 }
 
-QComboBox QAbstractItemView {
-    background-color: ${KAADZ_SURFACE};
+QComboBox QAbstractItemView, QAbstractItemView {
+    background-color: ${KAADZ_BG};
     color: ${KAADZ_FG};
-    selection-background-color: ${KAADZ_OVERLAY};
-    selection-color: ${KAADZ_ACCENT};
+    border: 1px solid ${KAADZ_BORDER};
+    border-radius: 0;
+    selection-background-color: ${KAADZ_ACCENT};
+    selection-color: ${KAADZ_URGENT_FG};
 }
 
 QCheckBox, QRadioButton, QLabel {
+    background-color: transparent;
     color: ${KAADZ_FG};
+}
+
+QLabel:disabled, QCheckBox:disabled, QRadioButton:disabled {
+    color: ${KAADZ_FG_MUTED};
 }
 
 QCheckBox::indicator, QRadioButton::indicator {
     width: 16px;
     height: 16px;
+    border-radius: 0;
+}
+
+QCheckBox::indicator:unchecked, QRadioButton::indicator:unchecked {
+    background-color: ${KAADZ_BG};
+    border: 1px solid ${KAADZ_BORDER};
+}
+
+QCheckBox::indicator:checked, QRadioButton::indicator:checked {
+    background-color: ${KAADZ_ACCENT};
+    border: 1px solid ${KAADZ_ACCENT};
+}
+
+QCheckBox::indicator:disabled, QRadioButton::indicator:disabled {
+    background-color: ${KAADZ_BG};
+    border-color: ${KAADZ_OVERLAY};
 }
 
 QGroupBox {
+    background-color: transparent;
+    color: ${KAADZ_FG};
     border: 1px solid ${KAADZ_BORDER};
-    border-radius: 6px;
-    margin-top: 12px;
-    padding-top: 12px;
+    border-radius: 0;
+    margin-top: 16px;
+    padding-top: 16px;
 }
 
 QGroupBox::title {
     subcontrol-origin: margin;
     left: 12px;
-    padding: 0 4px;
+    padding: 0 6px;
     color: ${KAADZ_FG_ALT};
 }
 
@@ -770,32 +817,110 @@ QScrollArea, QScrollArea > QWidget > QWidget {
 }
 
 QProgressBar {
-    background-color: ${KAADZ_SURFACE};
+    background-color: ${KAADZ_BG};
     border: 1px solid ${KAADZ_BORDER};
-    border-radius: 4px;
+    border-radius: 0;
     text-align: center;
     color: ${KAADZ_FG};
-    min-height: 18px;
+    min-height: 20px;
 }
 
 QProgressBar::chunk {
     background-color: ${KAADZ_ACCENT};
-    border-radius: 3px;
+    border-radius: 0;
 }
 
-QListWidget, QTreeView, QTableView {
-    background-color: ${KAADZ_BG_ALT};
+QListWidget, QListView, QTreeView, QTableView {
+    background-color: ${KAADZ_BG};
     color: ${KAADZ_FG};
     border: 1px solid ${KAADZ_BORDER};
-    selection-background-color: ${KAADZ_OVERLAY};
-    selection-color: ${KAADZ_ACCENT};
+    border-radius: 0;
+    alternate-background-color: ${KAADZ_BG_ALT};
+    selection-background-color: ${KAADZ_ACCENT};
+    selection-color: ${KAADZ_URGENT_FG};
+}
+
+QHeaderView::section {
+    background-color: ${KAADZ_BG_ALT};
+    color: ${KAADZ_FG_ALT};
+    border: none;
+    border-bottom: 1px solid ${KAADZ_BORDER};
+    padding: 6px 8px;
+}
+
+QMenuBar {
+    background-color: ${KAADZ_BG};
+    color: ${KAADZ_FG};
+    border-bottom: 1px solid ${KAADZ_BORDER};
+}
+
+QMenuBar::item:selected, QMenu::item:selected {
+    background-color: ${KAADZ_ACCENT};
+    color: ${KAADZ_URGENT_FG};
+}
+
+QMenu {
+    background-color: ${KAADZ_SURFACE};
+    color: ${KAADZ_FG};
+    border: 1px solid ${KAADZ_BORDER};
+    border-radius: 0;
+}
+
+QMenu::separator {
+    height: 1px;
+    background-color: ${KAADZ_BORDER};
+    margin: 4px 8px;
 }
 
 QToolTip {
-    background-color: ${KAADZ_OVERLAY};
+    background-color: ${KAADZ_SURFACE};
     color: ${KAADZ_FG};
-    border: 1px solid ${KAADZ_ACCENT};
-    padding: 4px;
+    border: 1px solid ${KAADZ_BORDER};
+    border-radius: 0;
+    padding: 6px 8px;
+}
+
+/* Hairline scrollbars mirror site/style.css: black track, grey thumb, white
+   on hover and no decorative arrows. */
+QScrollBar:vertical, QScrollBar:horizontal {
+    background-color: ${KAADZ_BG};
+    border: none;
+    margin: 0;
+}
+
+QScrollBar:vertical { width: 10px; }
+QScrollBar:horizontal { height: 10px; }
+
+QScrollBar::handle:vertical, QScrollBar::handle:horizontal {
+    background-color: ${KAADZ_FG_MUTED};
+    border: 3px solid ${KAADZ_BG};
+    border-radius: 0;
+}
+
+QScrollBar::handle:vertical { min-height: 24px; }
+QScrollBar::handle:horizontal { min-width: 24px; }
+
+QScrollBar::handle:vertical:hover, QScrollBar::handle:horizontal:hover {
+    background-color: ${KAADZ_ACCENT};
+}
+
+QScrollBar::add-page:vertical, QScrollBar::sub-page:vertical,
+QScrollBar::add-page:horizontal, QScrollBar::sub-page:horizontal {
+    background-color: ${KAADZ_BG};
+}
+
+QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical,
+QScrollBar::add-line:horizontal, QScrollBar::sub-line:horizontal {
+    background-color: transparent;
+    border: none;
+    width: 0;
+    height: 0;
+}
+
+QScrollBar::up-arrow:vertical, QScrollBar::down-arrow:vertical,
+QScrollBar::left-arrow:horizontal, QScrollBar::right-arrow:horizontal {
+    background-color: transparent;
+    border: none;
 }
 QSS
 

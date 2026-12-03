@@ -348,32 +348,24 @@ disc(wall, 1382, 302, 4, ACCENT, 0.90)
 write_png(wall_dir + '/wallpaper.png', wall)
 
 # ------------------------------------------------------------------------ logo
-# A rounded tile with the accent "K" mark; shown at 80x80 in the Calamares
-# sidebar and as the window icon, so it has to read small and on dark surfaces.
+# A flat square frame with the white "K" mark; shown at 80x80 in the Calamares
+# sidebar and as the window icon, so the hairline stays visible when scaled.
 S = 512
-logo = Canvas(S, S, 4)
-margin, radius = S * 0.075, S * 0.22
-border = S * 0.012
+logo = Canvas(S, S, 3, BG)
+margin = int(S * 0.075)
+border = int(S * 0.012)
 stem = S * 0.09
 stem_x = S * 0.355
-arm_top = (S * 0.685, S * 0.295)
-arm_bottom = (S * 0.685, S * 0.705)
-for y in range(S):
-    for x in range(S):
-        px, py = x + 0.5, y + 0.5
-        sd = rounded_rect_sd(px, py, margin, margin, S - margin, S - margin, radius)
-        if sd > 0.0:
-            halo = max(0.0, 1.0 - sd / (S * 0.10))
-            if halo > 0.0:
-                logo.put(x, y, ACCENT, 0.08 * halo * halo)
-            continue
-        logo.put(x, y, SURFACE, 1.0)
-        ring = abs(sd + border / 2.0)
-        if ring < border / 2.0 + 0.5:
-            logo.put(x, y, ACCENT, 0.85 * min(1.0, border / 2.0 + 0.5 - ring))
-stem_path = [[(stem_x, S * 0.27), (stem_x, S * 0.73)]]
+arm_top = (S * 0.70, S * 0.28)
+arm_bottom = (S * 0.70, S * 0.72)
+for y in range(margin, S - margin):
+    for x in range(margin, S - margin):
+        if (x < margin + border or x >= S - margin - border
+                or y < margin + border or y >= S - margin - border):
+            logo.put(x, y, ACCENT, 1.0)
+stem_path = [[(stem_x, S * 0.25), (stem_x, S * 0.75)]]
 arm_paths = [[(stem_x, S * 0.50), arm_top], [(stem_x, S * 0.50), arm_bottom]]
-composite_mask(logo, mask_strokes(S, S, stem_path, stem), ACCENT, 1.0)
+composite_mask(logo, mask_strokes(S, S, stem_path, stem), FG, 1.0)
 composite_mask(logo, mask_strokes(S, S, arm_paths, stem), FG, 1.0)
 write_png(cal_brand + '/logo.png', logo)
 
@@ -395,12 +387,12 @@ draw_wordmark(welcome, word[5:], word_left + 5 * advance, word_top, word_height,
 
 rule_y = word_top + word_height + 62
 rule_w = word_width * 0.30
-for alpha, height in ((0.18, 12), (0.45, 6), (1.0, 3)):
-    x0 = int(800 - rule_w / 2.0)
-    x1 = int(800 + rule_w / 2.0)
-    for y in range(int(rule_y) - height // 2, int(rule_y) + (height + 1) // 2):
-        for x in range(x0, x1):
-            welcome.put(x, y, ACCENT, alpha)
+x0 = int(800 - rule_w / 2.0)
+x1 = int(800 + rule_w / 2.0)
+for y in range(int(rule_y), int(rule_y) + 2):
+    for x in range(x0, x1):
+        welcome.put(x, y, ACCENT, 1.0)
+disc(welcome, x1, rule_y, 4, ACCENT, 1.0)
 
 tag = 'DEBIAN TRIXIE · SWAY · WAYLAND'
 tag_cell = 3.6
@@ -427,6 +419,5 @@ mark_arm_paths = [
 ]
 composite_mask(slide, mask_strokes(1600, 900, mark_stem_path + mark_arm_paths, mark_stem),
                ACCENT, 0.28)
-disc(slide, 1260, 170, 4, ACCENT, 0.75)
-disc(slide, 1260, 170, 60, ACCENT, 0.08)
+disc(slide, 1260, 170, 4, ACCENT, 1.0)
 write_png(cal_brand + '/slide.png', slide)

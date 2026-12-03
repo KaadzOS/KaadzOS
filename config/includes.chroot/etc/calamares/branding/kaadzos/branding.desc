@@ -34,10 +34,10 @@ slideshow:
     - "slide-install.png"
 
 style:
-    SidebarBackground:        "#050505"
-    SidebarText:              "#ffffff"
-    SidebarTextCurrent:       "#000000"
-    SidebarBackgroundCurrent: "#ffffff"
+    SidebarBackground:        "#000000"
+    SidebarText:              "#8a8a8a"
+    SidebarTextCurrent:       "#ffffff"
+    SidebarBackgroundCurrent: "#0a0a0a"
 
 uploadServer:
     type: "none"

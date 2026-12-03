@@ -16,6 +16,9 @@ settings_desktop="$root/config/includes.chroot/usr/share/applications/kaadzos-se
 packages_cli="$root/config/includes.chroot/usr/local/bin/kaadzos-packages"
 packages_desktop="$root/config/includes.chroot/usr/share/applications/kaadzos-packages.desktop"
 search="$root/config/includes.chroot/usr/local/bin/kaadzos-search"
+cal_brand="$root/config/includes.chroot/etc/calamares/branding/kaadzos"
+install_desktop="$root/config/includes.chroot/usr/share/applications/kaadzos-install.desktop"
+installer_shots="$root/site/public/shots"
 portal_conf="$root/config/includes.chroot/etc/xdg/xdg-desktop-portal/portals.conf"
 session_ready="$root/config/includes.chroot/usr/local/bin/kaadzos-session-ready"
 hook="$root/config/hooks/live/0800-bluetooth.hook.chroot"
@@ -292,6 +295,53 @@ grep -q 'kaadzos-control.desktop' "$session_ready" \
   || fail "the launcher check must verify desktop entries"
 grep -q 'mimeapps.list' "$session_ready" \
   || fail "the launcher check must verify default MIME applications"
+
+# Installer: the Calamares surface follows the website's editorial language:
+# true black, square corners, hairline borders, a white primary action and
+# muted sidebar steps. The QSS is generated and committed, so check both the
+# rendered file and the generator block that produces it.
+qss="$cal_brand/stylesheet.qss"
+branding="$cal_brand/branding.desc"
+for file in "$qss" "$branding" "$cal_brand/logo.png" "$cal_brand/welcome.png" \
+            "$cal_brand/slide.png" "$cal_brand/slide-install.png"; do
+  [ -f "$file" ] || fail "installer asset is missing: $file"
+done
+if grep -Eq 'border-radius:[[:space:]]*[1-9]' "$qss"; then
+  fail "the Calamares QSS must not use rounded corners"
+fi
+qss_source=$(sed -n '/stylesheet.qss.*<<QSS/,/^QSS$/p' "$root/theme/generate.sh")
+if printf '%s\n' "$qss_source" | grep -Eq 'border-radius:[[:space:]]*[1-9]'; then
+  fail "theme/generate.sh must keep the Calamares QSS square"
+fi
+for needle in 'border-radius: 0;' 'QPushButton:default {' \
+              'QScrollBar::handle:vertical, QScrollBar::handle:horizontal {' \
+              'QAbstractItemView' 'QHeaderView::section' 'QMenu {'; do
+  grep -Fq -- "$needle" "$qss" || fail "the Calamares QSS is missing: $needle"
+  printf '%s\n' "$qss_source" | grep -Fq -- "$needle" \
+    || fail "theme/generate.sh does not generate: $needle"
+done
+for pair in \
+  'SidebarBackground:[[:space:]]+"#000000"' \
+  'SidebarText:[[:space:]]+"#8a8a8a"' \
+  'SidebarTextCurrent:[[:space:]]+"#ffffff"' \
+  'SidebarBackgroundCurrent:[[:space:]]+"#0a0a0a"'; do
+  grep -Eq "^[[:space:]]*$pair\$" "$branding" \
+    || fail "the Calamares sidebar style is missing: $pair"
+done
+for pair in \
+  'SidebarBackground:        "${KAADZ_BG}"' \
+  'SidebarText:              "${KAADZ_FG_MUTED}"' \
+  'SidebarTextCurrent:       "${KAADZ_FG}"' \
+  'SidebarBackgroundCurrent: "${KAADZ_SURFACE}"'; do
+  grep -Fq -- "$pair" "$root/theme/generate.sh" \
+    || fail "theme/generate.sh does not generate the sidebar style: $pair"
+done
+grep -qx 'Icon=/etc/calamares/branding/kaadzos/logo.png' "$install_desktop" \
+  || fail "the installer launcher does not use the KaadzOS mark"
+cmp -s "$cal_brand/welcome.png" "$installer_shots/installer-welcome.png" \
+  || fail "the website installer welcome preview is stale"
+cmp -s "$cal_brand/slide-install.png" "$installer_shots/installer-slide.png" \
+  || fail "the website installer slide preview is stale"
 
 [ "$failed" -eq 0 ] || exit 1
 echo "desktop configuration is valid"
