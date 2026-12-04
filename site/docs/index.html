@@ -47,7 +47,7 @@
       <span aria-hidden="true">/</span>
       <span aria-current="page">Documentation</span>
     </nav>
-    <p class="mono docs-bar-meta">Release 0.4.0 · Updated 30 Nov 2026</p>
+    <p class="mono docs-bar-meta">Release 0.5.0 · Updated 3 Dec 2026</p>
   </div>
 </div>
 
@@ -69,7 +69,7 @@
       </ul>
     </div>
     <ul class="ticker mono" aria-label="Documentation facts">
-      <li>Release 0.4.0</li>
+      <li>Release 0.5.0</li>
       <li>Debian 13 · trixie</li>
       <li>amd64</li>
       <li>MIT</li>
@@ -139,7 +139,7 @@
       </div>
     </nav>
 
-    <p class="mono docs-side-meta">KaadzOS 0.4.0<br>Updated 30 November 2026</p>
+    <p class="mono docs-side-meta">KaadzOS 0.5.0<br>Updated 3 December 2026</p>
   </aside>
 
   <article class="docs-article" id="docs-content">
@@ -517,7 +517,7 @@ apt=git curl wget build-essential make cmake python3 python3-venv nodejs npm neo
       <p>During the copy, Calamares unpacks the squashfs with <code>unsquashfs</code> and <code>rsync</code>, purges live-only packages before generating the initramfs, removes the live NOPASSWD sudo rule and CI configuration, writes the bootloader, and enables <code>greetd</code> for the installed system.</p>
 
       <h3 id="install-first-boot">The installed system</h3>
-      <p>It boots through greetd and tuigreet into the same Sway session. The Install button and the live sudo rule are gone. Secure Boot is supported through Debian's signed shim and GRUB; the live image itself remains unsigned and needs Secure Boot disabled. There is no in-place theme upgrade path between releases: moving from 0.3.x to 0.4.0 means installing the new image.</p>
+      <p>It boots through greetd and tuigreet into the same Sway session. The Install button and the live sudo rule are gone. Secure Boot is supported through Debian's signed shim and GRUB; the live image itself remains unsigned and needs Secure Boot disabled. There is no in-place theme upgrade path between releases: moving from 0.4.x to 0.5.0 means installing the new image.</p>
 
       <aside class="note">
         <p class="mono">The CI test</p>
@@ -587,7 +587,7 @@ kaadzos-bluetooth status</code></pre>
       <p>The same exclusions as the filename scan apply, plus <code>.env</code>, <code>*.pem</code>, <code>*.key</code> and <code>id_rsa*</code>. Set <code>KAADZOS_SEARCH_NO_INDEX=1</code> to skip the content index, <code>KAADZOS_SEARCH_WEB=0</code> to disable the network fallback, or <code>KAADZOS_SEARCH_WEB_URL</code> to override the DuckDuckGo Lite prefix. Queries are URL-encoded with the base <code>python3</code> and never evaluated as shell.</p>
       <aside class="note">
         <p class="mono">Version note</p>
-        <p>The content index and web fallback landed on <code>main</code> after 0.4.0. The published 0.4.0 ISO ships the filename-only search; the next image will include this chapter as written.</p>
+        <p>The content index and web fallback ship in 0.5.0. Earlier 0.4.0 images have filename-only search.</p>
       </aside>
 
       <div class="table-wrap">
@@ -828,9 +828,12 @@ sh theme/generate.sh</code></pre>
             <tr><td>The build stops at “Qt6Gui development files are missing”</td><td>Install <code>g++ qt6-base-dev pkg-config</code> before <code>sh ci/build-map-filter.sh</code>, or skip the filter and keep the stock locale map.</td></tr>
             <tr><td>The build fails in <code>0510-calamares-amoled</code></td><td>Calamares changed its hardcoded Breeze partition palette. Update the string map in <code>config/hooks/live/0510-calamares-amoled.hook.chroot</code>; the hook fails on purpose rather than shipping coloured partition bars.</td></tr>
             <tr><td>The install test seems stuck</td><td>Under TCG a full unpackfs plus initramfs run is slow; the job allows 40 minutes. Synthetic clicks are used because the <kbd>Alt</kbd>+<kbd>N</kbd> mnemonic is unreliable when a combo box has focus.</td></tr>
+            <tr><td>Boot loops on <code>PCIe Bus Error</code> / AER messages</td><td>At the boot menu append <code>pcie_aspm=off pci=noaer</code> to the kernel line (GRUB: <kbd>e</kbd>; Syslinux: <kbd>Tab</kbd>). If it boots, add both to <code>GRUB_CMDLINE_LINUX_DEFAULT</code> and run <code>sudo update-grub</code>. Update firmware and check PCIe ASPM/power settings if it persists.</td></tr>
           </tbody>
         </table>
       </div>
+
+      <p><strong>PCIe AER.</strong> A <code>severity=Corrected</code> error means the link recovered but keeps logging; <code>pci=noaer</code> disables that reporting and <code>pcie_aspm=off</code> removes the common ASPM trigger. An <code>Uncorrected</code> error is a hardware or firmware fault: update the BIOS, disable PCIe power saving, or remove the failing device. Include the exact error line and <code>lspci -nn</code> in a report.</p>
     </section>
 
     <section id="build" aria-labelledby="build-title">
@@ -908,8 +911,8 @@ bash ci/test-install.sh uefi KaadzOS-trixie-amd64.iso install-results</code></pr
         <figcaption class="code-head"><span class="mono">shell</span><button class="code-copy mono" type="button">Copy</button></figcaption>
         <pre><code>git switch main
 git pull --ff-only
-git tag -a v0.4.1 -m "KaadzOS 0.4.1"
-git push origin v0.4.1</code></pre>
+git tag -a v0.5.1 -m "KaadzOS 0.5.1"
+git push origin v0.5.1</code></pre>
       </figure>
       <ul>
         <li>Tag pushes are never path-filtered, so a release re-runs the whole matrix.</li>
@@ -957,7 +960,8 @@ docs/                        release notes, hosting and archive notes</code></pr
         <table class="docs-table">
           <thead><tr><th>Release</th><th>Date</th><th>Highlights</th></tr></thead>
           <tbody>
-            <tr><td><a href="https://github.com/kaadzos/kaadzos/releases/tag/v0.4.0">0.4.0</a> (latest)</td><td>21 Nov 2026</td><td>Daily-driver baseline, portals, Bluetooth, control centre, settings, search, package helpers, helper gates, OpenCode and the security/fonts/input packs.</td></tr>
+            <tr><td><a href="https://github.com/kaadzos/kaadzos/releases/tag/v0.5.0">0.5.0</a> (latest)</td><td>3 Dec 2026</td><td>Search v2 content index and web fallback; AMOLED welcome terminal; editorial Calamares UI; flat installer mark; search and installer regression tests.</td></tr>
+            <tr><td><a href="https://github.com/kaadzos/kaadzos/releases/tag/v0.4.0">0.4.0</a></td><td>21 Nov 2026</td><td>Daily-driver baseline, portals, Bluetooth, control centre, settings, search, package helpers, helper gates, OpenCode and the security/fonts/input packs.</td></tr>
             <tr><td><a href="https://github.com/kaadzos/kaadzos/releases/tag/v0.3.0">0.3.0</a></td><td>13 Nov 2026</td><td>Flat black-and-white AMOLED artwork and Inter Tight across desktop, boot and installer; baked progress slide; neutral locale map and partition bars; synthetic-click install test.</td></tr>
             <tr><td><a href="https://github.com/kaadzos/kaadzos/releases/tag/v0.2.1">0.2.1</a></td><td>8 Nov 2026</td><td>Visible Install button and welcome text; hidden raw Calamares entry; preconfigured signed APT source.</td></tr>
             <tr><td><a href="https://github.com/kaadzos/kaadzos/releases/tag/v0.2.0">0.2.0</a></td><td>7 Nov 2026</td><td>Optional signed APT archive; <code>kaadzos-pack-defs</code>; release mirroring to R2.</td></tr>
