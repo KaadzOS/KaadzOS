@@ -341,7 +341,7 @@ advanced() {
   if have nm-connection-editor; then
     exec nm-connection-editor
   fi
-  error_dialog "The advanced connection editor is not installed. Open Settings > Packages and install the network pack."
+  error_dialog "The advanced connection editor is not installed. Install the nm-connection-editor package."
   return 1
 }
 

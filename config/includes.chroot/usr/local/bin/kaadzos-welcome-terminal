@@ -10,7 +10,7 @@ if [ -t 1 ]; then
   D="${ESC}[90m"
   R="${ESC}[0m"
 
-  os_name="KaadzOS 0.5 (trixie)"
+  os_name="KaadzOS 0.5.1 (trixie)"
   if [ -r /etc/os-release ]; then
     parsed_os=$(awk -F= '/^PRETTY_NAME=/ { gsub(/^"|"$/, "", $2); print $2; exit }' /etc/os-release 2>/dev/null || true)
     [ -n "$parsed_os" ] && os_name="$parsed_os"

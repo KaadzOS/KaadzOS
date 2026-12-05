@@ -6,7 +6,7 @@
   ▓██▓│  ▓██▓│ ▓██▓│  ▓██▓│ ▓██▓│  ▓██▓│ ▓███▄▄▄█▓┌─┘ ████▄▄▄███▓│ └▓██▄▄▄█▓┌─┘ ▓███▄▄▄██▓┌┘
    ───┘   ───┘  ───┘   ───┘  ───┘   ───┘  ────────┘    ──────────┘   ───────┘    ─────────┘
 
-  Welcome to KaadzOS 0.5 (trixie) · amd64 · Sway / Wayland · AMOLED
+  Welcome to KaadzOS 0.5.1 (trixie) · amd64 · Sway / Wayland · AMOLED
   ──────────────────────────────────────────────────────────────────────────────────────────
   Desktop   Sway + Waybar + foot (AMOLED black-and-white palette). Super is the modifier.
   Launcher  Super+d search  ·  Super+Shift+d apps  ·  Super+Return term  ·  Super+Shift+x lock

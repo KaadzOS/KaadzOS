@@ -1,10 +1,10 @@
 NAME="KaadzOS"
-VERSION="0.5 (trixie)"
-VERSION_ID="0.5"
+VERSION="0.5.1 (trixie)"
+VERSION_ID="0.5.1"
 VERSION_CODENAME="trixie"
 ID=kaadzos
 ID_LIKE=debian
-PRETTY_NAME="KaadzOS 0.5 (trixie)"
+PRETTY_NAME="KaadzOS 0.5.1 (trixie)"
 ANSI_COLOR="0;37"
 HOME_URL="https://github.com/KaadzOS"
 SUPPORT_URL="https://github.com/KaadzOS/KaadzOS"
