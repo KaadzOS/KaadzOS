@@ -31,8 +31,8 @@ EOF
 
 for command in wpctl brightnessctl systemctl swaylock swaymsg pavucontrol \
                upower nmcli nm-connection-editor kaadzos-bluetooth \
-               kaadzos-screenshot kaadzos-record kaadzos-settings \
-               notify-send; do
+               kaadzos-network kaadzos-screenshot kaadzos-record \
+               kaadzos-settings notify-send; do
   write_logger "$command"
 done
 
@@ -140,11 +140,19 @@ export FAKE_ZENITY_CHOICE
 run
 expect 'kaadzos-settings hardware'
 
+FAKE_ZENITY_CHOICE='Network: connections'
+export FAKE_ZENITY_CHOICE
+run
+expect 'kaadzos-network '
+
 run printers
 expect 'kaadzos-settings printers'
 
 run hardware
 expect 'kaadzos-settings hardware'
+
+run network
+expect 'kaadzos-network '
 
 FAKE_ZENITY_CHOICE=''
 FAKE_ZENITY_CANCEL=1

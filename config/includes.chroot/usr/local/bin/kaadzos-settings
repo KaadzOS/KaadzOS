@@ -281,6 +281,9 @@ display() {
   if have nwg-displays; then
     exec nwg-displays
   fi
+  if have wdisplays; then
+    exec wdisplays
+  fi
   if have wlr-randr; then
     tmp=${TMPDIR:-/tmp}/kaadzos-display.txt
     wlr-randr > "$tmp" 2>&1 || true
@@ -290,11 +293,14 @@ display() {
     fi
     require_zenity
   fi
-  error "Display" "Install nwg-displays or wlr-randr to change outputs."
+  error "Display" "Install wdisplays or nwg-displays to change outputs."
   return 1
 }
 
 network() {
+  if have kaadzos-network; then
+    exec kaadzos-network
+  fi
   if have nm-connection-editor; then
     exec nm-connection-editor
   fi

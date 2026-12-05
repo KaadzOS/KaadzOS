@@ -95,6 +95,9 @@ bluetooth_toggle() {
 }
 
 network() {
+  if have kaadzos-network; then
+    exec kaadzos-network
+  fi
   if have nm-connection-editor; then
     exec nm-connection-editor
   fi
@@ -326,7 +329,7 @@ main_menu() {
       "Microphone: mute" "Toggle the default source" \
       "Bluetooth: devices" "Open Blueman" \
       "Bluetooth: power" "Toggle the adapter" \
-      "Network: connections" "Open the editor or nmcli status" \
+      "Network: connections" "Connect to Wi-Fi or view network status" \
       "Printers: manage" "Printers and scanners" \
       "Hardware: tools" "Disks, firmware, SMART and sensors" \
       "Display: brightness up" "Raise the backlight" \
@@ -348,7 +351,7 @@ main_menu() {
       "Microphone: mute|Toggle the default source" \
       "Bluetooth: devices|Open Blueman" \
       "Bluetooth: power|Toggle the adapter" \
-      "Network: connections|Open the editor or nmcli status" \
+      "Network: connections|Connect to Wi-Fi or view network status" \
       "Printers: manage|Printers and scanners" \
       "Hardware: tools|Disks, firmware, SMART and sensors" \
       "Display: brightness up|Raise the backlight" \

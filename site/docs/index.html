@@ -195,7 +195,7 @@
 
     <section id="requirements" aria-labelledby="requirements-title">
       <h2 id="requirements-title">What you need</h2>
-      <p>KaadzOS runs on ordinary amd64 hardware and in QEMU. You do not need a build machine to install it.</p>
+      <p>KaadzOS runs on ordinary amd64 hardware and in QEMU; VirtualBox and VMware guests also work with the graphics settings in <a href="#troubleshooting">Troubleshooting</a>. You do not need a build machine to install it.</p>
 
       <div class="table-wrap">
         <table class="docs-table">
@@ -283,7 +283,13 @@ sudo dd if=KaadzOS-trixie-amd64.iso \
       </aside>
 
       <h3 id="first-boot-network">Network</h3>
-      <p>NetworkManager is enabled and Waybar shows link state. If you booted straight into Sway, connect from a terminal with <code>nmtui</code>; the live image does not ship a graphical connection editor.</p>
+      <p>NetworkManager is enabled and Waybar shows link state. Click the network module, press <kbd>Super</kbd>+<kbd>N</kbd>, or open Settings → Network (the same picker is the <strong>Wi-Fi &amp; Network</strong> desktop entry and a search result). It lists nearby networks with signal and security, marks the connected one, prompts for WPA passwords, joins hidden SSIDs and opens <code>nm-connection-editor</code> for static addresses, VPNs and enterprise authentication. Ethernet connects automatically.</p>
+      <p>The <strong>Install</strong> button offers the picker before Calamares opens, but the prompt is optional: an offline install is supported because the base image needs no network. The prompt is skipped when a connection is already active or no Wi-Fi adapter is present.</p>
+
+      <aside class="note">
+        <p class="mono">Published 0.5.0</p>
+        <p>The 0.5.0 ISO predates this picker and still needs <code>nmtui</code> in a terminal for Wi-Fi. A later image ships the graphical flow described here.</p>
+      </aside>
 
       <h3 id="first-boot-install">Install from the desktop</h3>
       <p>Use the white <strong>Install</strong> button in Waybar, press <kbd>Super</kbd>+<kbd>I</kbd>, or run <code>kaadzos-install</code> in a terminal. That wrapper preserves the Wayland environment and pins the Calamares configuration.</p>
@@ -337,6 +343,7 @@ sudo dd if=KaadzOS-trixie-amd64.iso \
             <tr><td>Launcher</td><td><kbd>Super</kbd>+<kbd>D</kbd></td></tr>
             <tr><td>Add-ons menu</td><td><kbd>Super</kbd>+<kbd>A</kbd></td></tr>
             <tr><td>Installer</td><td><kbd>Super</kbd>+<kbd>I</kbd></td></tr>
+            <tr><td>Wi-Fi &amp; network</td><td><kbd>Super</kbd>+<kbd>N</kbd></td></tr>
             <tr><td>Close window</td><td><kbd>Super</kbd>+<kbd>Q</kbd></td></tr>
             <tr><td>Lock session</td><td><kbd>Super</kbd>+<kbd>Shift</kbd>+<kbd>X</kbd></td></tr>
             <tr><td>Reload config</td><td><kbd>Super</kbd>+<kbd>Shift</kbd>+<kbd>C</kbd></td></tr>
@@ -419,7 +426,7 @@ sudo dd if=KaadzOS-trixie-amd64.iso \
             <tr><td><code>gaming</code></td><td>Wine, winetricks, GameMode and MangoHud.</td><td>~2 GB</td></tr>
             <tr><td><code>hardware</code></td><td>Firmware, disks, SMART, NVMe, sensors and display tools.</td><td>~300 MB</td></tr>
             <tr><td><code>input</code></td><td>fcitx5 with GTK, Qt and Chinese frontends.</td><td>~20 MB</td></tr>
-            <tr><td><code>network</code></td><td>VPN plugins, WireGuard and NetworkManager connection tools.</td><td>~40 MB</td></tr>
+            <tr><td><code>network</code></td><td>VPN plugins, WireGuard and the NetworkManager tray applet.</td><td>~40 MB</td></tr>
             <tr><td><code>opencode</code></td><td>Pinned upstream OpenCode coding agent, consent-gated.</td><td>~250 MB</td></tr>
             <tr><td><code>printing</code></td><td>CUPS, printer drivers, scanning and network discovery.</td><td>~250 MB</td></tr>
             <tr><td><code>privacy</code></td><td>Tor, Unbound and MAC randomisation.</td><td>~150 MB</td></tr>
@@ -556,7 +563,7 @@ kaadzos-bluetooth status</code></pre>
           <thead><tr><th>Section</th><th>Tool used when present</th></tr></thead>
           <tbody>
             <tr><td>Sound</td><td><code>wpctl</code> / WirePlumber</td></tr>
-            <tr><td>Network</td><td><code>nm-connection-editor</code>, falling back to <code>nmcli</code></td></tr>
+            <tr><td>Network</td><td><code>kaadzos-network</code>, falling back to <code>nm-connection-editor</code> or <code>nmcli</code></td></tr>
             <tr><td>Brightness</td><td><code>brightnessctl</code></td></tr>
             <tr><td>Power profile</td><td><code>powerprofilesctl</code></td></tr>
             <tr><td>Night light</td><td><code>wlsunset</code></td></tr>
@@ -567,12 +574,12 @@ kaadzos-bluetooth status</code></pre>
         </table>
       </div>
 
-      <p>The base image adds <code>upower</code>, <code>power-profiles-daemon</code>, <code>wlsunset</code> and <code>zenity</code> so those rows are useful on a laptop. The generated bar gains <code>backlight</code>, <code>power-profiles-daemon</code>, <code>idle_inhibitor</code> and <code>custom/control</code>; battery left-click opens the power section and network left-click falls back to the control centre when the connection editor is absent. The session marker is <code>KAADZOS_CONTROL_OK</code>.</p>
+      <p>The base image adds <code>upower</code>, <code>power-profiles-daemon</code>, <code>wlsunset</code> and <code>zenity</code> so those rows are useful on a laptop. The generated bar gains <code>backlight</code>, <code>power-profiles-daemon</code>, <code>idle_inhibitor</code> and <code>custom/control</code>; battery left-click opens the power section and the network module opens <code>kaadzos-network</code> on left-click and status on right-click. The session marker is <code>KAADZOS_CONTROL_OK</code>.</p>
     </section>
 
     <section id="settings" aria-labelledby="settings-title">
       <h2 id="settings-title">Settings</h2>
-      <p><code>kaadzos-settings</code> is the single zenity-backed settings helper behind <kbd>Super</kbd>+<kbd>,</kbd> and the <strong>Settings</strong> desktop entry. It covers appearance (wallpaper, night light, dark/light style, interface font, icon theme), input (keyboard layout, touchpad tap), display, network, Bluetooth, sound, power, default browser/file manager and About. Each row probes its command before it is shown.</p>
+      <p><code>kaadzos-settings</code> is the single zenity-backed settings helper behind <kbd>Super</kbd>+<kbd>,</kbd> and the <strong>Settings</strong> desktop entry. It covers appearance (wallpaper, night light, dark/light style, interface font, icon theme), input (keyboard layout, touchpad tap), display, network, Bluetooth, sound, power, default browser/file manager and About. Each row probes its command before it is shown. Display prefers <code>nwg-displays</code>, then the base <code>wdisplays</code>, then <code>wlr-randr</code>; Network prefers <code>kaadzos-network</code>, then <code>nm-connection-editor</code>, then <code>nmcli</code>.</p>
 
       <h3 id="settings-storage">Where changes are stored</h3>
       <p>Wallpaper, keyboard and touchpad overrides are written atomically through <code>kaadzos-file-action</code> into <code>~/.config/sway/config.d/</code>. Only <code>*.conf</code> files are included; an inert README and default file explain the directory. Preferences such as style and night-light state live in <code>~/.config/kaadzos/settings.conf</code>. Regenerating the theme never overwrites these user overrides.</p>
@@ -642,7 +649,7 @@ simple-scan</code></pre>
 
     <section id="vpn-firewall" aria-labelledby="vpn-firewall-title">
       <h2 id="vpn-firewall-title">VPN &amp; firewall</h2>
-      <p>The <code>network</code> pack adds NetworkManager's OpenVPN and OpenConnect plugins, WireGuard tools, <code>nm-connection-editor</code> and <code>network-manager-gnome</code>. Connections are then managed from the Network panel in the control centre or from <code>nmcli</code>; no VPN is configured or started by default.</p>
+      <p>The <code>network</code> pack adds NetworkManager's OpenVPN and OpenConnect plugins, WireGuard tools and <code>network-manager-applet</code>. The base picker already covers ordinary Wi-Fi and <code>nm-connection-editor</code>; the pack adds the tray applet and VPN support. No VPN is configured or started by default.</p>
 
       <p>The <code>security</code> pack adds <code>ufw</code> and its GTK front end <code>gufw</code>. It is also opt-in: enabling a firewall changes network behaviour, so the base image does not do it for you. A typical server-style default is deny incoming and allow outgoing:</p>
 
@@ -817,7 +824,8 @@ sh theme/generate.sh</code></pre>
           <tbody>
             <tr><td>The USB does not appear in the boot menu</td><td>Verify the SHA-256 first. Disable Secure Boot for the live USB and try the other firmware entry; the image is hybrid, so BIOS and UEFI both work.</td></tr>
             <tr><td>The screen stays black after the boot menu</td><td>Wait for Plymouth; the live session can take a moment under emulation. Confirm the display is connected to the GPU that the firmware initialised, and try the other firmware mode.</td></tr>
-            <tr><td>No network in the live session</td><td>NetworkManager is enabled. Run <code>nmtui</code> in a terminal and join the network there. Packs and updates need a connection; the base desktop does not.</td></tr>
+            <tr><td>No network in the live session</td><td>Click the Waybar network module or press <kbd>Super</kbd>+<kbd>N</kbd>. Hidden and enterprise networks are under <strong>Advanced connection editor</strong>. Packs and updates need a connection; the base desktop and installer do not. On the published 0.5.0 image, use <code>nmtui</code> in a terminal instead.</td></tr>
+            <tr><td>Sway does not start in VirtualBox or VMware</td><td>Use VirtualBox's VMSVGA controller, turn 3D acceleration off, and give the VM 2 CPUs and 4 GB RAM. The session wrapper detects VirtualBox/VMware/Parallels DMI strings and forces Sway's pixman software renderer; if it still fails, attach the VM log and the serial console output.</td></tr>
             <tr><td><code>kaadzos-install</code> says the installer is live-only</td><td>That is expected on an installed system. On the live image, launch it from Waybar, <kbd>Super</kbd>+<kbd>I</kbd>, or the fuzzel entry.</td></tr>
             <tr><td><code>calamares</code> refuses to start</td><td>Do not run the raw binary or <code>sudo calamares</code>. Use <code>kaadzos-install</code>, which supplies the config path and preserves the Wayland environment.</td></tr>
             <tr><td>A pack needs a Wayland session</td><td>Run the pack from the Sway session. The check fails over SSH or on a plain console because <code>WAYLAND_DISPLAY</code> is unset.</td></tr>

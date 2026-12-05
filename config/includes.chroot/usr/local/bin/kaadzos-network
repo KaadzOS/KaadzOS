@@ -1,0 +1,484 @@
+#!/bin/sh
+# KaadzOS network helper. The Waybar network click, the Wi-Fi binding, the
+# control centre, Settings and the installer preflight all use this one
+# zenity front end over NetworkManager's nmcli. It lists nearby Wi-Fi networks,
+# asks for the password, connects, and leaves advanced editing to the installed
+# nm-connection-editor. Ethernet needs no interaction; NetworkManager connects
+# it automatically.
+set -eu
+
+tab=$(printf '\t')
+workdir=
+wifi_dev=
+wifi_map=
+
+have() {
+  command -v "$1" >/dev/null 2>&1
+}
+
+cleanup() {
+  if [ -n "$workdir" ] && [ -d "$workdir" ]; then
+    rm -rf "$workdir"
+  fi
+}
+trap cleanup EXIT HUP INT TERM
+
+ensure_workdir() {
+  if [ -z "$workdir" ]; then
+    workdir=$(mktemp -d "${TMPDIR:-/tmp}/kaadzos-network.XXXXXX")
+  fi
+}
+
+error_dialog() {
+  if have zenity; then
+    zenity --error --no-markup --title="Network" --text="$1" \
+      --width=560 >/dev/null 2>&1 || true
+  else
+    printf 'kaadzos-network: %s\n' "$1" >&2
+  fi
+  return 0
+}
+
+info_dialog() {
+  if have zenity; then
+    zenity --info --no-markup --title="Network" --text="$1" \
+      --width=560 >/dev/null 2>&1 || true
+  else
+    printf '%s\n' "$1"
+  fi
+  return 0
+}
+
+question() {
+  if ! have zenity; then
+    return 1
+  fi
+  zenity --question --no-markup --title="Network" --text="$1" \
+    --ok-label="$2" --cancel-label="$3" >/dev/null 2>&1
+}
+
+require_zenity() {
+  if ! have zenity; then
+    printf 'kaadzos-network: zenity is not installed.\n' >&2
+    exit 1
+  fi
+}
+
+require_nmcli() {
+  if ! have nmcli; then
+    error_dialog "NetworkManager (nmcli) is not installed."
+    exit 1
+  fi
+}
+
+# Keep parsing deterministic. The UI text stays in the user's locale because
+# only nmcli is wrapped with LC_ALL=C. Every query is bounded: a missing or
+# wedged NetworkManager must not freeze the live desktop or the installer.
+nm() {
+  LC_ALL=C timeout 10 nmcli "$@" 2>/dev/null
+}
+
+nm_state() {
+  nm -g STATE general | head -n 1
+}
+
+wifi_radio() {
+  nm -g WIFI general | head -n 1
+}
+
+wifi_device() {
+  nm -g DEVICE,TYPE device status \
+    | awk -F: '$2 == "wifi" && $1 != "" { print $1; exit }'
+}
+
+active_summary() {
+  summary=$(nm -g NAME,TYPE connection show --active | head -n 1)
+  [ -n "$summary" ] || summary=none
+  printf '%s' "$summary"
+}
+
+status_dialog() {
+  require_nmcli
+  ensure_workdir
+  status_file=$workdir/status.txt
+  {
+    printf 'NetworkManager: %s\n' "$(nm_state)"
+    printf 'Wi-Fi radio:     %s\n' "$(wifi_radio)"
+    printf 'Active:          %s\n\n' "$(active_summary)"
+    LC_ALL=C timeout 20 nmcli -f DEVICE,TYPE,STATE,CONNECTION \
+      device status 2>&1 || true
+    printf '\nActive connections:\n'
+    LC_ALL=C timeout 20 nmcli -f NAME,TYPE,DEVICE \
+      connection show --active 2>&1 || true
+  } > "$status_file" 2>&1
+  if have zenity; then
+    zenity --text-info --title="Network" --filename="$status_file" \
+      --width=720 --height=440
+  else
+    cat "$status_file"
+  fi
+}
+
+list_wifi() {
+  ensure_workdir
+  raw=$workdir/wifi.raw
+  rows=$workdir/wifi.rows
+  sorted=$workdir/wifi.sorted
+  wifi_map=$workdir/wifi.map
+
+  : > "$rows"
+  : > "$sorted"
+  : > "$wifi_map"
+
+  # Rescan best-effort; an adapter may be busy, and the last scan is still
+  # useful. Keep the wait short so the dialog stays responsive.
+  LC_ALL=C timeout 10 nmcli device wifi rescan ifname "$wifi_dev" \
+    >/dev/null 2>&1 || true
+  sleep 1
+  if ! LC_ALL=C timeout 20 nmcli -m multiline \
+    -f IN-USE,SSID,SIGNAL,SECURITY device wifi list ifname "$wifi_dev" \
+    > "$raw" 2>/dev/null; then
+    return 1
+  fi
+
+  # nmcli's multiline output keeps spaces and colons in an SSID intact. One
+  # record per blank line; keep the strongest duplicate and mark the connected
+  # AP. Refuse empty, hidden, leading-dash and control-character names so the
+  # list stays line-safe and no value can be mistaken for an option.
+  awk -v rows="$rows" '
+    function flush() {
+      if (ssid == "" || ssid == "--" || ssid ~ /^-/ || ssid ~ /[[:cntrl:]]/) {
+        ssid = ""; signal = ""; security = ""; inuse = ""
+        return
+      }
+      sig = signal + 0
+      if (!(ssid in best) || sig > best[ssid]) {
+        best[ssid] = sig
+        sec[ssid] = security
+        if (!(ssid in seen)) {
+          seen[ssid] = 1
+          order[++n] = ssid
+        }
+      }
+      if (inuse == "*") {
+        use[ssid] = 1
+      }
+      ssid = ""; signal = ""; security = ""; inuse = ""
+    }
+    /^IN-USE:/ {
+      inuse = $0
+      sub(/^IN-USE:[[:space:]]*/, "", inuse)
+      sub(/[[:space:]]+$/, "", inuse)
+      next
+    }
+    /^SSID:/ {
+      ssid = $0
+      sub(/^SSID:[[:space:]]*/, "", ssid)
+      next
+    }
+    /^SIGNAL:/ {
+      signal = $0
+      sub(/^SIGNAL:[[:space:]]*/, "", signal)
+      next
+    }
+    /^SECURITY:/ {
+      security = $0
+      sub(/^SECURITY:[[:space:]]*/, "", security)
+      sub(/[[:space:]]+$/, "", security)
+      next
+    }
+    /^[[:space:]]*$/ { flush(); next }
+    END {
+      flush()
+      for (i = 1; i <= n; i++) {
+        s = order[i]
+        secv = sec[s]
+        # read(1) collapses empty fields when IFS is whitespace, so use a
+        # placeholder for the open-network case rather than an empty column.
+        if (secv == "") secv = "-"
+        printf "%d\t%d\t%s\t%s\n", use[s], best[s], secv, s > rows
+      }
+    }
+  ' "$raw"
+
+  sort -t "$tab" -k1,1nr -k2,2nr "$rows" | head -n 64 > "$sorted"
+
+  id=0
+  while IFS="$tab" read -r use signal security ssid; do
+    [ -n "$ssid" ] || continue
+    id=$((id + 1))
+    printf '%s\t%s\t%s\t%s\t%s\n' \
+      "$id" "$security" "$use" "$signal" "$ssid" >> "$wifi_map"
+  done < "$sorted"
+}
+
+show_wifi_list() {
+  wifi_text=$(printf 'Wi-Fi: %s\nConnected: %s\nSelect a network. Connected networks are marked with *.' \
+    "$(wifi_radio)" "$(active_summary)")
+
+  set -- --list --title="Wi-Fi" --text="$wifi_text" \
+    --hide-column=1 --print-column=1 \
+    --ok-label="Connect" --cancel-label="Cancel" \
+    --column="ID" --column="Network" --column="Signal" --column="Security" \
+    --width=760 --height=500
+
+  set -- "$@" "__rescan__" "Rescan networks" "" ""
+  set -- "$@" "__hidden__" "Join a hidden network" "" ""
+  if have nm-connection-editor; then
+    set -- "$@" "__advanced__" "Advanced connection editor" "" ""
+  fi
+
+  if [ ! -s "$wifi_map" ]; then
+    set -- "$@" "__none__" "No networks found - select Rescan" "" ""
+  else
+    while IFS="$tab" read -r row_id row_security row_use row_signal row_ssid; do
+      [ -n "$row_ssid" ] || continue
+      row_label=$row_ssid
+      [ "$row_use" = 1 ] && row_label="* $row_label"
+      case $row_security in
+        ''|-|--|none) row_security_display=Open ;;
+        *) row_security_display=$row_security ;;
+      esac
+      set -- "$@" "$row_id" "$row_label" "${row_signal}%" "$row_security_display"
+    done < "$wifi_map"
+  fi
+
+  zenity "$@"
+}
+
+connect_wifi() {
+  cw_ssid=$1
+  cw_security=$2
+  cw_password=${3-}
+  cw_hidden=${4-}
+
+  case $cw_ssid in
+    ''|-*|*[[:cntrl:]]*)
+      error_dialog "That network name is not valid."
+      return 1
+      ;;
+  esac
+  case $cw_security in
+    *802.1X*|*EAP*|*Enterprise*)
+      error_dialog "This network uses enterprise authentication. Use the advanced connection editor."
+      return 1
+      ;;
+  esac
+
+  if [ $# -lt 3 ]; then
+    case $cw_security in
+      ''|-|--|none|Open|open|OWE|owe) cw_password= ;;
+      *)
+        cw_password=$(zenity --entry --hide-text --title="Wi-Fi password" \
+          --text="Enter the Wi-Fi password." \
+          --ok-label="Connect" --cancel-label="Cancel") || return 0
+        if [ -z "$cw_password" ]; then
+          error_dialog "A password is required for this network."
+          return 1
+        fi
+        ;;
+    esac
+  fi
+
+  ensure_workdir
+  cw_out=$workdir/connect.txt
+  cw_rc=0
+  if [ -n "$cw_password" ] && [ -n "$cw_hidden" ]; then
+    LC_ALL=C timeout 60 nmcli device wifi connect "$cw_ssid" \
+      password "$cw_password" hidden yes ifname "$wifi_dev" \
+      > "$cw_out" 2>&1 || cw_rc=$?
+  elif [ -n "$cw_password" ]; then
+    LC_ALL=C timeout 60 nmcli device wifi connect "$cw_ssid" \
+      password "$cw_password" ifname "$wifi_dev" \
+      > "$cw_out" 2>&1 || cw_rc=$?
+  elif [ -n "$cw_hidden" ]; then
+    LC_ALL=C timeout 60 nmcli device wifi connect "$cw_ssid" \
+      hidden yes ifname "$wifi_dev" > "$cw_out" 2>&1 || cw_rc=$?
+  else
+    LC_ALL=C timeout 60 nmcli device wifi connect "$cw_ssid" \
+      ifname "$wifi_dev" > "$cw_out" 2>&1 || cw_rc=$?
+  fi
+
+  if [ "$cw_rc" -eq 0 ]; then
+    info_dialog "Connected to $cw_ssid."
+    return 0
+  fi
+
+  if [ "$cw_rc" -eq 124 ]; then
+    cw_message="The connection timed out."
+  else
+    cw_message=$(head -n 12 "$cw_out" 2>/dev/null || true)
+    [ -n "$cw_message" ] || cw_message="NetworkManager could not connect."
+  fi
+  error_dialog "Could not connect to $cw_ssid.
+
+$cw_message"
+  return 1
+}
+
+hidden_network() {
+  hidden_ssid=$(zenity --entry --title="Hidden Wi-Fi" \
+    --text="Enter the network name (SSID)." \
+    --ok-label="Next" --cancel-label="Cancel") || return 0
+  [ -n "$hidden_ssid" ] || return 0
+  case $hidden_ssid in
+    -*|*[[:cntrl:]]*)
+      error_dialog "That network name is not valid."
+      return 1
+      ;;
+  esac
+  hidden_password=$(zenity --entry --hide-text --title="Wi-Fi password" \
+    --text="Enter the password, or leave it blank for an open network." \
+    --ok-label="Connect" --cancel-label="Cancel") || return 0
+  if [ -n "$hidden_password" ]; then
+    connect_wifi "$hidden_ssid" WPA "$hidden_password" hidden
+  else
+    connect_wifi "$hidden_ssid" "" "" hidden
+  fi
+}
+
+advanced() {
+  if have nm-connection-editor; then
+    exec nm-connection-editor
+  fi
+  error_dialog "The advanced connection editor is not installed. Open Settings > Packages and install the network pack."
+  return 1
+}
+
+wifi_menu() {
+  require_zenity
+  require_nmcli
+  wifi_dev=$(wifi_device)
+  if [ -z "$wifi_dev" ]; then
+    error_dialog "No Wi-Fi adapter was found. Ethernet and the advanced connection editor are still available."
+    return 1
+  fi
+
+  radio=$(wifi_radio)
+  case "$radio" in
+    enabled) ;;
+    disabled)
+      if question "Wi-Fi is turned off. Turn it on now?" "Turn on" "Cancel"; then
+        if ! LC_ALL=C timeout 15 nmcli radio wifi on >/dev/null 2>&1; then
+          error_dialog "Could not turn Wi-Fi on. Check the adapter and rfkill."
+          return 1
+        fi
+        sleep 1
+      else
+        return 0
+      fi
+      ;;
+    *)
+      error_dialog "Wi-Fi is unavailable. Check the adapter and rfkill."
+      return 1
+      ;;
+  esac
+
+  while :; do
+    if ! list_wifi; then
+      error_dialog "Could not scan for Wi-Fi networks."
+      return 1
+    fi
+    if ! choice=$(show_wifi_list); then
+      return 0
+    fi
+    [ -n "$choice" ] || return 0
+    case $choice in
+      __rescan__|__none__) continue ;;
+      __hidden__) hidden_network; return 0 ;;
+      __advanced__) advanced; return 0 ;;
+    esac
+
+    wifi_security=$(awk -F "$tab" -v id="$choice" \
+      '$1 == id { print $2; exit }' "$wifi_map")
+    wifi_ssid=$(awk -F "$tab" -v id="$choice" \
+      '$1 == id { print $5; exit }' "$wifi_map")
+    [ -n "$wifi_ssid" ] || continue
+    if connect_wifi "$wifi_ssid" "$wifi_security"; then
+      return 0
+    fi
+  done
+}
+
+toggle_wifi() {
+  require_nmcli
+  radio=$(wifi_radio)
+  case "$radio" in
+    enabled)
+      if LC_ALL=C timeout 15 nmcli radio wifi off >/dev/null 2>&1; then
+        info_dialog "Wi-Fi turned off."
+      else
+        error_dialog "Could not turn Wi-Fi off."
+      fi
+      ;;
+    disabled)
+      if LC_ALL=C timeout 15 nmcli radio wifi on >/dev/null 2>&1; then
+        info_dialog "Wi-Fi turned on."
+      else
+        error_dialog "Could not turn Wi-Fi on."
+      fi
+      ;;
+    *)
+      error_dialog "No Wi-Fi radio was found."
+      ;;
+  esac
+}
+
+menu() {
+  require_zenity
+  require_nmcli
+  menu_text=$(printf 'Wi-Fi: %s\nConnected: %s' \
+    "$(wifi_radio)" "$(active_summary)")
+  set -- --list --title="Network" --text="$menu_text" --hide-header \
+    --print-column=1 --column="Action" --column="Detail" \
+    --width=660 --height=480 \
+    "Wi-Fi: connect" "Choose a nearby wireless network" \
+    "Wi-Fi: turn on/off" "Toggle the wireless radio" \
+    "Network: status" "Show devices, addresses and active connections" \
+    "Advanced: connection editor" "Static IP, VPN, hidden or enterprise networks" \
+    "Close" "Return to the desktop"
+  if ! choice=$(zenity "$@"); then
+    exit 0
+  fi
+  case $choice in
+    "Wi-Fi: connect") wifi_menu ;;
+    "Wi-Fi: turn on/off") toggle_wifi ;;
+    "Network: status") status_dialog ;;
+    "Advanced: connection editor") advanced ;;
+    *) exit 0 ;;
+  esac
+}
+
+installer() {
+  # Called from kaadzos-install before Calamares starts. Never block an
+  # offline install: the live image carries everything needed without a
+  # network. This prompt only exists so Wi-Fi can be configured graphically.
+  if ! have nmcli || ! have zenity; then
+    return 0
+  fi
+  nm_now=$(nm_state)
+  case "$nm_now" in
+    connected*) return 0 ;;
+  esac
+  wifi_dev=$(wifi_device)
+  [ -n "$wifi_dev" ] || return 0
+  installer_text=$(printf 'Connect to Wi-Fi before installing KaadzOS?\n\nYou can install offline, but optional packs and updates need a network connection.')
+  if ! question "$installer_text" "Connect to Wi-Fi" "Install offline"; then
+    return 0
+  fi
+  wifi_menu || true
+  return 0
+}
+
+case "${1:-menu}" in
+  menu) menu ;;
+  connect|wifi) wifi_menu ;;
+  status) status_dialog ;;
+  toggle) toggle_wifi ;;
+  advanced) advanced ;;
+  installer) installer ;;
+  *)
+    printf 'usage: kaadzos-network [menu|connect|status|toggle|advanced|installer]\n' >&2
+    exit 2
+    ;;
+esac

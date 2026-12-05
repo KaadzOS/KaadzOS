@@ -41,8 +41,8 @@ EOF
 }
 
 for command in gsettings xdg-settings xdg-mime swaymsg notify-send \
-                kaadzos-control kaadzos-packages kaadzos-bluetooth opencode \
-                kaadzos-opencode nmcli \
+                kaadzos-control kaadzos-network kaadzos-packages \
+                kaadzos-bluetooth opencode kaadzos-opencode nmcli \
                pavucontrol wlr-randr system-config-printer lpstat simple-scan \
                scanimage gnome-firmware fwupdmgr gnome-disks gparted \
                gparted-pkexec gsmartcontrol sensors inxi; do
@@ -199,10 +199,16 @@ unset FAKE_ZENITY_CANCEL
 run display
 expect 'wlr-randr'
 expect 'zenity [--text-info] [--title=Display]'
+write_logger wdisplays
+run display
+expect 'wdisplays'
 write_logger nwg-displays
 run display
 expect 'nwg-displays'
 
+run network
+expect 'kaadzos-network'
+rm -f "$bin/kaadzos-network"
 run network
 expect 'nmcli [device] [status]'
 expect 'zenity [--text-info] [--title=Network]'

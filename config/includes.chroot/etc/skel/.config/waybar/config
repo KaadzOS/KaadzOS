@@ -44,8 +44,11 @@
         "format-wifi": "\uf1eb {essid}",
         "format-ethernet": "\uf1e6 {ifname}",
         "format-disconnected": "\uf127 offline",
-        "tooltip-format": "{ipaddr}/{cidr}",
-        "on-click": "sh -c 'command -v nm-connection-editor >/dev/null 2>&1 && exec nm-connection-editor || exec kaadzos-control'"
+        "tooltip-format": "{ifname}\n{ipaddr}/{cidr}\nClick to manage networks",
+        "tooltip-format-wifi": "{essid}\n{ipaddr}/{cidr}\nClick to manage Wi-Fi",
+        "tooltip-format-disconnected": "Offline\nClick to connect to Wi-Fi",
+        "on-click": "kaadzos-network",
+        "on-click-right": "kaadzos-network status"
     },
     "bluetooth": {
         "format": "{icon}",

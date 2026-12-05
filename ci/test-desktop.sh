@@ -9,6 +9,8 @@ style="$root/config/includes.chroot/etc/skel/.config/waybar/style.css"
 sway="$root/config/includes.chroot/etc/skel/.config/sway/config"
 sway_overrides="$root/config/includes.chroot/etc/skel/.config/sway/config.d"
 helper="$root/config/includes.chroot/usr/local/bin/kaadzos-bluetooth"
+network="$root/config/includes.chroot/usr/local/bin/kaadzos-network"
+network_desktop="$root/config/includes.chroot/usr/share/applications/kaadzos-network.desktop"
 control="$root/config/includes.chroot/usr/local/bin/kaadzos-control"
 control_desktop="$root/config/includes.chroot/usr/share/applications/kaadzos-control.desktop"
 settings="$root/config/includes.chroot/usr/local/bin/kaadzos-settings"
@@ -21,6 +23,8 @@ install_desktop="$root/config/includes.chroot/usr/share/applications/kaadzos-ins
 installer_shots="$root/site/public/shots"
 portal_conf="$root/config/includes.chroot/etc/xdg/xdg-desktop-portal/portals.conf"
 session_ready="$root/config/includes.chroot/usr/local/bin/kaadzos-session-ready"
+sway_session="$root/config/includes.chroot/usr/local/bin/kaadzos-sway-session"
+install_cli="$root/config/includes.chroot/usr/local/bin/kaadzos-install"
 hook="$root/config/hooks/live/0800-bluetooth.hook.chroot"
 packages="$root/config/package-lists/base.list.chroot"
 
@@ -116,8 +120,6 @@ grep -q '"on-click": "kaadzos-control power"' "$waybar" \
   || fail "Waybar battery click must open the power section"
 grep -q 'kaadzos-control power-profile' "$waybar" \
   || fail "Waybar power profile click is not wired to kaadzos-control"
-grep -q 'nm-connection-editor.*kaadzos-control' "$waybar" \
-  || fail "Waybar network click must fall back to the control centre"
 
 for state in '#custom-control' '#backlight' '#power-profiles-daemon' \
              '#idle_inhibitor'; do
@@ -136,6 +138,65 @@ done
 for package in upower power-profiles-daemon wlsunset zenity; do
   grep -qx -- "$package" "$packages" || fail "base.list.chroot is missing: $package"
 done
+
+# Network: one graphical picker, one desktop entry, one free Sway binding and
+# the Waybar network module. Wi-Fi, hidden networks and passwords must be
+# reachable without a terminal; the advanced editor covers the rest.
+[ -x "$network" ] || fail "$network is not executable"
+dash -n "$network" || fail "kaadzos-network does not parse as POSIX sh"
+if grep -Eq '^[[:space:]]*eval[[:space:]]' "$network"; then
+  fail "kaadzos-network must not use eval"
+fi
+[ -f "$network_desktop" ] || fail "$network_desktop is missing"
+grep -qx '^Exec=kaadzos-network$' "$network_desktop" \
+  || fail "network desktop entry must run kaadzos-network"
+for needle in 'nmcli device wifi connect' 'nmcli -m multiline' \
+              'nmcli radio wifi' 'nm-connection-editor' 'hidden yes' \
+              '--hide-column=1' 'installer'; do
+  grep -Fq -- "$needle" "$network" \
+    || fail "kaadzos-network is missing: $needle"
+done
+count=$(grep -c '^bindsym \$mod+n exec kaadzos-network$' "$sway" || true)
+[ "$count" -eq 1 ] || fail "Sway config needs exactly one \$mod+n network binding"
+grep -Fq 'bindsym \$mod+n exec kaadzos-network' "$root/theme/generate.sh" \
+  || fail "theme/generate.sh does not generate the network binding"
+for needle in '"on-click": "kaadzos-network"' \
+              '"on-click-right": "kaadzos-network status"' \
+              '"tooltip-format-wifi"'; do
+  grep -Fq -- "$needle" "$waybar" || fail "Waybar network module is missing: $needle"
+  grep -Fq -- "$needle" "$root/theme/generate.sh" \
+    || fail "theme/generate.sh does not generate: $needle"
+done
+grep -Fq 'kaadzos-network installer' "$install_cli" \
+  || fail "kaadzos-install must offer the graphical network preflight"
+for package in nm-connection-editor wdisplays; do
+  grep -qx -- "$package" "$packages" \
+    || fail "base.list.chroot is missing: $package"
+done
+grep -q 'have wdisplays' "$settings" \
+  || fail "kaadzos-settings must probe wdisplays for Display"
+grep -q 'have kaadzos-network' "$settings" \
+  || fail "kaadzos-settings must route Network to kaadzos-network"
+grep -q 'exec kaadzos-network' "$control" \
+  || fail "kaadzos-control must route Network to kaadzos-network"
+grep -q 'virtualbox' "$sway_session" \
+  || fail "kaadzos-sway-session must detect VirtualBox for the software renderer"
+grep -qx 'apt=network-manager-openvpn network-manager-openvpn-gnome network-manager-openconnect network-manager-openconnect-gnome wireguard-tools network-manager-applet' \
+  "$root/packs/network.pack" \
+  || fail "network pack must use network-manager-applet without claiming the base editor"
+if grep -q 'network-manager-gnome' "$root/packs/network.pack"; then
+  fail "network pack must not use the transitional network-manager-gnome"
+fi
+for marker in KAADZOS_NETWORK_OK KAADZOS_NETWORK_MISSING; do
+  grep -q "$marker" "$session_ready" \
+    || fail "kaadzos-session-ready must emit $marker"
+  grep -q "$marker" "$root/ci/test-boot.sh" \
+    || fail "the live boot gate must handle $marker"
+  grep -q "$marker" "$root/ci/test-install.sh" \
+    || fail "the installed boot gate must handle $marker"
+done
+grep -q 'command -v wdisplays' "$session_ready" \
+  || fail "the settings readiness check must verify the display GUI"
 
 # Settings: one helper, one launcher and one free Sway binding. It must write
 # user overrides through config.d rather than editing the generated config.

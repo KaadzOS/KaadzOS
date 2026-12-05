@@ -145,11 +145,28 @@ fi
 # receives wallpaper, keyboard and touchpad overrides.
 if [ -x /usr/local/bin/kaadzos-settings ] \
    && [ -f /usr/share/applications/kaadzos-settings.desktop ] \
+   && command -v wdisplays >/dev/null 2>&1 \
    && grep -Fq 'include ~/.config/sway/config.d/*.conf' \
       "${HOME:-/root}/.config/sway/config" 2>/dev/null; then
   printf 'KAADZOS_SETTINGS_OK\n' > "$serial"
 else
   printf 'KAADZOS_SETTINGS_MISSING\n' > "$serial"
+fi
+
+# Network basics are graphical: one picker helper, one desktop entry, the
+# Waybar click, the Super+N binding and the advanced editor. The CI VM has no
+# Wi-Fi adapter, so this asserts the UI path is installed rather than that a
+# wireless network is reachable.
+if [ -x /usr/local/bin/kaadzos-network ] \
+   && [ -f /usr/share/applications/kaadzos-network.desktop ] \
+   && command -v nmcli >/dev/null 2>&1 \
+   && command -v nm-connection-editor >/dev/null 2>&1 \
+   && grep -q '"on-click": "kaadzos-network"' "$HOME/.config/waybar/config" 2>/dev/null \
+   && grep -Fqx "bindsym \$mod+n exec kaadzos-network" \
+      "$HOME/.config/sway/config" 2>/dev/null; then
+  printf 'KAADZOS_NETWORK_OK\n' > "$serial"
+else
+  printf 'KAADZOS_NETWORK_MISSING\n' > "$serial"
 fi
 
 # Thunar context actions need the helper, the skel uca.xml, the archive
@@ -199,12 +216,13 @@ fi
 launcher_home=${HOME:-/root}
 launcher_missing=''
 for launcher_bin in kaadzos kaadzos-control kaadzos-file-action \
-                    kaadzos-opencode kaadzos-packages kaadzos-search \
-                    kaadzos-settings kaadzos-sway-session; do
+                    kaadzos-network kaadzos-opencode kaadzos-packages \
+                    kaadzos-search kaadzos-settings kaadzos-sway-session; do
   command -v "$launcher_bin" >/dev/null 2>&1 \
     || launcher_missing="$launcher_missing $launcher_bin"
 done
-for launcher_desktop in kaadzos-control kaadzos-packages kaadzos-settings; do
+for launcher_desktop in kaadzos-control kaadzos-network kaadzos-packages \
+                        kaadzos-settings; do
   [ -f "/usr/share/applications/$launcher_desktop.desktop" ] \
     || launcher_missing="$launcher_missing $launcher_desktop.desktop"
 done
@@ -213,6 +231,7 @@ for launcher_bind in \
   "bindsym \$mod+d exec kaadzos-search" \
   "bindsym \$mod+a exec kaadzos addons" \
   "bindsym \$mod+x exec kaadzos-bluetooth manager" \
+  "bindsym \$mod+n exec kaadzos-network" \
   "bindsym \$mod+Shift+s exec kaadzos-control" \
   "bindsym \$mod+comma exec kaadzos-settings" \
   "bindsym \$mod+Shift+p exec kaadzos-packages" \
@@ -270,13 +289,23 @@ set +e
   echo '=== settings ==='
   ls -l /usr/local/bin/kaadzos-settings \
     /usr/share/applications/kaadzos-settings.desktop 2>&1
+  command -v wdisplays nwg-displays 2>&1 || true
   grep -F 'include ~/.config/sway/config.d/*.conf' \
     "$HOME/.config/sway/config" 2>&1 || true
   ls -l "$HOME/.config/sway/config.d" 2>&1
+  echo '=== network ==='
+  ls -l /usr/local/bin/kaadzos-network \
+    /usr/share/applications/kaadzos-network.desktop 2>&1
+  command -v nmcli nm-connection-editor nm-applet 2>&1 || true
+  timeout 10 nmcli -f DEVICE,TYPE,STATE,CONNECTION device status 2>&1 || true
+  timeout 10 nmcli -f NAME,TYPE,DEVICE connection show --active 2>&1 || true
+  grep -F '"on-click": "kaadzos-network"' "$HOME/.config/waybar/config" 2>&1 || true
   echo '=== launchers ==='
-  command -v kaadzos kaadzos-control kaadzos-file-action kaadzos-opencode \
-    kaadzos-packages kaadzos-search kaadzos-settings kaadzos-sway-session 2>&1
+  command -v kaadzos kaadzos-control kaadzos-file-action kaadzos-network \
+    kaadzos-opencode kaadzos-packages kaadzos-search kaadzos-settings \
+    kaadzos-sway-session 2>&1
   ls -l /usr/share/applications/kaadzos-control.desktop \
+    /usr/share/applications/kaadzos-network.desktop \
     /usr/share/applications/kaadzos-packages.desktop \
     /usr/share/applications/kaadzos-settings.desktop 2>&1
   grep -F "bindsym \$mod" "$launcher_sway" 2>&1 || true

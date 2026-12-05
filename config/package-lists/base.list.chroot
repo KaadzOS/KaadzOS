@@ -3,6 +3,12 @@ firmware-linux
 network-manager
 wpasupplicant
 wireless-regdb
+# Network and display basics must be usable without a terminal: nmcli backs
+# the graphical Wi-Fi picker, nm-connection-editor covers static addresses,
+# hidden/enterprise networks and VPNs, and wdisplays is the Sway-compatible
+# Wayland output-management GUI used by Settings > Display.
+nm-connection-editor
+wdisplays
 polkitd
 
 # Portals: file pickers, notifications and screen sharing. The GTK backend

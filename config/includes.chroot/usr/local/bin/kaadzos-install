@@ -13,6 +13,15 @@ if [ ! -d /run/live/medium ] && [ ! -d /run/live/rootfs ]; then
   exit 1
 fi
 
+# Calamares has no native Wi-Fi page. Offer the same graphical picker as the
+# live desktop before the installer opens, and always continue if it is
+# skipped: the image installs offline. Running as root skips the prompt because
+# the supported entry point is the unprivileged live user; the CI driver calls
+# Calamares directly and is intentionally unaffected.
+if [ "$(id -u)" -ne 0 ] && command -v kaadzos-network >/dev/null 2>&1; then
+  kaadzos-network installer || true
+fi
+
 # Calamares' locale module draws a blue/green QRC world map that QSS cannot
 # recolour. The filter is built in CI and loaded only for the installer; the
 # installed system has no Qt6 GUI stack to load it into.

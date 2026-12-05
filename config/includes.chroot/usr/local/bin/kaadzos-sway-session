@@ -9,9 +9,11 @@ export XDG_SESSION_DESKTOP=sway
 export QT_QPA_PLATFORMTHEME=qt6ct
 export MOZ_ENABLE_WAYLAND=1
 
-# QEMU's virtio GPU has no useful GL under the CI runner, so force Sway's
-# software renderer there. Real hardware keeps the default renderer.
-if grep -qi qemu /sys/class/dmi/id/product_name /sys/class/dmi/id/sys_vendor 2>/dev/null; then
+# Virtual machines often expose no usable GL to Sway: QEMU's virtio GPU under
+# the CI runner, and VirtualBox/VMware guests without guest additions. Force
+# the software renderer there; real hardware keeps the default renderer.
+if grep -Eqi 'qemu|virtualbox|innotek|vmware|parallels' \
+    /sys/class/dmi/id/product_name /sys/class/dmi/id/sys_vendor 2>/dev/null; then
   export WLR_RENDERER=pixman
   export WLR_RENDERER_ALLOW_SOFTWARE=1
   export WLR_NO_HARDWARE_CURSORS=1

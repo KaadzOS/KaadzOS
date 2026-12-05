@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Wi-Fi & Network
+Comment=Connect to Wi-Fi, check network status and edit connections
+Exec=kaadzos-network
+Icon=network-wireless
+Terminal=false
+Categories=Network;Settings;
+Keywords=wifi;wi-fi;wireless;network;connect;internet;ethernet;
+StartupNotify=true

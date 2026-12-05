@@ -27,7 +27,7 @@ if ! shellcheck -s sh -e SC2024 "$helpers"/kaadzos*; then
 fi
 
 for suite in test-search test-file-actions test-control test-settings \
-             test-packages test-opencode; do
+             test-network test-packages test-opencode; do
   echo "running ci/$suite.sh"
   sh "$root/ci/$suite.sh" >/dev/null || fail "ci/$suite.sh failed"
 done

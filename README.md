@@ -82,7 +82,7 @@ Packs are plain `key=value` files in `packs/`, staged into the image at build ti
 | `gaming` | Wine, winetricks, GameMode, MangoHud | ~2 GB |
 | `hardware` | Firmware, disks, partitioning, SMART and sensors | ~300 MB |
 | `input` | fcitx5 with GTK/Qt and Chinese frontends | ~20 MB |
-| `network` | VPN plugins, WireGuard and NetworkManager tools | ~40 MB |
+| `network` | VPN plugins, WireGuard and the NetworkManager tray applet | ~40 MB |
 | `opencode` | Pinned upstream OpenCode coding agent (opt-in) | ~250 MB |
 | `printing` | CUPS, printer drivers, scanning and mDNS discovery | ~250 MB |
 | `privacy` | Tor, Unbound, MAC randomisation | ~150 MB |
@@ -98,7 +98,7 @@ kaadzos --dry-run add ai  # print every command without running it
 
 `$mod+a` opens the same list as a fuzzel menu. State lives in `/var/lib/kaadzos/installed`, so `add` and `remove` are safe to repeat.
 
-**Base versus packs.** The base ISO carries the session, theming, installer, portals, Bluetooth stack, Thunar and its safe actions, settings/search/package helpers, default lean applications, zram and the CLI. Hardware-dependent and heavy pieces are optional: printing/scanning, firmware/disk/SMART tools, VPN plugins and firewall configuration, fonts, input methods, Synaptic, local AI, Android, Windows compatibility, creative/gaming/dev stacks, and OpenCode. Bluetooth, backlight, night light, battery and Wi-Fi are hardware-dependent even in the base: the helpers probe commands and services and hide or explain an item when the machine lacks the device. There is no dock: the Wayland dock candidates are not in trixie, and adding an X11 dock or vendored Go binary would break the minimal-Wayland rule. Waybar is the supported bar.
+**Base versus packs.** The base ISO carries the session, theming, installer, portals, Bluetooth stack, Thunar and its safe actions, settings/search/package helpers, default lean applications, zram and the CLI. Hardware-dependent and heavy pieces are optional: printing/scanning, firmware/disk/SMART tools, VPN plugins and firewall configuration, fonts, input methods, Synaptic, local AI, Android, Windows compatibility, creative/gaming/dev stacks, and OpenCode. Bluetooth, backlight, night light, battery and Wi-Fi are hardware-dependent even in the base: the helpers probe commands and services and hide or explain an item when the machine lacks the device. Wi-Fi and display arrangement are graphical in the base, not terminal-only. There is no dock: the Wayland dock candidates are not in trixie, and adding an X11 dock or vendored Go binary would break the minimal-Wayland rule. Waybar is the supported bar.
 
 ## Bluetooth
 
@@ -108,13 +108,23 @@ Waybar's Bluetooth module is part of the generated bar. It is muted when Bluetoo
 
 mako already provides `notification-daemon`, so Blueman does not pull a second notification daemon into the image. `dconf-gsettings-backend` and `libglib2.0-bin` are explicit because the image builds with `--apt-recommends false`.
 
+## Network
+
+`kaadzos-network` is the graphical network front end: one POSIX-sh + zenity helper over `nmcli`. It lists nearby Wi-Fi networks with signal and security, marks the connected one, collapses duplicate BSSIDs to the strongest AP, prompts for WPA passwords, supports hidden networks, and refuses empty, leading-dash and control-character SSIDs. Ethernet needs no interaction because NetworkManager connects it automatically. The helper bounds every `nmcli` probe with `timeout`, so a missing or wedged NetworkManager cannot freeze the desktop or the installer.
+
+The same helper is wired to the Waybar network module (left-click opens it, right-click shows status), `$mod+n`, the **Wi-Fi & Network** desktop entry, the control centre network row, Settings → Network and search. `nm-connection-editor` is in the base image for static addresses, VPNs, hidden/enterprise networks and other advanced connections, and `wdisplays` is the base Sway-compatible output-management GUI behind Settings → Display. The optional `network` pack adds the full `nm-applet` tray applet and VPN plugins; the applet starts on the next login when installed, while the base picker works without it.
+
+`kaadzos-install` offers the same picker before Calamares starts, but never blocks: the install can continue offline because the base image needs no network. The installer prompt is skipped when Ethernet/Wi-Fi is already connected or when no Wi-Fi adapter exists. Calamares has no native Wi-Fi page, so this preflight is the graphical equivalent.
+
+The live and installed session gates require `KAADZOS_NETWORK_OK` and fail on `KAADZOS_NETWORK_MISSING`; `ci/test-network.sh` exercises secure/open/hidden/cancelled connections, duplicate SSIDs, the no-adapter path, the installer yes/no/connected/no-Wi-Fi paths, status, toggle and the advanced editor with fake `nmcli` and `zenity`.
+
 ## Control centre
 
-`kaadzos-control` is one POSIX-sh helper behind the Waybar gear, `$mod+Shift+s` and the **Control Centre** desktop entry. It covers output and microphone mute, volume, the pavucontrol mixer, Bluetooth (Blueman or the power toggle), network (the connection editor when the network pack provides it, otherwise `nmcli device status`), brightness, the power profile, night light, screenshots and recording, battery status, and the session actions (lock, log out, reboot, power off).
+`kaadzos-control` is one POSIX-sh helper behind the Waybar gear, `$mod+Shift+s` and the **Control Centre** desktop entry. It covers output and microphone mute, volume, the pavucontrol mixer, Bluetooth (Blueman or the power toggle), network (`kaadzos-network`, falling back to the connection editor or `nmcli device status`), brightness, the power profile, night light, screenshots and recording, battery status, and the session actions (lock, log out, reboot, power off).
 
 Every optional command is probed before use: a missing tool disables one menu item with a notification instead of breaking the menu. Reboot and power off ask for confirmation when zenity is present. Night light starts `wlsunset`; when the compositor does not offer gamma control the helper reports it and leaves the rest of the session untouched.
 
-The generated Waybar now also carries `backlight`, `power-profiles-daemon` and `idle_inhibitor` modules. Battery left-click opens the power section, and the network click falls back to the control centre when `nm-connection-editor` is absent. `upower`, `power-profiles-daemon`, `wlsunset` and `zenity` are base packages; the control centre itself adds no daemon.
+The generated Waybar now also carries `backlight`, `power-profiles-daemon` and `idle_inhibitor` modules. Battery left-click opens the power section, and the network module opens `kaadzos-network` on left-click and network status on right-click. `upower`, `power-profiles-daemon`, `wlsunset` and `zenity` are base packages; the control centre itself adds no daemon.
 
 ## Settings
 
@@ -122,7 +132,7 @@ The generated Waybar now also carries `backlight`, `power-profiles-daemon` and `
 
 Wallpaper, keyboard and touchpad changes are applied immediately with `swaymsg` and persisted as overrides in `~/.config/sway/config.d/`; the generated Sway config ends with `include ~/.config/sway/config.d/*.conf`, so the theme generator can keep owning the base file. Preferences live in `~/.config/kaadzos/settings.conf`. Wallpaper paths go through `kaadzos-file-action`, which validates the path and writes the override atomically instead of interpolating a filename into a shell command.
 
-Optional tools are probed per row: `nwg-displays` or `wlr-randr` for displays, `nm-connection-editor` or `nmcli` for network, Blueman for Bluetooth, `pavucontrol` for sound, and `gsettings`/`xdg-settings`/`xdg-mime` for the desktop defaults. A missing tool disables that section with a notification rather than breaking the application. The boot and install tests require `KAADZOS_SETTINGS_OK`.
+Optional tools are probed per row: `nwg-displays`, then `wdisplays`, then `wlr-randr` for displays; `kaadzos-network`, then `nm-connection-editor`, then `nmcli` for network; Blueman for Bluetooth; `pavucontrol` for sound; and `gsettings`/`xdg-settings`/`xdg-mime` for the desktop defaults. A missing tool disables that section with a notification rather than breaking the application. The boot and install tests require `KAADZOS_SETTINGS_OK`, which now also checks that the base display GUI is present.
 
 ## Files
 
@@ -162,7 +172,7 @@ The live and installed sessions run Sway under a private `dbus-run-session` bus.
 
 Phase 5 adds a Calamares installer. It does not debootstrap: it unpacks the live squashfs onto the target, then repairs the copy in place. The ordering is the hard part — `live-config` diverts `update-initramfs`, so the live-only packages have to be purged *before* the initramfs is generated, and live-only NOPASSWD sudo has to be removed before the installed system boots.
 
-On the live desktop, launch it from the **Install** button in Waybar, with `$mod+i`, or by running `kaadzos-install` in a terminal. Do not run the raw `calamares` binary: it refuses to run as a normal user, and `sudo calamares` bypasses the wrapper that supplies `-c /etc/calamares` and preserves the Wayland environment.
+On the live desktop, launch it from the **Install** button in Waybar, with `$mod+i`, or by running `kaadzos-install` in a terminal. The wrapper first offers the graphical Wi-Fi picker, but the prompt is optional and an offline install is fully supported. Do not run the raw `calamares` binary: it refuses to run as a normal user, and `sudo calamares` bypasses the wrapper that supplies `-c /etc/calamares` and preserves the Wayland environment.
 
 The installer chrome is generated from the same palette as the desktop: true-black fields, square controls, hairline borders, Inter Tight labels, muted sidebar steps and a white primary action. Forms, menus, tables and scrollbars have explicit AMOLED states, and the launcher uses the KaadzOS mark rather than Calamares' generic icon.
 
@@ -195,7 +205,7 @@ Two changes came out of that: the lock binding moved to `$mod+Shift+x`, and the 
 
 ## Base image contents
 
-The base image is deliberately small. It contains the kernel and firmware, NetworkManager, BlueZ and Blueman, the control centre (upower, power-profiles-daemon, wlsunset and zenity), the settings helper, the Thunar context actions with archive/clipboard support and gvfs/udisks/thumbnail integration, the desktop portals (xdg-desktop-portal with GTK and WLR backends), Sway and its companion tools, Waybar, foot, fuzzel, ripgrep, w3m, mako, the Calamares installer and its runtime dependencies, greetd/tuigreet, the lean default applications (GNOME Web, Thunar, Mousepad, imv, zathura), Plymouth, zram, and an explicit core command-line baseline (`bash`, `dash`, `zsh`, `coreutils`, `util-linux`, `findutils`, `grep`, `gawk`, `tar`, `gzip`, `xz-utils`, `zstd`, `e2fsprogs`, `fdisk`, `file`, `less`, `man-db`, `manpages`, `rsync`, `tree`, `pciutils`, `usbutils`, `procps`, `lsof`, `7zip`, `unzip`, `zip`, and others). Heavier features (AI, Android, Windows, dev toolchains, printing, scanners, VPNs, hardware tools, fonts, input methods, firewall configuration, GUI package management, and OpenCode) are optional packs installed with `kaadzos add`. There is no dock pack: Waybar is the supported bar.
+The base image is deliberately small. It contains the kernel and firmware, NetworkManager with the graphical `kaadzos-network` picker, `nm-connection-editor`, BlueZ and Blueman, the control centre (upower, power-profiles-daemon, wlsunset and zenity), the settings helper with the `wdisplays` output GUI, the Thunar context actions with archive/clipboard support and gvfs/udisks/thumbnail integration, the desktop portals (xdg-desktop-portal with GTK and WLR backends), Sway and its companion tools, Waybar, foot, fuzzel, ripgrep, w3m, mako, the Calamares installer and its runtime dependencies, greetd/tuigreet, the lean default applications (GNOME Web, Thunar, Mousepad, imv, zathura), Plymouth, zram, and an explicit core command-line baseline (`bash`, `dash`, `zsh`, `coreutils`, `util-linux`, `findutils`, `grep`, `gawk`, `tar`, `gzip`, `xz-utils`, `zstd`, `e2fsprogs`, `fdisk`, `file`, `less`, `man-db`, `manpages`, `rsync`, `tree`, `pciutils`, `usbutils`, `procps`, `lsof`, `7zip`, `unzip`, `zip`, and others). Heavier features (AI, Android, Windows, dev toolchains, printing, scanners, VPNs, hardware tools, fonts, input methods, firewall configuration, GUI package management, and OpenCode) are optional packs installed with `kaadzos add`. There is no dock pack: Waybar is the supported bar.
 
 ## Build it yourself
 
@@ -228,7 +238,7 @@ auto/config                  live-build invocation (trixie, amd64, hybrid ISO, z
 config/package-lists/        base package set, no recommends
 config/includes.chroot/      everything that lands in the image
   usr/local/bin/kaadzos      pack manager (POSIX sh)
-  usr/local/bin/kaadzos-*    installer driver, cleanup, finalize, session readiness
+  usr/local/bin/kaadzos-*    installer driver, network, cleanup, finalize, session readiness
   etc/calamares/             installer profile, modules, palette-generated branding
   etc/skel/.config/          Sway, Waybar, foot, fuzzel, mako, swaylock, Qt
   usr/share/fonts/truetype/kaadzos/

@@ -103,6 +103,9 @@ exec mako >/tmp/mako.log 2>&1
 # Synaptic and the package front end use pkexec; the admin pack supplies the
 # lightweight lxpolkit agent, and the guard keeps a base image without it quiet.
 exec sh -c 'command -v lxpolkit >/dev/null 2>&1 && exec lxpolkit'
+# The optional network pack adds nm-applet; start it when present so the tray
+# gets a full network menu. The base Wi-Fi picker works without it.
+exec sh -c 'command -v nm-applet >/dev/null 2>&1 && exec nm-applet'
 exec sh -c 'if [ ! -e /etc/kaadzos/installed ]; then foot --title "KaadzOS Terminal" /usr/local/bin/kaadzos-welcome-terminal; fi'
 # The bar button and Super+I are persistent; this catches the first look at a
 # desktop with no icons.
@@ -122,6 +125,8 @@ bindsym \$mod+i exec sh -c 'command -v kaadzos-install >/dev/null 2>&1 && kaadzo
 # Bluetooth: the Waybar module opens Blueman on click and toggles adapter power
 # on right-click; Super+X is the keyboard equivalent.
 bindsym \$mod+x exec kaadzos-bluetooth manager
+# Network: the bar click and Super+N open the graphical Wi-Fi picker.
+bindsym \$mod+n exec kaadzos-network
 # Control centre: audio, devices, display, power and session actions.
 bindsym \$mod+Shift+s exec kaadzos-control
 # Settings: appearance, input, display, network, Bluetooth and the session.
@@ -263,8 +268,11 @@ cat > "$cfg/waybar/config" <<WBAR
         "format-wifi": "\uf1eb {essid}",
         "format-ethernet": "\uf1e6 {ifname}",
         "format-disconnected": "\uf127 offline",
-        "tooltip-format": "{ipaddr}/{cidr}",
-        "on-click": "sh -c 'command -v nm-connection-editor >/dev/null 2>&1 && exec nm-connection-editor || exec kaadzos-control'"
+        "tooltip-format": "{ifname}\n{ipaddr}/{cidr}\nClick to manage networks",
+        "tooltip-format-wifi": "{essid}\n{ipaddr}/{cidr}\nClick to manage Wi-Fi",
+        "tooltip-format-disconnected": "Offline\nClick to connect to Wi-Fi",
+        "on-click": "kaadzos-network",
+        "on-click-right": "kaadzos-network status"
     },
     "bluetooth": {
         "format": "{icon}",
