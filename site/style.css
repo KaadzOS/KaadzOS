@@ -1201,7 +1201,7 @@ pre code {
   background: var(--black);
 }
 
-.proof-carousel__stage {
+.proof-reel__stage .proof-carousel__stage {
   height: clamp(340px, 43vw, 540px);
   background: var(--black);
 }
@@ -1351,7 +1351,7 @@ pre code {
   .proof-reel__hint-wide { display: none; }
   .proof-reel__hint-touch { display: inline; }
 
-  .proof-carousel__stage { height: 340px; }
+  .proof-reel__stage .proof-carousel__stage { height: 340px; }
 
   .proof-carousel__stage::before,
   .proof-carousel__stage::after { width: 6%; }
