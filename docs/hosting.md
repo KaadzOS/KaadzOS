@@ -220,8 +220,8 @@ verification steps are in
   `CLOUDFLARE_ACCOUNT_ID` secrets. The project was deleted and recreated under
   the exact `kaadzos` name after the previous account's project was deleted, so
   the temporary `kaadzos-7z2.pages.dev` URL no longer serves the site. The
-  workflow has been green for the React/Vite site through commit `d553e79`
-  (run [43788058286](https://github.com/KaadzOS/KaadzOS/actions/runs/43788058286)).
+  workflow has been green for the React/Vite site through commit `6d2d433`
+  (run [47657164208](https://github.com/KaadzOS/KaadzOS/actions/runs/47657164208)).
 - The ISO host https://iso.kaadzos.pages.dev is live as the `iso` preview
   branch alias of the same project. The project has an `R2_BUCKET` binding to
   the `kaadzos` bucket for both production and preview; `iso-site/_worker.js`
