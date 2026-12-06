@@ -229,29 +229,34 @@ verification steps are in
   path from R2; object misses at a directory-style prefix return a generated
   index of the files and subdirectories beneath it. R2 Public Access is
   disabled.
-- GitHub Releases: `v0.5.0` (3 Dec 2026), the search and editorial-installer
-  release published by CI from tag `v0.5.0` after the full validation matrix.
+- GitHub Releases: `v0.5.1` (6 Dec 2026), the graphical network and display
+  release published by CI from tag `v0.5.1` after the full validation matrix.
+  The ISO is 1,473,511,424 bytes with SHA-256
+  `69121fa2ffd8b6b6779551dfe6481e986c3939be997537508796a49d666baa89`.
   Exact run and asset evidence is recorded in `AGENTS.md`.
   Assets: the ISO, its checksum, a detached signature and the archive public
-  keyring; the ISO is mirrored under `releases/v0.5.0/`.
-  The `v0.4.0`, `v0.3.0`, `v0.2.1`, `v0.2.0` and `v0.1.0` releases remain
-  available.
+  keyring; the ISO is mirrored under `releases/v0.5.1/`.
+  The `v0.5.0`, `v0.4.0`, `v0.3.0`, `v0.2.1`, `v0.2.0` and `v0.1.0` releases
+  remain available.
 - The optional APT archive is live at https://iso.kaadzos.pages.dev/apt for
-  `trixie main amd64`. The current package is `kaadzos-pack-defs` 0.5.0; its
-  `Packages` SHA-256 and publication evidence are recorded in `AGENTS.md`. The
-  `InRelease` signature verifies against the archive key (fingerprint
-  `7FC3 1B27 E931 570B 2D8C 3E42 9A4F 8D9E 9D5B 0C7A`). The keyring, source
-  stanza, and package are all served by the Worker; no user action remains for
-  publishing.
+  `trixie main amd64`. The current package is `kaadzos-pack-defs` 0.5.1
+  (SHA-256 `c4b7daea02de4ef66457378614b08a3df2e4e125f51fb1d24b8c702f311876f3`);
+  its `Packages` index SHA-256 and publication evidence are recorded in
+  `AGENTS.md`. The `InRelease` signature verifies against the archive key
+  (fingerprint `7FC3 1B27 E931 570B 2D8C 3E42 9A4F 8D9E 9D5B 0C7A`). The
+  keyring, source stanza, and package are all served by the Worker; no user
+  action remains for publishing.
 - The site builds with React 19 + Vite: `site.yml` runs `npm ci` and
   `npm run build` in `site/` on pushes that touch `site/**`, `iso-site/**` or
   the workflow file, and deploys `site/dist/`. The editorial landing page keeps
-  its hand-authored design; `site/src/main.jsx` mounts three vendored React
-  Bits accents (`GradientASCII` below the masthead, `FlowingMenu` for the
-  sixteen packs, `TechText` above the footer) plus the hand-authored
-  `WaypointField` canvas behind the download chapter, and
-  `site/src/docs-terminal.jsx` mounts the vendored `FaultyTerminal` behind the
-  manual's heading. The documentation page at `/docs/` is the second Vite
+  its hand-authored design; `site/src/main.jsx` mounts vendored React Bits
+  accents (`GradientASCII` below the masthead, `ScrollExpand` for the live
+  screenshot, `FlowingMenu` for the sixteen packs, `TechText` above the footer
+  and `GradualBlur` at the page edge) plus the hand-authored `WaypointField`
+  canvas behind the download chapter. The proof chapter uses `ProofReel` around
+  the vendored `FlexCarousel` with six local CI screenshots and a static
+  no-JS/no-WebGL grid, and `site/src/docs-terminal.jsx` mounts the vendored
+  `FaultyTerminal` behind the manual's heading. The documentation page at `/docs/` is the second Vite
   input (`site/docs/` → `site/dist/docs/`) and reuses the landing tokens and
   chrome with a docs-specific layout. The CSP permits `script-src 'self'` and
   `style-src 'self' 'unsafe-inline'`.

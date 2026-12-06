@@ -74,8 +74,8 @@
       </div>
 
       <ul class="ticker mono" aria-label="Release facts">
-        <li>Release 0.5.0</li>
-        <li>7 / 7 jobs passed</li>
+        <li>Release 0.5.1</li>
+        <li>9 / 9 jobs passed</li>
         <li>ISO 1.4 GB</li>
         <li>SHA-256 verified</li>
       </ul>
@@ -161,14 +161,14 @@
           </div>
         </dl>
 
-        <div class="desktop-specimen" id="desktop-specimen">
+        <div class="desktop-specimen">
           <div class="desktop-specimen__frame">
             <img src="/shots/installer-welcome.png"
                  alt="Calamares welcome screen in KaadzOS's pure-black AMOLED branding"
                  width="1600" height="900" loading="lazy" decoding="async">
           </div>
           <div class="desktop-specimen__bar">
-            <p class="mono desktop-specimen__caption">Fig. 02 — Calamares branding rendered from <code>theme/palette</code>.</p>
+            <p class="mono desktop-specimen__caption">Fig. 02 — Calamares welcome, rendered from <code>theme/palette</code>.</p>
           </div>
         </div>
       </div>
@@ -263,6 +263,102 @@
           </div>
         </div>
 
+        <div class="proof-reel">
+          <div class="proof-reel__head">
+            <p class="mono proof-reel__label">Fig. 03 — Run evidence</p>
+            <p class="mono proof-reel__hint">
+              <span class="proof-reel__hint-wide">Drag · ← → · click to inspect</span>
+              <span class="proof-reel__hint-touch">Swipe · tap to inspect</span>
+            </p>
+          </div>
+          <div class="proof-reel__stage" id="proof-carousel">
+            <ol class="proof-fallback" aria-label="KaadzOS run evidence">
+              <li>
+                <figure>
+                  <a target="_blank" rel="noopener" href="/shots/proof/bios.webp" aria-label="Open the BIOS live session image">
+                    <img src="/shots/proof/bios.webp"
+                         alt="The KaadzOS live Sway desktop on a BIOS-booted QEMU machine, with Waybar, the Install button and the welcome terminal"
+                         width="1280" height="800" loading="lazy" decoding="async">
+                  </a>
+                  <figcaption>
+                    <span class="proof-fallback__title"><span class="mono proof-fallback__index" aria-hidden="true">01</span>Live session</span>
+                    <span class="mono proof-fallback__marker">BIOS · KAADZOS_SWAY_READY</span>
+                  </figcaption>
+                </figure>
+              </li>
+              <li>
+                <figure>
+                  <a target="_blank" rel="noopener" href="/shots/proof/uefi.webp" aria-label="Open the UEFI live session image">
+                    <img src="/shots/proof/uefi.webp"
+                         alt="The KaadzOS live Sway desktop on a UEFI-booted QEMU machine, with the same Waybar and welcome terminal"
+                         width="1280" height="800" loading="lazy" decoding="async">
+                  </a>
+                  <figcaption>
+                    <span class="proof-fallback__title"><span class="mono proof-fallback__index" aria-hidden="true">02</span>Live session</span>
+                    <span class="mono proof-fallback__marker">UEFI · KAADZOS_SWAY_READY</span>
+                  </figcaption>
+                </figure>
+              </li>
+              <li>
+                <figure>
+                  <a target="_blank" rel="noopener" href="/shots/proof/locale.webp" aria-label="Open the Calamares location image">
+                    <img src="/shots/proof/locale.webp"
+                         alt="Calamares location page with the world map rendered in the KaadzOS monochrome palette"
+                         width="1280" height="800" loading="lazy" decoding="async">
+                  </a>
+                  <figcaption>
+                    <span class="proof-fallback__title"><span class="mono proof-fallback__index" aria-hidden="true">03</span>Location</span>
+                    <span class="mono proof-fallback__marker">Calamares · neutralised map</span>
+                  </figcaption>
+                </figure>
+              </li>
+              <li>
+                <figure>
+                  <a target="_blank" rel="noopener" href="/shots/proof/summary.webp" aria-label="Open the Calamares summary image">
+                    <img src="/shots/proof/summary.webp"
+                         alt="Calamares summary showing a 12 GiB ext4 install on /dev/vda with the boot flag set"
+                         width="1280" height="800" loading="lazy" decoding="async">
+                  </a>
+                  <figcaption>
+                    <span class="proof-fallback__title"><span class="mono proof-fallback__index" aria-hidden="true">04</span>Summary</span>
+                    <span class="mono proof-fallback__marker">12 GiB · ext4 · boot</span>
+                  </figcaption>
+                </figure>
+              </li>
+              <li>
+                <figure>
+                  <a target="_blank" rel="noopener" href="/shots/proof/installing.webp" aria-label="Open the Calamares installing image">
+                    <img src="/shots/proof/installing.webp"
+                         alt="Calamares installing slide in the KaadzOS AMOLED style, with the live squashfs being copied to disk"
+                         width="1280" height="800" loading="lazy" decoding="async">
+                  </a>
+                  <figcaption>
+                    <span class="proof-fallback__title"><span class="mono proof-fallback__index" aria-hidden="true">05</span>Installing</span>
+                    <span class="mono proof-fallback__marker">Live squashfs → disk</span>
+                  </figcaption>
+                </figure>
+              </li>
+              <li>
+                <figure>
+                  <a target="_blank" rel="noopener" href="/shots/proof/installed.webp" aria-label="Open the installed first boot image">
+                    <img src="/shots/proof/installed.webp"
+                         alt="The installed KaadzOS desktop after first boot, with Waybar over the black wallpaper and no installer present"
+                         width="1280" height="800" loading="lazy" decoding="async">
+                  </a>
+                  <figcaption>
+                    <span class="proof-fallback__title"><span class="mono proof-fallback__index" aria-hidden="true">06</span>First boot</span>
+                    <span class="mono proof-fallback__marker">KAADZOS_MODE installed</span>
+                  </figcaption>
+                </figure>
+              </li>
+            </ol>
+          </div>
+          <div class="proof-reel__foot">
+            <p class="mono proof-reel__note">v0.5.1 · two firmwares · one install · one first boot</p>
+            <a class="mono" href="https://github.com/kaadzos/kaadzos/actions/workflows/build.yml">Build workflow <span aria-hidden="true">→</span></a>
+          </div>
+        </div>
+
         <p class="afternote">
           The boot test waits for a real <code>swaymsg</code> IPC reply on the
           serial console, dumps the framebuffer and fails if <code>swaynag</code>
@@ -289,10 +385,10 @@
             </p>
           </div>
 
-          <aside class="release-plate" aria-label="Release 0.5.0">
+          <aside class="release-plate" aria-label="Release 0.5.1">
             <div class="release-plate__head">
               <span class="mono release-badge"><span class="release-dot" aria-hidden="true"></span>Latest stable</span>
-              <span class="mono release-version">v0.5.0</span>
+              <span class="mono release-version">v0.5.1</span>
             </div>
             <dl class="release-meta">
               <div>
@@ -305,28 +401,28 @@
               </div>
               <div>
                 <dt class="mono">Published</dt>
-                <dd>2026-12-03</dd>
+                <dd>2026-12-06</dd>
               </div>
             </dl>
             <div class="release-hash">
               <div class="release-hash__value">
                 <span class="mono">SHA-256</span>
-                <code>3c8ccf95…24674</code>
+                <code>69121fa2…baa89</code>
               </div>
               <button class="copy-btn mono" type="button"
-                      data-copy="3c8ccf9502abd5a0a34b657f8430797d5bfe83dc42a4138881e15eb44a224674"
+                      data-copy="69121fa2ffd8b6b6779551dfe6481e986c3939be997537508796a49d666baa89"
                       aria-label="Copy the SHA-256 checksum">Copy</button>
             </div>
             <p class="mono release-verified">
               <span class="release-dot" aria-hidden="true"></span>
-              Last verified · 2026-12-03 · BIOS + UEFI
+              Last verified · 2026-12-06 · BIOS + UEFI
             </p>
           </aside>
         </div>
 
         <div class="actions download-actions">
           <a class="btn" href="https://github.com/kaadzos/kaadzos/releases/latest">Download the ISO</a>
-          <a class="arrow-link mono" href="https://github.com/kaadzos/kaadzos/releases/tag/v0.5.0">Release notes <span aria-hidden="true">→</span></a>
+          <a class="arrow-link mono" href="https://github.com/kaadzos/kaadzos/releases/tag/v0.5.1">Release notes <span aria-hidden="true">→</span></a>
         </div>
 
         <div class="codes">
@@ -404,12 +500,12 @@ sudo dd if=KaadzOS-trixie-amd64.iso \
           <li><a href="https://www.debian.org/">Debian</a></li>
           <li><a href="https://github.com/kaadzos/kaadzos/blob/main/docs/hosting.md">Hosting notes</a></li>
           <li><a href="/docs/#apt">APT archive</a></li>
-          <li><a href="https://github.com/kaadzos/kaadzos/blob/main/docs/release-notes/v0.5.0.md">Release v0.5.0</a></li>
+          <li><a href="https://github.com/kaadzos/kaadzos/blob/main/docs/release-notes/v0.5.1.md">Release v0.5.1</a></li>
         </ul>
       </div>
     </div>
     <div class="footer-cta">
-      <span class="mono">Latest release · v0.5.0</span>
+      <span class="mono">Latest release · v0.5.1</span>
       <a href="#download">Download the hybrid ISO <span aria-hidden="true">→</span></a>
     </div>
     <p class="colophon mono">

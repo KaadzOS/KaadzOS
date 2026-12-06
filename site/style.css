@@ -1,7 +1,7 @@
 /* KaadzOS website — hand-authored editorial stylesheet.
    Pure black, pure white, one grotesk. No cards, no decoration that does not
    carry information. React Bits accents (ASCII hero gradient, ScrollExpand
-   framebuffer reveal, PixelTransition installer preview, FlowingMenu packs,
+   framebuffer reveal, FlexCarousel run evidence, FlowingMenu packs,
    GradualBlur reading horizon and TechText footer) sit beside a hand-authored
    waypoint field behind the download chapter. They are mounted by src/main.jsx
    and degrade to the static markup in index.html when JavaScript is off. */
@@ -579,18 +579,6 @@ code {
   height: auto;
 }
 
-.desktop-specimen .desktop-specimen__card {
-  width: 100%;
-  border-radius: 0;
-  background: var(--black);
-  cursor: pointer;
-}
-
-.desktop-specimen .desktop-specimen__card:focus-visible {
-  outline: 2px solid var(--white);
-  outline-offset: -3px;
-}
-
 .desktop-specimen__bar {
   display: flex;
   flex-wrap: wrap;
@@ -605,36 +593,6 @@ code {
   margin: 0;
   font-size: 0.64rem;
   color: var(--grey);
-}
-
-.desktop-specimen__switch {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.desktop-specimen__btn {
-  padding: 6px 10px;
-  border: 1px solid var(--line-strong);
-  background: var(--black);
-  color: var(--grey);
-  font-size: 0.58rem;
-  letter-spacing: 0.12em;
-  line-height: 1;
-  cursor: pointer;
-  transition: none;
-}
-
-.desktop-specimen__btn:hover,
-.desktop-specimen__btn:focus-visible {
-  border-color: var(--white);
-  color: var(--white);
-}
-
-.desktop-specimen__btn.is-active {
-  border-color: var(--white);
-  background: var(--white);
-  color: var(--black);
 }
 
 /* ----------------------------------------------------------------- packs */
@@ -1181,6 +1139,226 @@ pre code {
   .footer-grid { grid-template-columns: 1fr; }
   .footer-cta { flex-direction: column; align-items: flex-start; }
   .colophon { flex-direction: column; }
+}
+
+/* --------------------------------------------------------------- proof reel */
+/* Framed run-evidence strip. The WebGL carousel is a progressive enhancement;
+   the static grid is the no-JS/no-WebGL view and uses the same captions. */
+
+.proof-reel {
+  margin-top: clamp(30px, 4.5vw, 54px);
+  border: 1px solid var(--line);
+  background: var(--black);
+}
+
+.proof-reel__head,
+.proof-reel__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 24px;
+  padding: 11px 14px;
+}
+
+.proof-reel__head { border-bottom: 1px solid var(--line); }
+.proof-reel__foot { border-top: 1px solid var(--line); }
+
+.proof-reel__head p,
+.proof-reel__foot p { margin: 0; }
+
+.proof-reel__label {
+  color: var(--white);
+  font-size: 0.58rem;
+  letter-spacing: 0.14em;
+}
+
+.proof-reel__hint,
+.proof-reel__note {
+  color: var(--grey-dim);
+  font-size: 0.54rem;
+  letter-spacing: 0.11em;
+}
+
+.proof-reel__foot a {
+  color: var(--ink);
+  border-bottom: 1px solid var(--line-strong);
+  padding-bottom: 1px;
+  transition: color var(--motion-fast) var(--ease-state), border-color var(--motion-fast) var(--ease-state);
+}
+
+.proof-reel__foot a:hover,
+.proof-reel__foot a:focus-visible {
+  color: var(--white);
+  border-color: var(--white);
+}
+
+.proof-reel__hint-touch { display: none; }
+
+.proof-reel__stage {
+  position: relative;
+  min-width: 0;
+  background: var(--black);
+}
+
+.proof-carousel__stage {
+  height: clamp(340px, 43vw, 540px);
+  background: var(--black);
+}
+
+.proof-carousel__stage::before,
+.proof-carousel__stage::after {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  bottom: 0;
+  width: clamp(18px, 16%, 150px);
+  pointer-events: none;
+}
+
+.proof-carousel__stage::before {
+  left: 0;
+  background: linear-gradient(90deg, var(--black), transparent);
+}
+
+.proof-carousel__stage::after {
+  right: 0;
+  background: linear-gradient(270deg, var(--black), transparent);
+}
+
+.proof-carousel__stage .flex-carousel:focus-visible {
+  box-shadow: inset 0 0 0 1px var(--white);
+}
+
+.proof-carousel__stage .flex-carousel__caption {
+  top: calc(50% + var(--flex-carousel-half) * var(--flex-carousel-lift, 1) + 20px);
+  gap: 5px;
+  padding-inline: 24px;
+}
+
+.proof-carousel__stage .flex-carousel__title {
+  font-family: var(--sans);
+  font-size: clamp(0.92rem, 1.15vw, 1.08rem);
+  font-weight: 560;
+  letter-spacing: -0.012em;
+}
+
+.proof-carousel__stage .flex-carousel__subtitle {
+  margin-top: 4px;
+  font-family: var(--mono);
+  font-size: 0.52rem;
+  font-weight: 400;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  opacity: 0.56;
+}
+
+.proof-carousel__stage .flex-carousel__count {
+  font-family: var(--mono);
+  font-size: 0.54rem;
+  letter-spacing: 0.12em;
+  color: var(--grey);
+  opacity: 0.58;
+}
+
+.proof-carousel__stage .flex-carousel__count[data-hidden] { opacity: 0; }
+
+.proof-fallback {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  background: var(--line);
+}
+
+.proof-fallback > li {
+  min-width: 0;
+  background: var(--black);
+}
+
+.proof-fallback figure {
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  margin: 0;
+}
+
+.proof-fallback a {
+  display: block;
+  overflow: hidden;
+  background: var(--black);
+}
+
+.proof-fallback img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  transition: opacity var(--motion-fast) var(--ease-state);
+}
+
+.proof-fallback a:hover img,
+.proof-fallback a:focus-visible img { opacity: 0.78; }
+
+.proof-fallback figcaption {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 5px;
+  padding: 10px 12px 12px;
+  border-top: 1px solid var(--line);
+}
+
+.proof-fallback__title {
+  display: flex;
+  align-items: baseline;
+  gap: 0.55em;
+  color: var(--white);
+  font-size: clamp(0.78rem, 0.9vw, 0.9rem);
+  font-weight: 560;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+
+.proof-fallback__index {
+  flex: none;
+  color: var(--grey-dim);
+  font-size: 0.48rem;
+  letter-spacing: 0.08em;
+}
+
+.proof-fallback__marker {
+  color: var(--grey);
+  font-size: 0.48rem;
+  line-height: 1.35;
+  letter-spacing: 0.09em;
+}
+
+@media (max-width: 960px) {
+  .proof-fallback { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 620px) {
+  .proof-reel { margin-top: 28px; }
+
+  .proof-reel__head,
+  .proof-reel__foot { padding: 10px 12px; }
+
+  .proof-reel__hint-wide { display: none; }
+  .proof-reel__hint-touch { display: inline; }
+
+  .proof-carousel__stage { height: 340px; }
+
+  .proof-carousel__stage::before,
+  .proof-carousel__stage::after { width: 6%; }
+
+  .proof-carousel__stage .flex-carousel__caption { padding-inline: 16px; }
+
+  .proof-fallback { grid-template-columns: 1fr; }
 }
 
 @media (prefers-reduced-motion: reduce) {

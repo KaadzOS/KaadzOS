@@ -47,7 +47,7 @@
       <span aria-hidden="true">/</span>
       <span aria-current="page">Documentation</span>
     </nav>
-    <p class="mono docs-bar-meta">Release 0.5.0 · Updated 3 Dec 2026</p>
+    <p class="mono docs-bar-meta">Release 0.5.1 · Updated 6 Dec 2026</p>
   </div>
 </div>
 
@@ -69,7 +69,7 @@
       </ul>
     </div>
     <ul class="ticker mono" aria-label="Documentation facts">
-      <li>Release 0.5.0</li>
+      <li>Release 0.5.1</li>
       <li>Debian 13 · trixie</li>
       <li>amd64</li>
       <li>MIT</li>
@@ -139,7 +139,7 @@
       </div>
     </nav>
 
-    <p class="mono docs-side-meta">KaadzOS 0.5.0<br>Updated 3 December 2026</p>
+    <p class="mono docs-side-meta">KaadzOS 0.5.1<br>Updated 6 December 2026</p>
   </aside>
 
   <article class="docs-article" id="docs-content">
@@ -287,8 +287,8 @@ sudo dd if=KaadzOS-trixie-amd64.iso \
       <p>The <strong>Install</strong> button offers the picker before Calamares opens, but the prompt is optional: an offline install is supported because the base image needs no network. The prompt is skipped when a connection is already active or no Wi-Fi adapter is present.</p>
 
       <aside class="note">
-        <p class="mono">Published 0.5.0</p>
-        <p>The 0.5.0 ISO predates this picker and still needs <code>nmtui</code> in a terminal for Wi-Fi. A later image ships the graphical flow described here.</p>
+        <p class="mono">Version note</p>
+        <p>The 0.5.0 ISO predates this picker and needs <code>nmtui</code> in a terminal for Wi-Fi. The 0.5.1 ISO ships the graphical flow described here.</p>
       </aside>
 
       <h3 id="first-boot-install">Install from the desktop</h3>
@@ -524,7 +524,7 @@ apt=git curl wget build-essential make cmake python3 python3-venv nodejs npm neo
       <p>During the copy, Calamares unpacks the squashfs with <code>unsquashfs</code> and <code>rsync</code>, purges live-only packages before generating the initramfs, removes the live NOPASSWD sudo rule and CI configuration, writes the bootloader, and enables <code>greetd</code> for the installed system.</p>
 
       <h3 id="install-first-boot">The installed system</h3>
-      <p>It boots through greetd and tuigreet into the same Sway session. The Install button and the live sudo rule are gone. Secure Boot is supported through Debian's signed shim and GRUB; the live image itself remains unsigned and needs Secure Boot disabled. There is no in-place theme upgrade path between releases: moving from 0.4.x to 0.5.0 means installing the new image.</p>
+      <p>It boots through greetd and tuigreet into the same Sway session. The Install button and the live sudo rule are gone. Secure Boot is supported through Debian's signed shim and GRUB; the live image itself remains unsigned and needs Secure Boot disabled. There is no in-place theme upgrade path between releases: moving from 0.5.0 or earlier to 0.5.1 means installing the new image.</p>
 
       <aside class="note">
         <p class="mono">The CI test</p>
@@ -594,7 +594,7 @@ kaadzos-bluetooth status</code></pre>
       <p>The same exclusions as the filename scan apply, plus <code>.env</code>, <code>*.pem</code>, <code>*.key</code> and <code>id_rsa*</code>. Set <code>KAADZOS_SEARCH_NO_INDEX=1</code> to skip the content index, <code>KAADZOS_SEARCH_WEB=0</code> to disable the network fallback, or <code>KAADZOS_SEARCH_WEB_URL</code> to override the DuckDuckGo Lite prefix. Queries are URL-encoded with the base <code>python3</code> and never evaluated as shell.</p>
       <aside class="note">
         <p class="mono">Version note</p>
-        <p>The content index and web fallback ship in 0.5.0. Earlier 0.4.0 images have filename-only search.</p>
+        <p>The content index and web fallback ship in 0.5.0 and later; 0.4.0 images have filename-only search.</p>
       </aside>
 
       <div class="table-wrap">
@@ -824,7 +824,7 @@ sh theme/generate.sh</code></pre>
           <tbody>
             <tr><td>The USB does not appear in the boot menu</td><td>Verify the SHA-256 first. Disable Secure Boot for the live USB and try the other firmware entry; the image is hybrid, so BIOS and UEFI both work.</td></tr>
             <tr><td>The screen stays black after the boot menu</td><td>Wait for Plymouth; the live session can take a moment under emulation. Confirm the display is connected to the GPU that the firmware initialised, and try the other firmware mode.</td></tr>
-            <tr><td>No network in the live session</td><td>Click the Waybar network module or press <kbd>Super</kbd>+<kbd>N</kbd>. Hidden and enterprise networks are under <strong>Advanced connection editor</strong>. Packs and updates need a connection; the base desktop and installer do not. On the published 0.5.0 image, use <code>nmtui</code> in a terminal instead.</td></tr>
+            <tr><td>No network in the live session</td><td>Click the Waybar network module or press <kbd>Super</kbd>+<kbd>N</kbd>. Hidden and enterprise networks are under <strong>Advanced connection editor</strong>. Packs and updates need a connection; the base desktop and installer do not. On 0.5.0 and earlier images, use <code>nmtui</code> in a terminal instead.</td></tr>
             <tr><td>Sway does not start in VirtualBox or VMware</td><td>Use VirtualBox's VMSVGA controller, turn 3D acceleration off, and give the VM 2 CPUs and 4 GB RAM. The session wrapper detects VirtualBox/VMware/Parallels DMI strings and forces Sway's pixman software renderer; if it still fails, attach the VM log and the serial console output.</td></tr>
             <tr><td><code>kaadzos-install</code> says the installer is live-only</td><td>That is expected on an installed system. On the live image, launch it from Waybar, <kbd>Super</kbd>+<kbd>I</kbd>, or the fuzzel entry.</td></tr>
             <tr><td><code>calamares</code> refuses to start</td><td>Do not run the raw binary or <code>sudo calamares</code>. Use <code>kaadzos-install</code>, which supplies the config path and preserves the Wayland environment.</td></tr>
@@ -968,7 +968,8 @@ docs/                        release notes, hosting and archive notes</code></pr
         <table class="docs-table">
           <thead><tr><th>Release</th><th>Date</th><th>Highlights</th></tr></thead>
           <tbody>
-            <tr><td><a href="https://github.com/kaadzos/kaadzos/releases/tag/v0.5.0">0.5.0</a> (latest)</td><td>3 Dec 2026</td><td>Search v2 content index and web fallback; AMOLED welcome terminal; editorial Calamares UI; flat installer mark; search and installer regression tests.</td></tr>
+            <tr><td><a href="https://github.com/kaadzos/kaadzos/releases/tag/v0.5.1">0.5.1</a> (latest)</td><td>6 Dec 2026</td><td>Graphical Wi-Fi picker and NetworkManager advanced editor; <code>wdisplays</code> output management; VirtualBox/VMware/Parallels software-renderer fallback; installer network preflight; network gates and tests.</td></tr>
+            <tr><td><a href="https://github.com/kaadzos/kaadzos/releases/tag/v0.5.0">0.5.0</a></td><td>3 Dec 2026</td><td>Search v2 content index and web fallback; AMOLED welcome terminal; editorial Calamares UI; flat installer mark; search and installer regression tests.</td></tr>
             <tr><td><a href="https://github.com/kaadzos/kaadzos/releases/tag/v0.4.0">0.4.0</a></td><td>21 Nov 2026</td><td>Daily-driver baseline, portals, Bluetooth, control centre, settings, search, package helpers, helper gates, OpenCode and the security/fonts/input packs.</td></tr>
             <tr><td><a href="https://github.com/kaadzos/kaadzos/releases/tag/v0.3.0">0.3.0</a></td><td>13 Nov 2026</td><td>Flat black-and-white AMOLED artwork and Inter Tight across desktop, boot and installer; baked progress slide; neutral locale map and partition bars; synthetic-click install test.</td></tr>
             <tr><td><a href="https://github.com/kaadzos/kaadzos/releases/tag/v0.2.1">0.2.1</a></td><td>8 Nov 2026</td><td>Visible Install button and welcome text; hidden raw Calamares entry; preconfigured signed APT source.</td></tr>
@@ -993,7 +994,7 @@ docs/                        release notes, hosting and archive notes</code></pr
     <section id="licence" aria-labelledby="licence-title">
       <h2 id="licence-title">Licence</h2>
       <p>Debian components retain their own licences. The live-build configuration, theme generator, pack manager, installer glue and CI harness in this repository are MIT.</p>
-      <p>The website is MIT except for the four vendored React Bits components — <code>GradientASCII</code>, <code>FlowingMenu</code>, <code>TechText</code> and <code>FaultyTerminal</code> — which are MIT + Commons Clause (Copyright © 2026 David Haz). The download chapter's waypoint field is hand-authored and MIT-licensed, as is the self-hosted Inter Tight font, which is licensed under the SIL Open Font License. The image ships the same Inter Tight family under the OFL. The full component notice is in <code>site/src/components/LICENSE.md</code>; the font licence is in <code>site/public/fonts/OFL.txt</code> and <code>config/includes.chroot/usr/share/fonts/truetype/kaadzos/OFL.txt</code>.</p>
+      <p>The website is MIT except for the vendored React Bits components in <code>site/src/components/</code> — <code>GradientASCII</code>, <code>ScrollExpand</code>, <code>FlowingMenu</code>, <code>TechText</code>, <code>GradualBlur</code>, <code>FaultyTerminal</code> and <code>FlexCarousel</code> — which are MIT + Commons Clause (Copyright © 2026 David Haz). The download chapter's waypoint field is hand-authored and MIT-licensed, as is the self-hosted Inter Tight font, which is licensed under the SIL Open Font License. The image ships the same Inter Tight family under the OFL. The full component notice is in <code>site/src/components/LICENSE.md</code>; the font licence is in <code>site/public/fonts/OFL.txt</code> and <code>config/includes.chroot/usr/share/fonts/truetype/kaadzos/OFL.txt</code>.</p>
       <p>KaadzOS is an independent project. Debian is a registered trademark of Software in the Public Interest, Inc.</p>
     </section>
 

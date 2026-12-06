@@ -4,7 +4,7 @@ import { createRoot } from 'react-dom/client';
 import FlowingMenu from './components/FlowingMenu';
 import GradientASCII from './components/GradientASCII';
 import GradualBlur from './components/GradualBlur';
-import PixelTransition from './components/PixelTransition';
+import ProofReel from './components/ProofReel';
 import ScrollExpand from './components/ScrollExpand';
 import TechText from './components/TechText';
 import WaypointField from './components/WaypointField';
@@ -78,82 +78,6 @@ if (shotMount) {
       className="shot-expand"
     />
   );
-}
-
-function DesktopSpecimen() {
-  const [slide, setSlide] = useState(0);
-
-  return (
-    <>
-      <PixelTransition
-        className="desktop-specimen__card"
-        firstContent={
-          <img
-            src="/shots/installer-welcome.png"
-            alt="Calamares welcome screen in KaadzOS's pure-black AMOLED branding"
-            width={1600}
-            height={900}
-            decoding="async"
-            draggable={false}
-            style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
-          />
-        }
-        secondContent={
-          <img
-            src="/shots/installer-slide.png"
-            alt="Calamares install progress slide in KaadzOS's pure-black AMOLED branding"
-            width={1600}
-            height={900}
-            decoding="async"
-            draggable={false}
-            style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
-          />
-        }
-        pixelColor="#ffffff"
-        mosaic={0.3}
-        gridSize={20}
-        pixelShape="square"
-        gap={0}
-        pattern="dither"
-        pixelAnimation="pop"
-        randomness={0.2}
-        animationStepDuration={0.34}
-        fps={0}
-        trigger="hover"
-        active={slide === 1}
-        onActiveChange={next => setSlide(next ? 1 : 0)}
-        aspectRatio="16 / 9"
-      />
-      <div className="desktop-specimen__bar">
-        <p className="mono desktop-specimen__caption">
-          Fig. 02 — Calamares branding from <code>theme/palette</code>
-        </p>
-        <div className="desktop-specimen__switch" role="group" aria-label="Installer screen preview">
-          <button
-            type="button"
-            className={`mono desktop-specimen__btn${slide === 0 ? ' is-active' : ''}`}
-            aria-pressed={slide === 0}
-            onClick={() => setSlide(0)}
-          >
-            01 Welcome
-          </button>
-          <button
-            type="button"
-            className={`mono desktop-specimen__btn${slide === 1 ? ' is-active' : ''}`}
-            aria-pressed={slide === 1}
-            onClick={() => setSlide(1)}
-          >
-            02 Installing
-          </button>
-        </div>
-      </div>
-    </>
-  );
-}
-
-const specimenMount = document.getElementById('desktop-specimen');
-if (specimenMount) {
-  createRoot(specimenMount).render(<DesktopSpecimen />);
 }
 
 const waypointMount = document.getElementById('waypoint-field');
@@ -339,6 +263,11 @@ function PacksMenu() {
 const packsMount = document.getElementById('packs-menu');
 if (packsMount) {
   createRoot(packsMount).render(<PacksMenu />);
+}
+
+const proofMount = document.getElementById('proof-carousel');
+if (proofMount) {
+  createRoot(proofMount).render(<ProofReel />);
 }
 
 const footerMount = document.getElementById('footer-tech');
