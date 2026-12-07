@@ -3,9 +3,9 @@ const ENTER_EASE = 'cubic-bezier(0.22, 1, 0.36, 1)';
 
 const sectionLabels = {
   image: '01 / The image',
-  proof: '02 / The proof',
-  desktop: '03 / The desktop',
-  packs: '04 / The packs',
+  desktop: '02 / The desktop',
+  packs: '03 / The packs',
+  proof: '04 / The proof',
   download: '05 / Download'
 };
 

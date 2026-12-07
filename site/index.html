@@ -46,6 +46,7 @@
   <div class="ascii-hero" id="ascii-hero" aria-hidden="true">
     <div class="ascii-fallback"></div>
   </div>
+  <p class="ascii-wordmark" aria-hidden="true">KAADZOS</p>
 </div>
 
 <main id="main">
@@ -56,7 +57,7 @@
       <h1 id="hero-title">
         <span class="line">An operating</span>
         <span class="line">system that</span>
-        <span class="line">proves itself.</span>
+        <span class="line"><em class="serif">proves itself.</em></span>
       </h1>
 
       <div class="hero-foot">
@@ -105,7 +106,7 @@
 
     <section class="chapter" id="image" aria-labelledby="image-title">
       <p class="mono chapter-index">01 / The image</p>
-      <div class="chapter-body">
+      <div class="chapter-body reveal">
         <h2 id="image-title" class="statement">
           Small by design. No recommends, nothing it cannot justify — a
           working Wayland desktop, and room for what you add later.
@@ -128,9 +129,115 @@
       </div>
     </section>
 
+    <section class="chapter" id="desktop" aria-labelledby="desktop-title">
+      <p class="mono chapter-index">02 / The desktop</p>
+      <div class="chapter-body reveal">
+        <h2 id="desktop-title">Sway, themed<br>down to the console.</h2>
+
+        <dl class="spec">
+          <div class="spec-row">
+            <dt class="mono">Session</dt>
+            <dd>Sway on Wayland. Waybar, foot, fuzzel, mako and swaylock, driven from the Super key.</dd>
+          </div>
+          <div class="spec-row">
+            <dt class="mono">Theme</dt>
+            <dd>One file, <code>theme/palette</code>, drives the boot splash, boot menus, Sway, Waybar, foot, fuzzel, mako, swaylock, GTK3/4, Qt6ct, the wallpaper and the console colours in the same pure-black, white and grey palette as this site.</dd>
+          </div>
+          <div class="spec-row">
+            <dt class="mono">Installer</dt>
+            <dd>Calamares unpacks the live squashfs onto disk and repairs the copy in place. Launch it from the Install button in Waybar, with <code>Super+I</code>, or by running <code>kaadzos-install</code>. The installed system boots through greetd into the same session.</dd>
+          </div>
+          <div class="spec-row">
+            <dt class="mono">Defaults</dt>
+            <dd>GNOME Web, Thunar, Mousepad, imv and zathura. Screen recording with wf-recorder on <code>$mod+Print</code>.</dd>
+          </div>
+          <div class="spec-row">
+            <dt class="mono">Memory</dt>
+            <dd>zram swap (zstd) sized at half of RAM with swappiness 180. The boot test reports idle RAM on every run.</dd>
+          </div>
+          <div class="spec-row">
+            <dt class="mono">Secure Boot</dt>
+            <dd>Debian's signed shim and GRUB ship in the image, so the installed system boots with Secure Boot enabled. The live USB still needs it off.</dd>
+          </div>
+        </dl>
+
+        <div class="desktop-specimen">
+          <div class="desktop-specimen__frame">
+            <img src="/shots/installer-welcome.png"
+                 alt="Calamares welcome screen in KaadzOS's pure-black AMOLED branding"
+                 width="1600" height="900" loading="lazy" decoding="async">
+          </div>
+          <div class="desktop-specimen__bar">
+            <p class="mono desktop-specimen__caption">Fig. 02 — Calamares welcome, rendered from <code>theme/palette</code>.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="chapter" id="packs" aria-labelledby="packs-title">
+      <p class="mono chapter-index">03 / The packs</p>
+      <div class="chapter-body reveal">
+        <div class="packs-head">
+          <h2 id="packs-title">Sixteen packs,<br>one command.</h2>
+          <p class="mono packs-hint">Tap a pack to copy its install command.</p>
+        </div>
+
+        <div class="packs-menu" id="packs-menu">
+          <div class="packs-menu__columns packs-fallback" aria-label="Available packs">
+            <div class="packs-column">
+              <section class="pack-group" aria-labelledby="pack-group-build">
+                <p class="mono pack-group-label" id="pack-group-build">Build</p>
+                <ul class="packs">
+                  <li><span class="mono pack-index" aria-hidden="true">01</span>ai</li>
+                  <li><span class="mono pack-index" aria-hidden="true">02</span>dev</li>
+                  <li><span class="mono pack-index" aria-hidden="true">03</span>opencode</li>
+                  <li><span class="mono pack-index" aria-hidden="true">04</span>cloudflare</li>
+                </ul>
+              </section>
+              <section class="pack-group" aria-labelledby="pack-group-play">
+                <p class="mono pack-group-label" id="pack-group-play">Play</p>
+                <ul class="packs">
+                  <li><span class="mono pack-index" aria-hidden="true">05</span>gaming</li>
+                  <li><span class="mono pack-index" aria-hidden="true">06</span>creative</li>
+                  <li><span class="mono pack-index" aria-hidden="true">07</span>android</li>
+                  <li><span class="mono pack-index" aria-hidden="true">08</span>windows</li>
+                </ul>
+              </section>
+            </div>
+            <div class="packs-column">
+              <section class="pack-group" aria-labelledby="pack-group-tune">
+                <p class="mono pack-group-label" id="pack-group-tune">Tune</p>
+                <ul class="packs">
+                  <li><span class="mono pack-index" aria-hidden="true">09</span>admin</li>
+                  <li><span class="mono pack-index" aria-hidden="true">10</span>hardware</li>
+                  <li><span class="mono pack-index" aria-hidden="true">11</span>network</li>
+                  <li><span class="mono pack-index" aria-hidden="true">12</span>printing</li>
+                </ul>
+              </section>
+              <section class="pack-group" aria-labelledby="pack-group-extend">
+                <p class="mono pack-group-label" id="pack-group-extend">Extend</p>
+                <ul class="packs">
+                  <li><span class="mono pack-index" aria-hidden="true">13</span>privacy</li>
+                  <li><span class="mono pack-index" aria-hidden="true">14</span>security</li>
+                  <li><span class="mono pack-index" aria-hidden="true">15</span>fonts</li>
+                  <li><span class="mono pack-index" aria-hidden="true">16</span>input</li>
+                </ul>
+              </section>
+            </div>
+          </div>
+        </div>
+
+        <p class="afternote">
+          <code>kaadzos add &lt;pack&gt;</code> — idempotent, gated on
+          requirements, with a dry-run that prints every command. State lives
+          in <code>/var/lib/kaadzos</code>.
+        </p>
+      </div>
+    </section>
+
     <section class="chapter" id="proof" aria-labelledby="proof-title">
-      <p class="mono chapter-index">02 / The proof</p>
-      <div class="chapter-body">
+      <p class="mono chapter-index">04 / The proof</p>
+      <div class="chapter-body reveal">
         <h2 id="proof-title">Nothing ships<br>unproven.</h2>
 
         <div class="stats">
@@ -263,117 +370,12 @@
       </div>
     </section>
 
-    <section class="chapter" id="desktop" aria-labelledby="desktop-title">
-      <p class="mono chapter-index">03 / The desktop</p>
-      <div class="chapter-body">
-        <h2 id="desktop-title">Sway, themed<br>down to the console.</h2>
-
-        <dl class="spec">
-          <div class="spec-row">
-            <dt class="mono">Session</dt>
-            <dd>Sway on Wayland. Waybar, foot, fuzzel, mako and swaylock, driven from the Super key.</dd>
-          </div>
-          <div class="spec-row">
-            <dt class="mono">Theme</dt>
-            <dd>One file, <code>theme/palette</code>, drives the boot splash, boot menus, Sway, Waybar, foot, fuzzel, mako, swaylock, GTK3/4, Qt6ct, the wallpaper and the console colours in the same pure-black, white and grey palette as this site.</dd>
-          </div>
-          <div class="spec-row">
-            <dt class="mono">Installer</dt>
-            <dd>Calamares unpacks the live squashfs onto disk and repairs the copy in place. Launch it from the Install button in Waybar, with <code>Super+I</code>, or by running <code>kaadzos-install</code>. The installed system boots through greetd into the same session.</dd>
-          </div>
-          <div class="spec-row">
-            <dt class="mono">Defaults</dt>
-            <dd>GNOME Web, Thunar, Mousepad, imv and zathura. Screen recording with wf-recorder on <code>$mod+Print</code>.</dd>
-          </div>
-          <div class="spec-row">
-            <dt class="mono">Memory</dt>
-            <dd>zram swap (zstd) sized at half of RAM with swappiness 180. The boot test reports idle RAM on every run.</dd>
-          </div>
-          <div class="spec-row">
-            <dt class="mono">Secure Boot</dt>
-            <dd>Debian's signed shim and GRUB ship in the image, so the installed system boots with Secure Boot enabled. The live USB still needs it off.</dd>
-          </div>
-        </dl>
-
-        <div class="desktop-specimen">
-          <div class="desktop-specimen__frame">
-            <img src="/shots/installer-welcome.png"
-                 alt="Calamares welcome screen in KaadzOS's pure-black AMOLED branding"
-                 width="1600" height="900" loading="lazy" decoding="async">
-          </div>
-          <div class="desktop-specimen__bar">
-            <p class="mono desktop-specimen__caption">Fig. 02 — Calamares welcome, rendered from <code>theme/palette</code>.</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="chapter" id="packs" aria-labelledby="packs-title">
-      <p class="mono chapter-index">04 / The packs</p>
-      <div class="chapter-body">
-        <div class="packs-head">
-          <h2 id="packs-title">Sixteen packs,<br>one command.</h2>
-          <p class="mono packs-hint">Tap a pack to copy its install command.</p>
-        </div>
-
-        <div class="packs-menu" id="packs-menu">
-          <div class="packs-menu__columns packs-fallback" aria-label="Available packs">
-            <div class="packs-column">
-              <section class="pack-group" aria-labelledby="pack-group-build">
-                <p class="mono pack-group-label" id="pack-group-build">Build</p>
-                <ul class="packs">
-                  <li><span class="mono pack-index" aria-hidden="true">01</span>ai</li>
-                  <li><span class="mono pack-index" aria-hidden="true">02</span>dev</li>
-                  <li><span class="mono pack-index" aria-hidden="true">03</span>opencode</li>
-                  <li><span class="mono pack-index" aria-hidden="true">04</span>cloudflare</li>
-                </ul>
-              </section>
-              <section class="pack-group" aria-labelledby="pack-group-play">
-                <p class="mono pack-group-label" id="pack-group-play">Play</p>
-                <ul class="packs">
-                  <li><span class="mono pack-index" aria-hidden="true">05</span>gaming</li>
-                  <li><span class="mono pack-index" aria-hidden="true">06</span>creative</li>
-                  <li><span class="mono pack-index" aria-hidden="true">07</span>android</li>
-                  <li><span class="mono pack-index" aria-hidden="true">08</span>windows</li>
-                </ul>
-              </section>
-            </div>
-            <div class="packs-column">
-              <section class="pack-group" aria-labelledby="pack-group-tune">
-                <p class="mono pack-group-label" id="pack-group-tune">Tune</p>
-                <ul class="packs">
-                  <li><span class="mono pack-index" aria-hidden="true">09</span>admin</li>
-                  <li><span class="mono pack-index" aria-hidden="true">10</span>hardware</li>
-                  <li><span class="mono pack-index" aria-hidden="true">11</span>network</li>
-                  <li><span class="mono pack-index" aria-hidden="true">12</span>printing</li>
-                </ul>
-              </section>
-              <section class="pack-group" aria-labelledby="pack-group-extend">
-                <p class="mono pack-group-label" id="pack-group-extend">Extend</p>
-                <ul class="packs">
-                  <li><span class="mono pack-index" aria-hidden="true">13</span>privacy</li>
-                  <li><span class="mono pack-index" aria-hidden="true">14</span>security</li>
-                  <li><span class="mono pack-index" aria-hidden="true">15</span>fonts</li>
-                  <li><span class="mono pack-index" aria-hidden="true">16</span>input</li>
-                </ul>
-              </section>
-            </div>
-          </div>
-        </div>
-
-        <p class="afternote">
-          <code>kaadzos add &lt;pack&gt;</code> — idempotent, gated on
-          requirements, with a dry-run that prints every command. State lives
-          in <code>/var/lib/kaadzos</code>.
-        </p>
-      </div>
-    </section>
-
-    
-
     <section class="chapter download" id="download" aria-labelledby="download-title">
+      <div class="waypoint-field" id="waypoint-field" aria-hidden="true">
+        <div class="waypoint-field__fallback"></div>
+      </div>
       <p class="mono chapter-index">05 / Download</p>
-      <div class="chapter-body">
+      <div class="chapter-body reveal">
         <div class="download-head">
           <div class="download-intro">
             <h2 id="download-title">Take it<br>for a drive.</h2>
@@ -485,9 +487,9 @@ sudo dd if=KaadzOS-trixie-amd64.iso \
         <p class="mono footer-label">Index</p>
         <ul>
           <li><a href="#image">The image</a></li>
-          <li><a href="#proof">The proof</a></li>
           <li><a href="#desktop">The desktop</a></li>
           <li><a href="#packs">The packs</a></li>
+          <li><a href="#proof">The proof</a></li>
           <li><a href="#download">Download</a></li>
           <li><a href="#top">Top ↑</a></li>
         </ul>
@@ -507,13 +509,14 @@ sudo dd if=KaadzOS-trixie-amd64.iso \
       <a href="#download">Download the hybrid ISO <span aria-hidden="true">→</span></a>
     </div>
     <p class="colophon mono">
-      <span>Set in Inter Tight and JetBrains Mono · Built and tested in GitHub Actions · Hosted on Cloudflare Pages</span>
+      <span>Set in Inter Tight · Built and tested in GitHub Actions · Hosted on Cloudflare Pages</span>
       <span>MIT · Debian components keep their licences</span>
     </p>
   </div>
 </footer>
 
 <p class="mono pack-status" id="pack-copy-status" role="status" aria-live="polite"></p>
+<div id="page-blur" aria-hidden="true"></div>
 
 </body>
 </html>
