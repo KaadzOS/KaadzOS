@@ -276,7 +276,7 @@ if (footerMount) {
     <TechText
       text="KAADZOS"
       fontWeight={600}
-      fontSize={150}
+      fontSize={110}
       reveal="letter"
       dashLength={4}
       dashGap={2}
