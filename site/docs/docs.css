@@ -53,14 +53,7 @@
   font-size: clamp(2.7rem, 8.6vw, 7.4rem);
   line-height: 0.88;
   letter-spacing: -0.048em;
-  font-weight: 760;
-}
-
-.docs-hero h1 .serif {
-  font-family: var(--serif);
-  font-style: italic;
-  font-weight: 400;
-  letter-spacing: -0.02em;
+  font-weight: 700;
 }
 
 /* The FaultyTerminal canvas is scoped to the heading block and nothing else:
