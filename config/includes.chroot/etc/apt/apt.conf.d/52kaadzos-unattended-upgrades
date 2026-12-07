@@ -1,0 +1,11 @@
+// KaadzOS: security updates only. The stock Debian policy also matches plain
+// stable point releases, so clear it and keep the security suite. The label
+// matches security.debian.org on any codename, and never the KaadzOS archive.
+#clear Unattended-Upgrade::Origins-Pattern;
+Unattended-Upgrade::Origins-Pattern {
+    "origin=Debian,label=Debian-Security";
+};
+
+// Never reboot a desktop out from under its user; the update is applied and
+// the user decides when to restart.
+Unattended-Upgrade::Automatic-Reboot "false";

@@ -1,0 +1,6 @@
+// KaadzOS: keep the package lists fresh and apply the security-only policy
+// from 52kaadzos-unattended-upgrades. The periodic units are restricted to an
+// installed system by their systemd drop-ins.
+APT::Periodic::Update-Package-Lists "1";
+APT::Periodic::Unattended-Upgrade "1";
+APT::Periodic::AutocleanInterval "7";

@@ -357,6 +357,44 @@ grep -q 'kaadzos-control.desktop' "$session_ready" \
 grep -q 'mimeapps.list' "$session_ready" \
   || fail "the launcher check must verify default MIME applications"
 
+# Updates: unattended-upgrades is part of the base image, the policy is
+# security-only, and the periodic apt units are conditioned on an installed
+# system so a live session never upgrades itself in RAM.
+updates_conf="$root/config/includes.chroot/etc/apt/apt.conf.d"
+updates_units="$root/config/includes.chroot/etc/systemd/system"
+grep -qx 'unattended-upgrades' "$packages" \
+  || fail "base.list.chroot is missing: unattended-upgrades"
+for file in \
+  "$updates_conf/20auto-upgrades" \
+  "$updates_conf/52kaadzos-unattended-upgrades" \
+  "$updates_units/apt-daily.service.d/kaadzos-installed-only.conf" \
+  "$updates_units/apt-daily-upgrade.service.d/kaadzos-installed-only.conf" \
+  "$updates_units/unattended-upgrades.service.d/kaadzos-installed-only.conf"; do
+  [ -f "$file" ] || fail "updates configuration is missing: $file"
+done
+grep -q 'APT::Periodic::Update-Package-Lists "1"' "$updates_conf/20auto-upgrades" \
+  || fail "20auto-upgrades must enable the periodic package lists"
+grep -q 'APT::Periodic::Unattended-Upgrade "1"' "$updates_conf/20auto-upgrades" \
+  || fail "20auto-upgrades must enable unattended upgrades"
+grep -q '#clear Unattended-Upgrade::Origins-Pattern' \
+  "$updates_conf/52kaadzos-unattended-upgrades" \
+  || fail "the update policy must clear the stock origins"
+grep -q 'label=Debian-Security' "$updates_conf/52kaadzos-unattended-upgrades" \
+  || fail "the update policy must be security-only"
+for unit in apt-daily apt-daily-upgrade unattended-upgrades; do
+  grep -qx 'ConditionPathExists=/etc/kaadzos/installed' \
+    "$updates_units/$unit.service.d/kaadzos-installed-only.conf" \
+    || fail "$unit must be restricted to an installed system"
+done
+for marker in KAADZOS_UPDATES_OK KAADZOS_UPDATES_MISSING; do
+  grep -q "$marker" "$session_ready" \
+    || fail "kaadzos-session-ready must emit $marker"
+  grep -q "$marker" "$root/ci/test-boot.sh" \
+    || fail "the live boot gate must handle $marker"
+  grep -q "$marker" "$root/ci/test-install.sh" \
+    || fail "the installed boot gate must handle $marker"
+done
+
 # Installer: the Calamares surface follows the website's editorial language:
 # true black, square corners, hairline borders, a white primary action and
 # muted sidebar steps. The QSS is generated and committed, so check both the

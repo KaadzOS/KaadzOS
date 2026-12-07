@@ -318,9 +318,9 @@ while (( SECONDS < deadline )); do
     echo "The installed system is missing core commands under $firmware" >&2
     exit 1
   fi
-  if grep -Eq 'KAADZOS_BLUETOOTH_(FAILED|DISABLED|MODULE_MISSING)|KAADZOS_WAYBAR_FAILED|KAADZOS_CONTROL_MISSING|KAADZOS_SETTINGS_MISSING|KAADZOS_NETWORK_MISSING|KAADZOS_FILE_ACTIONS_MISSING|KAADZOS_POLKIT_AGENT_MISSING|KAADZOS_GREETER_MISSING|KAADZOS_PORTAL_FAILED|KAADZOS_LAUNCHER_MISSING' "$installed_serial" 2>/dev/null; then
+  if grep -Eq 'KAADZOS_BLUETOOTH_(FAILED|DISABLED|MODULE_MISSING)|KAADZOS_WAYBAR_FAILED|KAADZOS_CONTROL_MISSING|KAADZOS_SETTINGS_MISSING|KAADZOS_NETWORK_MISSING|KAADZOS_UPDATES_MISSING|KAADZOS_FILE_ACTIONS_MISSING|KAADZOS_POLKIT_AGENT_MISSING|KAADZOS_GREETER_MISSING|KAADZOS_PORTAL_FAILED|KAADZOS_LAUNCHER_MISSING' "$installed_serial" 2>/dev/null; then
     dump_serial_tail "$installed_serial"
-    echo "The installed system has a Bluetooth, Waybar, control centre, settings/display, network, file-actions, polkit, greeter, portal or launcher failure under $firmware" >&2
+    echo "The installed system has a Bluetooth, Waybar, control centre, settings/display, network, updates, file-actions, polkit, greeter, portal or launcher failure under $firmware" >&2
     exit 1
   fi
 
@@ -337,6 +337,7 @@ while (( SECONDS < deadline )); do
     && grep -q 'KAADZOS_CONTROL_OK' "$installed_serial" 2>/dev/null \
     && grep -q 'KAADZOS_SETTINGS_OK' "$installed_serial" 2>/dev/null \
     && grep -q 'KAADZOS_NETWORK_OK' "$installed_serial" 2>/dev/null \
+    && grep -q 'KAADZOS_UPDATES_OK' "$installed_serial" 2>/dev/null \
     && grep -q 'KAADZOS_FILE_ACTIONS_OK' "$installed_serial" 2>/dev/null \
     && grep -q 'KAADZOS_POLKIT_AGENT_OK' "$installed_serial" 2>/dev/null \
     && grep -q 'KAADZOS_GREETER_OK' "$installed_serial" 2>/dev/null \

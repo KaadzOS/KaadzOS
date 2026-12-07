@@ -154,6 +154,12 @@ plymouth-label
 # Phase 6: compressed swap in RAM + graceful memory tuning.
 zram-tools
 
+# Updates: unattended-upgrades applies the Debian security suite on installed
+# systems. The apt-daily units are conditioned on /etc/kaadzos/installed, so a
+# live session never upgrades itself in RAM, and the policy in
+# /etc/apt/apt.conf.d/52kaadzos-unattended-upgrades is security-only.
+unattended-upgrades
+
 # Phase 6: Secure Boot support for the INSTALLED system. Debian's grub-install
 # prefers the signed GRUB images and shim when these packages are present, so
 # a Calamares install boots with Secure Boot enabled. The live ISO's own GRUB

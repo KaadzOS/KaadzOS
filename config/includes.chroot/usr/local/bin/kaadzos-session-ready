@@ -169,6 +169,27 @@ else
   printf 'KAADZOS_NETWORK_MISSING\n' > "$serial"
 fi
 
+# Automatic security updates: the periodic apt jobs must be armed and the
+# policy must be restricted to the Debian security suite. The units carry
+# ConditionPathExists=/etc/kaadzos/installed, so a live session skips them
+# while an installed system applies them. An installed system must also keep
+# the Debian security suite in its sources or the policy would never match.
+updates_source_ok=1
+if [ "$mode" = installed ] \
+   && ! grep -qs 'debian-security' /etc/apt/sources.list /etc/apt/sources.list.d/* 2>/dev/null; then
+  updates_source_ok=0
+fi
+if [ -f /etc/apt/apt.conf.d/20auto-upgrades ] \
+   && grep -q 'APT::Periodic::Update-Package-Lists "1"' /etc/apt/apt.conf.d/20auto-upgrades \
+   && grep -q 'APT::Periodic::Unattended-Upgrade "1"' /etc/apt/apt.conf.d/20auto-upgrades \
+   && grep -q 'label=Debian-Security' /etc/apt/apt.conf.d/52kaadzos-unattended-upgrades \
+   && [ "$updates_source_ok" -eq 1 ] \
+   && [ -f /etc/systemd/system/apt-daily-upgrade.service.d/kaadzos-installed-only.conf ]; then
+  printf 'KAADZOS_UPDATES_OK\n' > "$serial"
+else
+  printf 'KAADZOS_UPDATES_MISSING\n' > "$serial"
+fi
+
 # Thunar context actions need the helper, the skel uca.xml, the archive
 # plugin and the clipboard tool. gvfs-backends (admin://) is optional because
 # it ships in the admin pack; the other pieces are in the base image.
@@ -300,6 +321,11 @@ set +e
   timeout 10 nmcli -f DEVICE,TYPE,STATE,CONNECTION device status 2>&1 || true
   timeout 10 nmcli -f NAME,TYPE,DEVICE connection show --active 2>&1 || true
   grep -F '"on-click": "kaadzos-network"' "$HOME/.config/waybar/config" 2>&1 || true
+  echo '=== updates ==='
+  cat /etc/apt/apt.conf.d/20auto-upgrades \
+    /etc/apt/apt.conf.d/52kaadzos-unattended-upgrades 2>&1 || true
+  systemctl is-enabled apt-daily.timer apt-daily-upgrade.timer 2>&1 || true
+  systemctl list-timers 'apt-daily*' --no-pager 2>&1 | head -n 8 || true
   echo '=== launchers ==='
   command -v kaadzos kaadzos-control kaadzos-file-action kaadzos-network \
     kaadzos-opencode kaadzos-packages kaadzos-search kaadzos-settings \

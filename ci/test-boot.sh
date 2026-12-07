@@ -124,9 +124,9 @@ while (( SECONDS < deadline )); do
     # control centre helper/launcher/module, settings/display helper, network
     # picker, Thunar file actions, the polkit agent and portal activation must
     # all pass.
-    if grep -Eq 'KAADZOS_BLUETOOTH_(FAILED|DISABLED|MODULE_MISSING)|KAADZOS_WAYBAR_FAILED|KAADZOS_CONTROL_MISSING|KAADZOS_SETTINGS_MISSING|KAADZOS_NETWORK_MISSING|KAADZOS_FILE_ACTIONS_MISSING|KAADZOS_POLKIT_AGENT_MISSING|KAADZOS_PORTAL_FAILED|KAADZOS_LAUNCHER_MISSING' "$serial_log" 2>/dev/null; then
-      echo "Bluetooth, Waybar, control centre, settings/display, network, file actions, polkit agent, portal or launchers check failed under $firmware:" >&2
-      grep -E 'KAADZOS_BLUETOOTH_|KAADZOS_WAYBAR_|KAADZOS_CONTROL_|KAADZOS_SETTINGS_|KAADZOS_NETWORK_|KAADZOS_FILE_ACTIONS_|KAADZOS_POLKIT_AGENT_|KAADZOS_PORTAL_|KAADZOS_LAUNCHER_' "$serial_log" >&2
+    if grep -Eq 'KAADZOS_BLUETOOTH_(FAILED|DISABLED|MODULE_MISSING)|KAADZOS_WAYBAR_FAILED|KAADZOS_CONTROL_MISSING|KAADZOS_SETTINGS_MISSING|KAADZOS_NETWORK_MISSING|KAADZOS_UPDATES_MISSING|KAADZOS_FILE_ACTIONS_MISSING|KAADZOS_POLKIT_AGENT_MISSING|KAADZOS_PORTAL_FAILED|KAADZOS_LAUNCHER_MISSING' "$serial_log" 2>/dev/null; then
+      echo "Bluetooth, Waybar, control centre, settings/display, network, updates, file actions, polkit agent, portal or launchers check failed under $firmware:" >&2
+      grep -E 'KAADZOS_BLUETOOTH_|KAADZOS_WAYBAR_|KAADZOS_CONTROL_|KAADZOS_SETTINGS_|KAADZOS_NETWORK_|KAADZOS_UPDATES_|KAADZOS_FILE_ACTIONS_|KAADZOS_POLKIT_AGENT_|KAADZOS_PORTAL_|KAADZOS_LAUNCHER_' "$serial_log" >&2
       exit 1
     fi
     if ! grep -q 'KAADZOS_BLUETOOTH_OK' "$serial_log" 2>/dev/null \
@@ -135,12 +135,13 @@ while (( SECONDS < deadline )); do
       || ! grep -q 'KAADZOS_CONTROL_OK' "$serial_log" 2>/dev/null \
       || ! grep -q 'KAADZOS_SETTINGS_OK' "$serial_log" 2>/dev/null \
       || ! grep -q 'KAADZOS_NETWORK_OK' "$serial_log" 2>/dev/null \
+      || ! grep -q 'KAADZOS_UPDATES_OK' "$serial_log" 2>/dev/null \
       || ! grep -q 'KAADZOS_FILE_ACTIONS_OK' "$serial_log" 2>/dev/null \
       || ! grep -q 'KAADZOS_POLKIT_AGENT_OK' "$serial_log" 2>/dev/null \
       || ! grep -q 'KAADZOS_PORTAL_OK' "$serial_log" 2>/dev/null \
       || ! grep -q 'KAADZOS_LAUNCHER_OK' "$serial_log" 2>/dev/null; then
-      echo "Bluetooth/Waybar/control/settings/network/file-actions/polkit/portal/launcher readiness markers are missing under $firmware" >&2
-      grep -E 'KAADZOS_BLUETOOTH_|KAADZOS_WAYBAR_|KAADZOS_CONTROL_|KAADZOS_SETTINGS_|KAADZOS_NETWORK_|KAADZOS_FILE_ACTIONS_|KAADZOS_POLKIT_AGENT_|KAADZOS_PORTAL_|KAADZOS_LAUNCHER_' "$serial_log" >&2 || true
+      echo "Bluetooth/Waybar/control/settings/network/updates/file-actions/polkit/portal/launcher readiness markers are missing under $firmware" >&2
+      grep -E 'KAADZOS_BLUETOOTH_|KAADZOS_WAYBAR_|KAADZOS_CONTROL_|KAADZOS_SETTINGS_|KAADZOS_NETWORK_|KAADZOS_UPDATES_|KAADZOS_FILE_ACTIONS_|KAADZOS_POLKIT_AGENT_|KAADZOS_PORTAL_|KAADZOS_LAUNCHER_' "$serial_log" >&2 || true
       exit 1
     fi
 
