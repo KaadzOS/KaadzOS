@@ -310,9 +310,9 @@ if (blurMount) {
     <GradualBlur
       position="bottom"
       target="page"
-      height="3.5rem"
-      strength={1.15}
-      layers={5}
+      height="7rem"
+      strength={2.5}
+      layers={9}
       curve="bezier"
       exponential
       opacity={1}
