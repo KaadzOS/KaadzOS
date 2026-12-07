@@ -158,7 +158,7 @@ Privileged front-page actions validate the package name and pass it as one argv 
 
 ## Updates
 
-Installed systems apply Debian security updates automatically. `unattended-upgrades` is part of the base image, the periodic apt jobs are armed in `/etc/apt/apt.conf.d/20auto-upgrades`, and the policy in `52kaadzos-unattended-upgrades` is security-only (the stock Debian policy also matches plain stable point releases) with automatic reboot off. The apt-daily units carry `ConditionPathExists=/etc/kaadzos/installed`, so the live session never upgrades itself in RAM. The live and installed gates require `KAADZOS_UPDATES_OK`, and `ci/test-desktop.sh` validates the policy and the drop-ins.
+Installed systems apply Debian security updates automatically. `unattended-upgrades` is part of the base image, the periodic apt jobs are armed in `/etc/apt/apt.conf.d/20auto-upgrades`, and the policy in `52kaadzos-unattended-upgrades` is security-only (the stock Debian policy also matches plain stable point releases) with automatic reboot off, and the installer ensures the `trixie-security` suite is in the installed system's APT sources. The apt-daily units carry `ConditionPathExists=/etc/kaadzos/installed`, so the live session never upgrades itself in RAM. The live and installed gates require `KAADZOS_UPDATES_OK`, and `ci/test-desktop.sh` validates the policy and the drop-ins.
 
 ## OpenCode
 

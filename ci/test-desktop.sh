@@ -386,6 +386,9 @@ for unit in apt-daily apt-daily-upgrade unattended-upgrades; do
     "$updates_units/$unit.service.d/kaadzos-installed-only.conf" \
     || fail "$unit must be restricted to an installed system"
 done
+grep -q 'trixie-security' \
+  "$root/config/includes.chroot/usr/local/bin/kaadzos-install-finalize" \
+  || fail "kaadzos-install-finalize must ensure the Debian security suite"
 for marker in KAADZOS_UPDATES_OK KAADZOS_UPDATES_MISSING; do
   grep -q "$marker" "$session_ready" \
     || fail "kaadzos-session-ready must emit $marker"

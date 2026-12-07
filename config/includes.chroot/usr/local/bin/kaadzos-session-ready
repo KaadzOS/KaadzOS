@@ -324,6 +324,9 @@ set +e
   echo '=== updates ==='
   cat /etc/apt/apt.conf.d/20auto-upgrades \
     /etc/apt/apt.conf.d/52kaadzos-unattended-upgrades 2>&1 || true
+  echo '--- sources ---'
+  cat /etc/apt/sources.list 2>&1 || true
+  grep -H 'security' /etc/apt/sources.list.d/* 2>&1 || true
   systemctl is-enabled apt-daily.timer apt-daily-upgrade.timer 2>&1 || true
   systemctl list-timers 'apt-daily*' --no-pager 2>&1 | head -n 8 || true
   echo '=== launchers ==='

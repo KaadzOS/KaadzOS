@@ -62,6 +62,12 @@ deb http://deb.debian.org/debian trixie main contrib non-free-firmware
 deb http://deb.debian.org/debian trixie-updates main contrib non-free-firmware
 deb http://security.debian.org/debian-security trixie-security main contrib non-free-firmware
 EOF
+# The squashfs mirror list may lack the security suite. Without it the
+# security-only unattended-upgrades policy could never match, so append it
+# rather than trusting that a Debian mirror implies security.
+elif ! grep -qs 'debian-security' /etc/apt/sources.list /etc/apt/sources.list.d/* 2>/dev/null; then
+  printf 'deb http://security.debian.org/debian-security trixie-security main contrib non-free-firmware\n' \
+    >> /etc/apt/sources.list
 fi
 
 # Marker read by kaadzos-session-ready and kaadzos-firstboot. Keep the
