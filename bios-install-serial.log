@@ -1,0 +1,2161 @@
+[0;21;33mmtrr: your CPUs had inconsistent fixed MTRR settings[0m
+[0;21;33mmtrr: your CPUs had inconsistent variable MTRR settings[0m
+[0;21;33mmtrr: your CPUs had inconsistent MTRRdefType settings[0m
+[0;21;33mamd_pstate: the _CPC object is not present in SBIOS or ACPI disabled[0m
+[0;21;33mata3.00: LPM support broken, forcing max_power[0m
+[0;21;33mata1.00: LPM support broken, forcing max_power[0m
+[0;21;33mata3.00: LPM support broken, forcing max_power[0m
+[0;21;33mata1.00: LPM support broken, forcing max_power[0m
+[!p]104[?7h[[0;32m  OK  [0m] Finished [0;1;39mplymouth-read-write.servi…[0mPlymouth To Write Out Runtime Data.
+         Mounting [0;1;39mproc-sys-fs-binfmt_misc.m…[0mcutable File Formats File System...
+[[0;32m  OK  [0m] Started [0;1;39msystemd-udevd.service[0m - Ru…anager for Device Events and Files.
+         Starting [0;1;39mplymouth-start.service[0m - Show Plymouth Boot Screen...
+[[0;32m  OK  [0m] Mounted [0;1;39mproc-sys-fs-binfmt_misc.mo…[0mxecutable File Formats File System.
+[[0;32m  OK  [0m] Finished [0;1;39msystemd-binfmt.service[0m - Set Up Additional Binary Formats.
+[[0;32m  OK  [0m] Finished [0;1;39msystemd-tmpfiles-setup.se…[0mreate System Files and Directories.
+         Starting [0;1;39mldconfig.service[0m - Rebuild Dynamic Linker Cache...
+         Starting [0;1;39mlive-config.service[0m - liv…e boot process (late userspace)....
+         Starting [0;1;39msystemd-journal-catalog-u…ervice[0m - Rebuild Journal Catalog...
+[[0;32m  OK  [0m] Started [0;1;39mplymouth-start.service[0m - Show Plymouth Boot Screen.
+[[0;32m  OK  [0m] Finished [0;1;39mnetworking.service[0m - Raise network interfaces.
+[[0;32m  OK  [0m] Started [0;1;39msystemd-ask-password-plymo…[0mquests to Plymouth Directory Watch.
+[[0;32m  OK  [0m] Reached target [0;1;39mpaths.target[0m - Path Units.
+         Starting [0;1;39mkaadzos-quit-plymouth.ser…[0m the KaadzOS Plymouth bootsplash...
+[[0;32m  OK  [0m] Finished [0;1;39msystemd-journal-catalog-u….service[0m - Rebuild Journal Catalog.
+[[0;32m  OK  [0m] Finished [0;1;39mkaadzos-quit-plymouth.ser…[0mit the KaadzOS Plymouth bootsplash.
+[!p]104[?7h[6n[32766;32766H[6n[!p]104[?7h[6n[32766;32766H[6n
+KaadzOS 0.5.1 (trixie) kaadzos on ttyS0
+
+kaadzos login: KAADZOS_MODE live
+KAADZOS_SWAY_WAIT
+KAADZOS_INSTALLER_START
+KAADZOS_TOOLS rsync=/usr/bin/rsync unsquashfs=/usr/bin/unsquashfs zstd=/usr/bin/zstd
+KAADZOS_SWAY_READY
+KAADZOS_CFG /home/kaadzos/.config/sway/config bytes=7363
+KAADZOS_CFG /home/kaadzos/.config/waybar/style.css bytes=1585
+KAADZOS_CFG /home/kaadzos/.config/foot/foot.ini bytes=380
+KAADZOS_COMMANDS_OK
+KAADZOS_BLUETOOTH_OK
+KAADZOS_WAYBAR_OK
+KAADZOS_BLUETOOTH_MODULE_OK
+KAADZOS_CONTROL_OK
+KAADZOS_SETTINGS_OK
+KAADZOS_NETWORK_OK
+KAADZOS_UPDATES_OK
+KAADZOS_FILE_ACTIONS_OK
+KAADZOS_POLKIT_AGENT_OK
+KAADZOS_PORTAL_OK
+KAADZOS_LAUNCHER_OK
+KAADZOS_DIAG_BEGIN
+=== mode ===
+live
+=== outputs ===
+Output Virtual-1 'Red Hat, Inc. QEMU Monitor Unknown' (focused)
+  Current mode: 1280x800 @ 74.994 Hz
+  Power: on
+  Position: 0,0
+  Scale factor: 1.000000
+  Scale filter: nearest
+  Subpixel hinting: unknown
+  Transform: normal
+  Workspace: 1
+  Max render time: off
+  Adaptive sync: disabled
+  Allow tearing: no
+  Available modes:
+    1280x800 @ 74.994 Hz
+    5120x2160 @ 50.000 Hz (64:27)
+    4096x2160 @ 50.000 Hz (256:135)
+    3840x2160 @ 60.000 Hz (16:9)
+    3840x2160 @ 59.940 Hz (16:9)
+    3840x2160 @ 50.000 Hz (16:9)
+    1920x1440 @ 60.000 Hz
+    2560x1080 @ 50.000 Hz (64:27)
+    1856x1392 @ 59.995 Hz
+    1792x1344 @ 60.000 Hz
+    2048x1152 @ 60.000 Hz
+    1920x1200 @ 59.885 Hz
+    1920x1080 @ 60.000 Hz
+    1920x1080 @ 50.000 Hz (16:9)
+    1600x1200 @ 60.000 Hz
+    1680x1050 @ 59.954 Hz
+    1400x1050 @ 59.978 Hz
+    1280x1024 @ 60.020 Hz
+    1440x900 @ 59.887 Hz
+    1280x960 @ 60.000 Hz
+    1360x768 @ 60.015 Hz
+    1280x768 @ 59.870 Hz
+    1024x768 @ 60.004 Hz
+    800x600 @ 60.317 Hz
+    640x480 @ 60.000 Hz (4:3)
+    640x480 @ 59.940 Hz
+
+=== tree ===
+#1: root "root"
+  #2147483647: output "__i3"
+    #2147483646: workspace "__i3_scratch"
+  #3: output "Virtual-1"
+    #4: workspace "1"
+=== processes ===
+1311 /bin/sh /usr/local/bin/kaadzos-sway-session
+1321 dbus-run-session -- sway
+1323 sway
+1350 swaybg -o * -i /usr/share/backgrounds/kaadzos/wallpaper.png -m fill
+1361 sh -c swayidle -w timeout 600 'swaylock -f' lock 'swaylock -f' before-sleep 'swaylock -f'
+1363 swayidle -w timeout 600 swaylock -f lock swaylock -f before-sleep swaylock -f
+1370 sh -c waybar >/tmp/waybar.log 2>&1
+1373 sh -c mako >/tmp/mako.log 2>&1
+1376 waybar
+1378 mako
+=== bluetooth ===
+enabled
+inactive
+○ bluetooth.service - Bluetooth service
+     Loaded: loaded (/usr/lib/systemd/system/bluetooth.service; enabled; preset: enabled)
+     Active: inactive (dead)
+       Docs: man:bluetoothd(8)
+KAADZOS_CI_LOG QFont::fromString: Invalid description '(empty)'
+KAADZOS_CI_LOG QFont::fromString: Invalid description '(empty)'
+KAADZOS_CI_LOG virtual const QPalette* Qt6CTPlatformTheme::palette(QPlatformTheme::Palette) const QPlatformTheme::SystemPalette
+KAADZOS_CI_LOG virtual const QPalette* Qt6CTPlatformTheme::palette(QPlatformTheme::Palette) const QPlatformTheme::ToolButtonPalette
+KAADZOS_CI_LOG virtual const QPalette* Qt6CTPlatformTheme::palette(QPlatformTheme::Palette) const QPlatformTheme::ButtonPalette
+KAADZOS_CI_LOG virtual const QPalette* Qt6CTPlatformTheme::palette(QPlatformTheme::Palette) const QPlatformTheme::CheckBoxPalette
+KAADZOS_CI_LOG virtual const QPalette* Qt6CTPlatformTheme::palette(QPlatformTheme::Palette) const QPlatformTheme::RadioButtonPalette
+KAADZOS_CI_LOG virtual const QPalette* Qt6CTPlatformTheme::palette(QPlatformTheme::Palette) const QPlatformTheme::HeaderPalette
+KAADZOS_CI_LOG virtual const QPalette* Qt6CTPlatformTheme::palette(QPlatformTheme::Palette) const QPlatformTheme::ItemViewPalette
+KAADZOS_CI_LOG virtual const QPalette* Qt6CTPlatformTheme::palette(QPlatformTheme::Palette) const QPlatformTheme::MessageBoxLabelPelette
+KAADZOS_CI_LOG virtual const QPalette* Qt6CTPlatformTheme::palette(QPlatformTheme::Palette) const QPlatformTheme::TabBarPalette
+KAADZOS_CI_LOG virtual const QPalette* Qt6CTPlatformTheme::palette(QPlatformTheme::Palette) const QPlatformTheme::LabelPalette
+KAADZOS_CI_LOG virtual const QPalette* Qt6CTPlatformTheme::palette(QPlatformTheme::Palette) const QPlatformTheme::GroupBoxPalette
+KAADZOS_CI_LOG virtual const QPalette* Qt6CTPlatformTheme::palette(QPlatformTheme::Palette) const QPlatformTheme::MenuPalette
+KAADZOS_CI_LOG virtual const QPalette* Qt6CTPlatformTheme::palette(QPlatformTheme::Palette) const QPlatformTheme::MenuBarPalette
+KAADZOS_CI_LOG virtual const QPalette* Qt6CTPlatformTheme::palette(QPlatformTheme::Palette) const QPlatformTheme::TextEditPalette
+KAADZOS_CI_LOG virtual const QPalette* Qt6CTPlatformTheme::palette(QPlatformTheme::Palette) const QPlatformTheme::TextEditPalette
+KAADZOS_CI_LOG virtual const QPalette* Qt6CTPlatformTheme::palette(QPlatformTheme::Palette) const QPlatformTheme::TextLineEditPalette
+KAADZOS_CI_LOG virtual const QPalette* Qt6CTPlatformTheme::palette(QPlatformTheme::Palette) const QPlatformTheme::ToolTipPalette
+KAADZOS_CI_LOG virtual QVariant Qt6CTPlatformTheme::themeHint(QPlatformTheme::ThemeHint) const
+KAADZOS_CI_LOG virtual const QPalette* Qt6CTPlatformTheme::palette(QPlatformTheme::Palette) const QPlatformTheme::SystemPalette
+KAADZOS_CI_LOG 06:09:03 [6]: Calamares::Settings::Settings(const QString&, bool)
+KAADZOS_CI_LOG     Using Calamares settings file at "/etc/calamares-ci/settings.conf" 
+KAADZOS_CI_LOG     .. module-search entry non-existent "/usr/lib/calamares/modules" 
+KAADZOS_CI_LOG     .. Required settings.conf key hide-back-and-next-during-exec is missing. 
+KAADZOS_CI_LOG 06:09:03 [6]: void Logger::setupLogfile()
+KAADZOS_CI_LOG     Using log file: "/root/.cache/calamares/session.log" 
+KAADZOS_CI_LOG 06:09:03 [6]: void CalamaresApplication::init()
+KAADZOS_CI_LOG     Calamares version: 3.3.14 
+KAADZOS_CI_LOG     .. Using Qt version: 6.8.2 
+KAADZOS_CI_LOG     .. Build type: None 
+KAADZOS_CI_LOG     .. Using PyBind11 
+KAADZOS_CI_LOG     .. Using settings: "/etc/calamares-ci/settings.conf" 
+KAADZOS_CI_LOG     .. Using log file: "/root/.cache/calamares/session.log" 
+KAADZOS_CI_LOG     .. Languages: QList("ar", "as", "ast", "az", "az_AZ", "be", "bg", "bn", "ca", "ca@valencia", "cs_CZ", "da", "de", "el", "en", "en_GB", "eo", "es", "es_AR", "es_MX", "et", "eu", "fa", "fi_FI", "fr", "fur", "gl", "he", "hi", "hr", "hu", "id", "is", "it_IT", "ja", "ka", "ko", "lt", "ml", "mr", "nb", "nl", "oc", "pl", "pt_BR", "pt_PT", "ro", "ru", "si", "sk", "sl", "sq", "sr", "sr@latin", "sv", "tg", "th", "tr_TR", "uk", "vi", "zh_CN", "zh_TW") 
+KAADZOS_CI_LOG 06:09:03 [6]: bool Calamares::initQmlModulesDir()
+KAADZOS_CI_LOG     Using Calamares QML directory "/etc/calamares-ci/qml" 
+KAADZOS_CI_LOG 06:09:03 [6]: Calamares::Branding::Branding(const QString&, QObject*, qreal)
+KAADZOS_CI_LOG     Using Calamares branding file at "/etc/calamares-ci/branding/kaadzos/branding.desc" 
+KAADZOS_CI_LOG 06:09:03 [2]: Calamares::Branding::Branding(const QString&, QObject*, qreal)
+KAADZOS_CI_LOG     WARNING: the branding component "/etc/calamares-ci/branding/kaadzos" does not ship translations. 
+KAADZOS_CI_LOG 06:09:03 [6]: Calamares::Branding::Branding(const QString&, QObject*, qreal)
+KAADZOS_CI_LOG     Loaded branding component "kaadzos" 
+KAADZOS_CI_LOG     .. Loaded QRC translation "tz_" "en_US" 
+KAADZOS_CI_LOG     .. Loaded QRC translation "calamares_" "en_US" 
+KAADZOS_CI_LOG     .. STARTUP: initSettings, initQmlPath, initBranding done 
+KAADZOS_CI_LOG     .. STARTUP: initModuleManager: module init started 
+KAADZOS_CI_LOG 06:09:04 [6]: void Calamares::ModuleManager::doInit()
+KAADZOS_CI_LOG     Found 59 modules 
+KAADZOS_CI_LOG 06:09:04 [6]: void CalamaresApplication::initView()
+KAADZOS_CI_LOG     STARTUP: initModuleManager: all modules init done 
+KAADZOS_CI_LOG 06:09:04 [6]: void CalamaresApplication::initView()
+KAADZOS_CI_LOG     STARTUP: initJobQueue done 
+KAADZOS_CI_LOG 06:09:04 [6]: CalamaresWindow::CalamaresWindow(QWidget*)
+KAADZOS_CI_LOG     Available desktop QSize(1280, 800) minimum size QSize(1024, 520) 
+KAADZOS_CI_LOG     .. Proposed window size: 1024 650 
+KAADZOS_CI_LOG 06:09:05 [6]: void CalamaresApplication::initView()
+KAADZOS_CI_LOG     STARTUP: CalamaresWindow created; loadModules started 
+KAADZOS_CI_LOG 06:09:05 [6]: void Config::initLanguages()
+KAADZOS_CI_LOG     Trying to match locale "en_US" 
+KAADZOS_CI_LOG 06:09:05 [6]: void Config::initLanguages()
+KAADZOS_CI_LOG     Trying to match locale QLocale(English, Latin, United States) 
+KAADZOS_CI_LOG 06:09:05 [6]: void Config::setLocaleIndex(int)
+KAADZOS_CI_LOG     Index 14 Selected locale "en" 
+KAADZOS_CI_LOG     .. Loaded QRC translation "tz_" "en" 
+KAADZOS_CI_LOG     .. Loaded QRC translation "calamares_" "en" 
+KAADZOS_CI_LOG 06:09:05 [2]: Calamares::GeoIP::Handler::Handler(const QString&, const QString&, const QString&)
+KAADZOS_CI_LOG     WARNING: GeoIP style *none* does not do anything. 
+KAADZOS_CI_LOG 06:09:05 [2]: bool getCheckInternetUrls(const QVariantMap&)
+KAADZOS_CI_LOG     WARNING: GeneralRequirements entry 'internetCheckUrl' is undefined in welcome.conf, reverting to default ( "http://example.com" ). 
+KAADZOS_CI_LOG 06:09:05 [2]: void GeneralRequirements::setConfigurationMap(const QVariantMap&)
+KAADZOS_CI_LOG     WARNING: GeneralRequirements configuration map: 
+KAADZOS_CI_LOG      check :   storage, ram, root 
+KAADZOS_CI_LOG      required :   storage, ram, root 
+KAADZOS_CI_LOG      requiredRam :   1 
+KAADZOS_CI_LOG      requiredStorage :   8 
+KAADZOS_CI_LOG 06:09:05 [8]: INFO (Qt): OpenType support missing for "Inter Tight", script 12
+KAADZOS_CI_LOG 06:09:05 [8]: INFO (Qt): OpenType support missing for "DejaVu Sans", script 12
+KAADZOS_CI_LOG 06:09:05 [8]: INFO (Qt): OpenType support missing for "FontAwesome", script 12
+KAADZOS_CI_LOG 06:09:05 [8]: INFO (Qt): OpenType support missing for "DejaVu Sans Mono", script 12
+KAADZOS_CI_LOG 06:09:05 [8]: INFO (Qt): OpenType support missing for "DejaVu Serif", script 12
+KAADZOS_CI_LOG 06:09:05 [8]: INFO (Qt): OpenType support missing for "JetBrains Mono", script 12
+KAADZOS_CI_LOG 06:09:05 [8]: INFO (Qt): OpenType support missing for "JetBrains Mono NL", script 12
+KAADZOS_CI_LOG 06:09:05 [8]: INFO (Qt): OpenType support missing for "Cantarell", script 12
+KAADZOS_CI_LOG 06:09:05 [8]: INFO (Qt): OpenType support missing for "", script 12
+KAADZOS_CI_LOG 06:09:05 [8]: INFO (Qt): OpenType support missing for "", script 12
+KAADZOS_CI_LOG 06:09:05 [8]: INFO (Qt): OpenType support missing for "", script 12
+KAADZOS_CI_LOG 06:09:05 [8]: INFO (Qt): OpenType support missing for "", script 12
+KAADZOS_CI_LOG 06:09:05 [8]: INFO (Qt): OpenType support missing for "", script 12
+KAADZOS_CI_LOG 06:09:05 [8]: INFO (Qt): OpenType support missing for "", script 12
+KAADZOS_CI_LOG 06:09:05 [8]: INFO (Qt): OpenType support missing for "", script 12
+KAADZOS_CI_LOG 06:09:05 [8]: INFO (Qt): OpenType support missing for "", script 12
+KAADZOS_CI_LOG 06:09:05 [8]: INFO (Qt): OpenType support missing for "", script 12
+KAADZOS_CI_LOG 06:09:05 [8]: INFO (Qt): OpenType support missing for "", script 12
+KAADZOS_CI_LOG 06:09:05 [8]: INFO (Qt): OpenType support missing for "", script 12
+KAADZOS_CI_LOG 06:09:05 [8]: INFO (Qt): OpenType support missing for "", script 12
+KAADZOS_CI_LOG 06:09:05 [8]: INFO (Qt): OpenType support missing for "", script 12
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "Inter Tight", script 11
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "DejaVu Sans", script 11
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "FontAwesome", script 11
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "DejaVu Sans Mono", script 11
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "DejaVu Serif", script 11
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "JetBrains Mono", script 11
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "JetBrains Mono NL", script 11
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "Cantarell", script 11
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 11
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 11
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 11
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 11
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 11
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 11
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 11
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 11
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 11
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 11
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 11
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 11
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 11
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "Inter Tight", script 19
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "DejaVu Sans", script 19
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "FontAwesome", script 19
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "DejaVu Sans Mono", script 19
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "DejaVu Serif", script 19
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "JetBrains Mono", script 19
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "JetBrains Mono NL", script 19
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "Cantarell", script 19
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 19
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 19
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 19
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 19
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 19
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 19
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 19
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 19
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 19
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 19
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 19
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 19
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 19
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "Inter Tight", script 20
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "DejaVu Sans", script 20
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "FontAwesome", script 20
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "DejaVu Sans Mono", script 20
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "DejaVu Serif", script 20
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "JetBrains Mono", script 20
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "JetBrains Mono NL", script 20
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "Cantarell", script 20
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 20
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 20
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 20
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 20
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 20
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 20
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 20
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 20
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 20
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 20
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 20
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 20
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 20
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "Inter Tight", script 12
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "DejaVu Sans", script 12
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "FontAwesome", script 12
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "DejaVu Sans Mono", script 12
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "DejaVu Serif", script 12
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "JetBrains Mono", script 12
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "JetBrains Mono NL", script 12
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "Cantarell", script 12
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 12
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 12
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 12
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 12
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 12
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 12
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 12
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 12
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 12
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 12
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 12
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 12
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "Inter Tight", script 12
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "DejaVu Sans", script 12
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "FontAwesome", script 12
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "DejaVu Sans Mono", script 12
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "DejaVu Serif", script 12
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "JetBrains Mono", script 12
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "JetBrains Mono NL", script 12
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "Cantarell", script 12
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 12
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 12
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 12
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 12
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 12
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 12
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 12
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 12
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 12
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 12
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 12
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 12
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 12
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "Inter Tight", script 11
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "DejaVu Sans", script 11
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "FontAwesome", script 11
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "DejaVu Sans Mono", script 11
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "DejaVu Serif", script 11
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "JetBrains Mono", script 11
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "JetBrains Mono NL", script 11
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "Cantarell", script 11
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 11
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 11
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 11
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 11
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 11
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 11
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 11
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 11
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 11
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 11
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 11
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 11
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "Inter Tight", script 11
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "DejaVu Sans", script 11
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "FontAwesome", script 11
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "DejaVu Sans Mono", script 11
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "DejaVu Serif", script 11
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "JetBrains Mono", script 11
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "JetBrains Mono NL", script 11
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "Cantarell", script 11
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 11
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 11
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 11
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 11
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 11
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 11
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 11
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 11
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 11
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 11
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 11
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 11
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 11
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "Inter Tight", script 19
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "DejaVu Sans", script 19
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "FontAwesome", script 19
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "DejaVu Sans Mono", script 19
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "DejaVu Serif", script 19
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "JetBrains Mono", script 19
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "JetBrains Mono NL", script 19
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "Cantarell", script 19
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 19
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 19
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 19
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 19
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 19
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 19
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 19
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 19
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 19
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 19
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 19
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 19
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "Inter Tight", script 19
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "DejaVu Sans", script 19
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "FontAwesome", script 19
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "DejaVu Sans Mono", script 19
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "DejaVu Serif", script 19
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "JetBrains Mono", script 19
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "JetBrains Mono NL", script 19
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "Cantarell", script 19
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 19
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 19
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 19
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 19
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 19
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 19
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 19
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 19
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 19
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 19
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 19
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 19
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 19
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "Inter Tight", script 20
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "DejaVu Sans", script 20
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "FontAwesome", script 20
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "DejaVu Sans Mono", script 20
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "DejaVu Serif", script 20
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "JetBrains Mono", script 20
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "JetBrains Mono NL", script 20
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "Cantarell", script 20
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 20
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 20
+KAADZOS_CI_LOG 06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 20
+KAADZOS_CI_LOG 06:09:07 [8]: INFO (Qt): OpenType support missing for "", script 20
+KAADZOS_CI_LOG 06:09:07 [8]: INFO (Qt): OpenType support missing for "", script 20
+KAADZOS_CI_LOG 06:09:07 [8]: INFO (Qt): OpenType support missing for "", script 20
+KAADZOS_CI_LOG 06:09:07 [8]: INFO (Qt): OpenType support missing for "", script 20
+KAADZOS_CI_LOG 06:09:07 [8]: INFO (Qt): OpenType support missing for "", script 20
+KAADZOS_CI_LOG 06:09:07 [8]: INFO (Qt): OpenType support missing for "", script 20
+KAADZOS_CI_LOG 06:09:07 [8]: INFO (Qt): OpenType support missing for "", script 20
+KAADZOS_CI_LOG 06:09:07 [8]: INFO (Qt): OpenType support missing for "", script 20
+KAADZOS_CI_LOG 06:09:07 [8]: INFO (Qt): OpenType support missing for "", script 20
+KAADZOS_CI_LOG 06:09:07 [8]: INFO (Qt): OpenType support missing for "Inter Tight", script 20
+KAADZOS_CI_LOG 06:09:07 [8]: INFO (Qt): OpenType support missing for "DejaVu Sans", script 20
+KAADZOS_CI_LOG 06:09:07 [8]: INFO (Qt): OpenType support missing for "FontAwesome", script 20
+KAADZOS_CI_LOG 06:09:07 [8]: INFO (Qt): OpenType support missing for "DejaVu Sans Mono", script 20
+KAADZOS_CI_LOG 06:09:07 [8]: INFO (Qt): OpenType support missing for "DejaVu Serif", script 20
+KAADZOS_CI_LOG 06:09:07 [8]: INFO (Qt): OpenType support missing for "JetBrains Mono", script 20
+KAADZOS_CI_LOG 06:09:07 [8]: INFO (Qt): OpenType support missing for "JetBrains Mono NL", script 20
+KAADZOS_CI_LOG 06:09:07 [8]: INFO (Qt): OpenType support missing for "Cantarell", script 20
+KAADZOS_CI_LOG 06:09:07 [8]: INFO (Qt): OpenType support missing for "", script 20
+KAADZOS_CI_LOG 06:09:07 [8]: INFO (Qt): OpenType support missing for "", script 20
+KAADZOS_CI_LOG 06:09:07 [8]: INFO (Qt): OpenType support missing for "", script 20
+KAADZOS_CI_LOG 06:09:07 [8]: INFO (Qt): OpenType support missing for "", script 20
+KAADZOS_CI_LOG 06:09:07 [8]: INFO (Qt): OpenType support missing for "", script 20
+KAADZOS_CI_LOG 06:09:07 [8]: INFO (Qt): OpenType support missing for "", script 20
+KAADZOS_CI_LOG 06:09:07 [8]: INFO (Qt): OpenType support missing for "", script 20
+KAADZOS_CI_LOG 06:09:07 [8]: INFO (Qt): OpenType support missing for "", script 20
+KAADZOS_CI_LOG 06:09:07 [8]: INFO (Qt): OpenType support missing for "", script 20
+KAADZOS_CI_LOG 06:09:07 [8]: INFO (Qt): OpenType support missing for "", script 20
+KAADZOS_CI_LOG 06:09:07 [8]: INFO (Qt): OpenType support missing for "", script 20
+KAADZOS_CI_LOG 06:09:07 [8]: INFO (Qt): OpenType support missing for "", script 20
+KAADZOS_CI_LOG 06:09:07 [8]: INFO (Qt): OpenType support missing for "", script 20
+KAADZOS_CI_LOG 06:09:07 [6]: virtual void Calamares::ViewModule::loadSelf()
+KAADZOS_CI_LOG     ViewModule "welcome@welcome" loading complete. 
+=== portals ===
+()
+org.freedesktop.impl.portal.PermissionStore  1469 xdg-permission- kaadzos :1.10         session-1.scope 1       -
+org.freedesktop.impl.portal.desktop.gtk      1486 xdg-desktop-por kaadzos :1.12         session-1.scope 1       -
+org.freedesktop.impl.portal.desktop.wlr      1496 xdg-desktop-por kaadzos :1.16         session-1.scope 1       -
+org.freedesktop.portal.Desktop               1463 xdg-desktop-por kaadzos :1.9          session-1.scope 1       -
+org.freedesktop.portal.Documents             1475 xdg-document-po kaadzos :1.11         session-1.scope 1       -
+=== settings ===
+-rwxr-xr-x 1 root root 17062 Dec 12 06:01 /usr/local/bin/kaadzos-settings
+-rw-r--r-- 1 root root   327 Dec 12 06:01 /usr/share/applications/kaadzos-settings.desktop
+/usr/bin/wdisplays
+include ~/.config/sway/config.d/*.conf
+total 8
+-rw-r--r-- 1 kaadzos kaadzos 261 Dec 12 06:08 00-default.conf
+-rw-r--r-- 1 kaadzos kaadzos 729 Dec 12 06:08 README
+=== network ===
+-rwxr-xr-x 1 root root 14257 Dec 12 06:01 /usr/local/bin/kaadzos-network
+-rw-r--r-- 1 root root   292 Dec 12 06:01 /usr/share/applications/kaadzos-network.desktop
+/usr/bin/nmcli
+DEVICE  TYPE      STATE                   CONNECTION         
+[32menp0s1[0m  [32methernet[0m  [32mconnected[0m               [32mWired connection 1[0m 
+[32;2mlo[0m      [32;2mloopback[0m  [32;2mconnected (externally)[0m  [32;2mlo[0m                 
+KAADZOS_CI_LOG 06:09:08 [6]: QStringList loadLocales(const QString&)
+KAADZOS_CI_LOG     Loading locales from "/usr/share/i18n/SUPPORTED" 
+KAADZOS_CI_LOG     ..  Read 510 lines 
+KAADZOS_CI_LOG     ..  After filtering 327 lines 
+KAADZOS_CI_LOG 06:09:08 [2]: Calamares::GeoIP::Handler::Handler(const QString&, const QString&, const QString&)
+KAADZOS_CI_LOG     WARNING: GeoIP style *none* does not do anything. 
+KAADZOS_CI_LOG 06:09:08 [2]: void getGeoIP(const QVariantMap&, std::unique_ptr<Calamares::GeoIP::Handler>&)
+KAADZOS_CI_LOG     WARNING: GeoIP Style "none" is not recognized. 
+KAADZOS_CI_LOG 06:09:08 [6]: virtual void Calamares::ViewModule::loadSelf()
+KAADZOS_CI_LOG     ViewModule "locale@locale" loading complete. 
+NAME                TYPE      DEVICE [m
+[32mWired connection 1[0m  [32methernet[0m  [32menp0s1[0m [m
+[32;2mlo[0m                  [32;2mloopback[0m  [32;2mlo[0m     [m
+[K        "on-click": "kaadzos-network",
+=== updates ===
+// KaadzOS: keep the package lists fresh and apply the security-only policy
+// from 52kaadzos-unattended-upgrades. The periodic units are restricted to an
+// installed system by their systemd drop-ins.
+APT::Periodic::Update-Package-Lists "1";
+APT::Periodic::Unattended-Upgrade "1";
+APT::Periodic::AutocleanInterval "7";
+// KaadzOS: security updates only. The stock Debian policy also matches plain
+// stable point releases, so clear it and keep the security suite. The label
+// matches security.debian.org on any codename, and never the KaadzOS archive.
+#clear Unattended-Upgrade::Origins-Pattern;
+Unattended-Upgrade::Origins-Pattern {
+    "origin=Debian,label=Debian-Security";
+};
+
+// Never reboot a desktop out from under its user; the update is applied and
+// the user decides when to restart.
+Unattended-Upgrade::Automatic-Reboot "false";
+--- sources ---
+deb http://deb.debian.org/debian/ trixie main contrib non-free-firmware
+#deb-src http://deb.debian.org/debian/ trixie main contrib non-free-firmware
+deb http://security.debian.org/ trixie-security main contrib non-free-firmware
+#deb-src http://security.debian.org/ trixie-security main contrib non-free-firmware
+deb http://deb.debian.org/debian/ trixie-updates main contrib non-free-firmware
+#deb-src http://deb.debian.org/debian/ trixie-updates main contrib non-free-firmware
+enabled
+KAADZOS_CI_LOG 06:09:08 [6]: KeyboardModelsModel::KeyboardModelsModel(QObject*)
+KAADZOS_CI_LOG     Loaded 180 keyboard models 
+enabled
+NEXT                        LEFT LAST PASSED UNIT                    ACTIVATES
+Sun 2026-12-13 04:18:34 UTC  22h -         - apt-daily.timer         apt-daily.service
+Sun 2026-12-13 06:20:52 UTC  24h -         - apt-daily-upgrade.timer apt-daily-upgrade.service
+
+2 timers listed.
+Pass --all to see loaded but inactive timers, too.
+=== launchers ===
+/usr/local/bin/kaadzos
+-rw-r--r-- 1 root root 288 Dec 12 06:01 /usr/share/applications/kaadzos-control.desktop
+-rw-r--r-- 1 root root 292 Dec 12 06:01 /usr/share/applications/kaadzos-network.desktop
+-rw-r--r-- 1 root root 266 Dec 12 06:01 /usr/share/applications/kaadzos-packages.desktop
+-rw-r--r-- 1 root root 327 Dec 12 06:01 /usr/share/applications/kaadzos-settings.desktop
+bindsym $mod+Return exec $term
+bindsym $mod+d exec kaadzos-search
+bindsym $mod+Shift+d exec $launcher
+bindsym $mod+a exec kaadzos addons
+bindsym $mod+i exec sh -c 'command -v kaadzos-install >/dev/null 2>&1 && kaadzos-install'
+bindsym $mod+x exec kaadzos-bluetooth manager
+bindsym $mod+n exec kaadzos-network
+bindsym $mod+Shift+s exec kaadzos-control
+bindsym $mod+comma exec kaadzos-settings
+bindsym $mod+Shift+p exec kaadzos-packages
+bindsym $mod+q kill
+bindsym $mod+Shift+e exec swaynag -t warning -m 'Exit KaadzOS?' -b 'Power off' 'poweroff' -b 'Reboot' 'reboot' -b 'Log out' 'exit'
+bindsym $mod+Shift+x exec $lock
+bindsym $mod+Shift+c reload
+bindsym $mod+Shift+r exec swaymsg restart
+bindsym $mod+h focus left
+bindsym $mod+j focus down
+bindsym $mod+k focus up
+bindsym $mod+l focus right
+bindsym $mod+Left focus left
+bindsym $mod+Down focus down
+bindsym $mod+Up focus up
+bindsym $mod+Right focus right
+bindsym $mod+Shift+h move left
+bindsym $mod+Shift+j move down
+bindsym $mod+Shift+k move up
+bindsym $mod+Shift+l move right
+bindsym $mod+b splith
+bindsym $mod+v splitv
+bindsym $mod+s layout stacking
+bindsym $mod+w layout tabbed
+bindsym $mod+e layout toggle split
+bindsym $mod+f fullscreen
+bindsym $mod+Shift+space floating toggle
+bindsym $mod+space focus mode_toggle
+bindsym $mod+1 workspace number 1
+bindsym $mod+2 workspace number 2
+bindsym $mod+3 workspace number 3
+bindsym $mod+4 workspace number 4
+bindsym $mod+5 workspace number 5
+bindsym $mod+6 workspace number 6
+bindsym $mod+7 workspace number 7
+bindsym $mod+8 workspace number 8
+bindsym $mod+9 workspace number 9
+bindsym $mod+0 workspace number 10
+bindsym $mod+Shift+1 move container to workspace number 1
+bindsym $mod+Shift+2 move container to workspace number 2
+bindsym $mod+Shift+3 move container to workspace number 3
+bindsym $mod+Shift+4 move container to workspace number 4
+bindsym $mod+Shift+5 move container to workspace number 5
+bindsym $mod+Shift+6 move container to workspace number 6
+bindsym $mod+Shift+7 move container to workspace number 7
+bindsym $mod+Shift+8 move container to workspace number 8
+bindsym $mod+Shift+9 move container to workspace number 9
+bindsym $mod+Shift+0 move container to workspace number 10
+bindsym $mod+Tab workspace next
+bindsym $mod+Shift+Tab workspace prev
+bindsym $mod+Print exec kaadzos-record
+bindsym $mod+r mode "resize"
+[Default Applications]
+inode/directory=thunar.desktop
+text/plain=mousepad.desktop
+application/pdf=zathura.desktop
+image/png=imv-dir.desktop
+image/jpeg=imv-dir.desktop
+image/gif=imv-dir.desktop
+image/webp=imv-dir.desktop
+image/bmp=imv-dir.desktop
+x-scheme-handler/http=org.gnome.Epiphany.desktop
+x-scheme-handler/https=org.gnome.Epiphany.desktop
+text/html=org.gnome.Epiphany.desktop
+
+[Added Associations]
+inode/directory=thunar.desktop
+text/plain=mousepad.desktop
+application/pdf=zathura.desktop
+image/png=imv-dir.desktop
+image/jpeg=imv-dir.desktop
+image/gif=imv-dir.desktop
+image/webp=imv-dir.desktop
+image/bmp=imv-dir.desktop
+text/html=org.gnome.Epiphany.desktop
+=== file actions ===
+-rw-r--r-- 1 kaadzos kaadzos  2583 Dec 12 06:08 /home/kaadzos/.config/Thunar/uca.xml
+-rw-r--r-- 1 root    root    34728 Feb  4  2025 /usr/lib/x86_64-linux-gnu/thunarx-3/thunar-archive-plugin.so
+-rwxr-xr-x 1 root    root     4832 Dec 12 06:01 /usr/local/bin/kaadzos-file-action
+/usr/bin/wl-copy
+1380 lxpolkit
+=== installer ===
+=== /tmp/sway.log ===
+dbus-daemon[1322]: [session uid=1000 pid=1322 pidfd=5] Activating service name='org.freedesktop.systemd1' requested by ':1.1' (uid=1000 pid=1377 comm="dbus-update-activation-environment --systemd WAYLA")
+dbus-daemon[1322]: [session uid=1000 pid=1322 pidfd=5] Activated service 'org.freedesktop.systemd1' failed: Process org.freedesktop.systemd1 exited with status 1
+2026-12-12 06:08:51 - [main.c:282] Found config * for output Virtual-1 (Red Hat, Inc. QEMU Monitor)
+
+(lxpolkit:1380): dbind-WARNING **: 06:08:52.285: AT-SPI: Error retrieving accessibility bus address: org.freedesktop.DBus.Error.ServiceUnknown: The name org.a11y.Bus was not provided by any .service files
+warn: wayland.c:1734: compositor does not implement the XDG toplevel icon protocol
+dbus-daemon[1322]: [session uid=1000 pid=1322 pidfd=5] Activating service name='org.gtk.vfs.Daemon' requested by ':1.2' (uid=1000 pid=1380 comm="lxpolkit")
+dbus-daemon[1322]: [session uid=1000 pid=1322 pidfd=5] Successfully activated service 'org.gtk.vfs.Daemon'
+dbus-daemon[1322]: [session uid=1000 pid=1322 pidfd=5] Activating service name='org.freedesktop.portal.Desktop' requested by ':1.6' (uid=1000 pid=1376 comm="waybar")
+dbus-daemon[1322]: [session uid=1000 pid=1322 pidfd=5] Activating service name='org.freedesktop.impl.portal.PermissionStore' requested by ':1.9' (uid=1000 pid=1463 comm="/usr/libexec/xdg-desktop-portal")
+dbus-daemon[1322]: [session uid=1000 pid=1322 pidfd=5] Successfully activated service 'org.freedesktop.impl.portal.PermissionStore'
+dbus-daemon[1322]: [session uid=1000 pid=1322 pidfd=5] Activating service name='org.freedesktop.portal.Documents' requested by ':1.9' (uid=1000 pid=1463 comm="/usr/libexec/xdg-desktop-portal")
+dbus-daemon[1322]: [session uid=1000 pid=1322 pidfd=5] Successfully activated service 'org.freedesktop.portal.Documents'
+dbus-daemon[1322]: [session uid=1000 pid=1322 pidfd=5] Activating service name='org.freedesktop.impl.portal.desktop.gtk' requested by ':1.9' (uid=1000 pid=1463 comm="/usr/libexec/xdg-desktop-portal")
+
+(xdg-desktop-portal-gtk:1486): dbind-WARNING **: 06:08:54.518: AT-SPI: Error retrieving accessibility bus address: org.freedesktop.DBus.Error.ServiceUnknown: The name org.a11y.Bus was not provided by any .service files
+dbus-daemon[1322]: [session uid=1000 pid=1322 pidfd=5] Successfully activated service 'org.freedesktop.impl.portal.desktop.gtk'
+dbus-daemon[1322]: [session uid=1000 pid=1322 pidfd=5] Activating service name='org.freedesktop.impl.portal.desktop.wlr' requested by ':1.9' (uid=1000 pid=1463 comm="/usr/libexec/xdg-desktop-portal")
+dbus-daemon[1322]: [session uid=1000 pid=1322 pidfd=5] Successfully activated service 'org.freedesktop.impl.portal.desktop.wlr'
+dbus-daemon[1322]: [session uid=1000 pid=1322 pidfd=5] Successfully activated service 'org.freedesktop.portal.Desktop'
+warn: render.c:3079: compositor is not releasing buffers immediately; expect lower rendering performance
+=== /tmp/waybar.log ===
+
+(waybar:1376): dbind-WARNING **: 06:08:53.334: AT-SPI: Error retrieving accessibility bus address: org.freedesktop.DBus.Error.ServiceUnknown: The name org.a11y.Bus was not provided by any .service files
+[2026-12-12 06:08:53.682] [info] Using configuration file /home/kaadzos/.config/waybar/config
+[2026-12-12 06:08:55.752] [info] Using CSS file /home/kaadzos/.config/waybar/style.css
+[2026-12-12 06:08:56.688] [warning] no bluetooth controller found
+[2026-12-12 06:08:56.720] [warning] module backlight: Disabling module "backlight", No backlight found
+[2026-12-12 06:08:56.759] [warning] No batteries.
+[2026-12-12 06:08:57.221] [info] Bar configured (width: 1280, height: 34) for output: Virtual-1
+=== /tmp/mako.log ===
+=== /tmp/calamares-ci.log ===
+QFont::fromString: Invalid description '(empty)'
+QFont::fromString: Invalid description '(empty)'
+virtual const QPalette* Qt6CTPlatformTheme::palette(QPlatformTheme::Palette) const QPlatformTheme::SystemPalette
+virtual const QPalette* Qt6CTPlatformTheme::palette(QPlatformTheme::Palette) const QPlatformTheme::ToolButtonPalette
+virtual const QPalette* Qt6CTPlatformTheme::palette(QPlatformTheme::Palette) const QPlatformTheme::ButtonPalette
+virtual const QPalette* Qt6CTPlatformTheme::palette(QPlatformTheme::Palette) const QPlatformTheme::CheckBoxPalette
+virtual const QPalette* Qt6CTPlatformTheme::palette(QPlatformTheme::Palette) const QPlatformTheme::RadioButtonPalette
+virtual const QPalette* Qt6CTPlatformTheme::palette(QPlatformTheme::Palette) const QPlatformTheme::HeaderPalette
+virtual const QPalette* Qt6CTPlatformTheme::palette(QPlatformTheme::Palette) const QPlatformTheme::ItemViewPalette
+virtual const QPalette* Qt6CTPlatformTheme::palette(QPlatformTheme::Palette) const QPlatformTheme::MessageBoxLabelPelette
+virtual const QPalette* Qt6CTPlatformTheme::palette(QPlatformTheme::Palette) const QPlatformTheme::TabBarPalette
+virtual const QPalette* Qt6CTPlatformTheme::palette(QPlatformTheme::Palette) const QPlatformTheme::LabelPalette
+virtual const QPalette* Qt6CTPlatformTheme::palette(QPlatformTheme::Palette) const QPlatformTheme::GroupBoxPalette
+virtual const QPalette* Qt6CTPlatformTheme::palette(QPlatformTheme::Palette) const QPlatformTheme::MenuPalette
+virtual const QPalette* Qt6CTPlatformTheme::palette(QPlatformTheme::Palette) const QPlatformTheme::MenuBarPalette
+virtual const QPalette* Qt6CTPlatformTheme::palette(QPlatformTheme::Palette) const QPlatformTheme::TextEditPalette
+virtual const QPalette* Qt6CTPlatformTheme::palette(QPlatformTheme::Palette) const QPlatformTheme::TextEditPalette
+virtual const QPalette* Qt6CTPlatformTheme::palette(QPlatformTheme::Palette) const QPlatformTheme::TextLineEditPalette
+virtual const QPalette* Qt6CTPlatformTheme::palette(QPlatformTheme::Palette) const QPlatformTheme::ToolTipPalette
+virtual QVariant Qt6CTPlatformTheme::themeHint(QPlatformTheme::ThemeHint) const
+virtual const QPalette* Qt6CTPlatformTheme::palette(QPlatformTheme::Palette) const QPlatformTheme::SystemPalette
+06:09:03 [6]: Calamares::Settings::Settings(const QString&, bool)
+    Using Calamares settings file at "/etc/calamares-ci/settings.conf" 
+    .. module-search entry non-existent "/usr/lib/calamares/modules" 
+    .. Required settings.conf key hide-back-and-next-during-exec is missing. 
+06:09:03 [6]: void Logger::setupLogfile()
+    Using log file: "/root/.cache/calamares/session.log" 
+06:09:03 [6]: void CalamaresApplication::init()
+    Calamares version: 3.3.14 
+    .. Using Qt version: 6.8.2 
+    .. Build type: None 
+    .. Using PyBind11 
+    .. Using settings: "/etc/calamares-ci/settings.conf" 
+    .. Using log file: "/root/.cache/calamares/session.log" 
+    .. Languages: QList("ar", "as", "ast", "az", "az_AZ", "be", "bg", "bn", "ca", "ca@valencia", "cs_CZ", "da", "de", "el", "en", "en_GB", "eo", "es", "es_AR", "es_MX", "et", "eu", "fa", "fi_FI", "fr", "fur", "gl", "he", "hi", "hr", "hu", "id", "is", "it_IT", "ja", "ka", "ko", "lt", "ml", "mr", "nb", "nl", "oc", "pl", "pt_BR", "pt_PT", "ro", "ru", "si", "sk", "sl", "sq", "sr", "sr@latin", "sv", "tg", "th", "tr_TR", "uk", "vi", "zh_CN", "zh_TW") 
+06:09:03 [6]: bool Calamares::initQmlModulesDir()
+    Using Calamares QML directory "/etc/calamares-ci/qml" 
+06:09:03 [6]: Calamares::Branding::Branding(const QString&, QObject*, qreal)
+    Using Calamares branding file at "/etc/calamares-ci/branding/kaadzos/branding.desc" 
+06:09:03 [2]: Calamares::Branding::Branding(const QString&, QObject*, qreal)
+    WARNING: the branding component "/etc/calamares-ci/branding/kaadzos" does not ship translations. 
+06:09:03 [6]: Calamares::Branding::Branding(const QString&, QObject*, qreal)
+    Loaded branding component "kaadzos" 
+    .. Loaded QRC translation "tz_" "en_US" 
+    .. Loaded QRC translation "calamares_" "en_US" 
+    .. STARTUP: initSettings, initQmlPath, initBranding done 
+    .. STARTUP: initModuleManager: module init started 
+06:09:04 [6]: void Calamares::ModuleManager::doInit()
+    Found 59 modules 
+06:09:04 [6]: void CalamaresApplication::initView()
+    STARTUP: initModuleManager: all modules init done 
+06:09:04 [6]: void CalamaresApplication::initView()
+    STARTUP: initJobQueue done 
+06:09:04 [6]: CalamaresWindow::CalamaresWindow(QWidget*)
+    Available desktop QSize(1280, 800) minimum size QSize(1024, 520) 
+    .. Proposed window size: 1024 650 
+06:09:05 [6]: void CalamaresApplication::initView()
+    STARTUP: CalamaresWindow created; loadModules started 
+06:09:05 [6]: void Config::initLanguages()
+    Trying to match locale "en_US" 
+06:09:05 [6]: void Config::initLanguages()
+    Trying to match locale QLocale(English, Latin, United States) 
+06:09:05 [6]: void Config::setLocaleIndex(int)
+    Index 14 Selected locale "en" 
+    .. Loaded QRC translation "tz_" "en" 
+    .. Loaded QRC translation "calamares_" "en" 
+06:09:05 [2]: Calamares::GeoIP::Handler::Handler(const QString&, const QString&, const QString&)
+    WARNING: GeoIP style *none* does not do anything. 
+06:09:05 [2]: bool getCheckInternetUrls(const QVariantMap&)
+    WARNING: GeneralRequirements entry 'internetCheckUrl' is undefined in welcome.conf, reverting to default ( "http://example.com" ). 
+06:09:05 [2]: void GeneralRequirements::setConfigurationMap(const QVariantMap&)
+    WARNING: GeneralRequirements configuration map: 
+     check :   storage, ram, root 
+     required :   storage, ram, root 
+     requiredRam :   1 
+     requiredStorage :   8 
+06:09:05 [8]: INFO (Qt): OpenType support missing for "Inter Tight", script 12
+06:09:05 [8]: INFO (Qt): OpenType support missing for "DejaVu Sans", script 12
+06:09:05 [8]: INFO (Qt): OpenType support missing for "FontAwesome", script 12
+06:09:05 [8]: INFO (Qt): OpenType support missing for "DejaVu Sans Mono", script 12
+06:09:05 [8]: INFO (Qt): OpenType support missing for "DejaVu Serif", script 12
+06:09:05 [8]: INFO (Qt): OpenType support missing for "JetBrains Mono", script 12
+06:09:05 [8]: INFO (Qt): OpenType support missing for "JetBrains Mono NL", script 12
+06:09:05 [8]: INFO (Qt): OpenType support missing for "Cantarell", script 12
+06:09:05 [8]: INFO (Qt): OpenType support missing for "", script 12
+06:09:05 [8]: INFO (Qt): OpenType support missing for "", script 12
+06:09:05 [8]: INFO (Qt): OpenType support missing for "", script 12
+06:09:05 [8]: INFO (Qt): OpenType support missing for "", script 12
+06:09:05 [8]: INFO (Qt): OpenType support missing for "", script 12
+06:09:05 [8]: INFO (Qt): OpenType support missing for "", script 12
+06:09:05 [8]: INFO (Qt): OpenType support missing for "", script 12
+06:09:05 [8]: INFO (Qt): OpenType support missing for "", script 12
+06:09:05 [8]: INFO (Qt): OpenType support missing for "", script 12
+06:09:05 [8]: INFO (Qt): OpenType support missing for "", script 12
+06:09:05 [8]: INFO (Qt): OpenType support missing for "", script 12
+06:09:05 [8]: INFO (Qt): OpenType support missing for "", script 12
+06:09:05 [8]: INFO (Qt): OpenType support missing for "", script 12
+06:09:06 [8]: INFO (Qt): OpenType support missing for "Inter Tight", script 11
+06:09:06 [8]: INFO (Qt): OpenType support missing for "DejaVu Sans", script 11
+06:09:06 [8]: INFO (Qt): OpenType support missing for "FontAwesome", script 11
+06:09:06 [8]: INFO (Qt): OpenType support missing for "DejaVu Sans Mono", script 11
+06:09:06 [8]: INFO (Qt): OpenType support missing for "DejaVu Serif", script 11
+06:09:06 [8]: INFO (Qt): OpenType support missing for "JetBrains Mono", script 11
+06:09:06 [8]: INFO (Qt): OpenType support missing for "JetBrains Mono NL", script 11
+06:09:06 [8]: INFO (Qt): OpenType support missing for "Cantarell", script 11
+06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 11
+06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 11
+06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 11
+06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 11
+06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 11
+06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 11
+06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 11
+06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 11
+06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 11
+06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 11
+06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 11
+06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 11
+06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 11
+06:09:06 [8]: INFO (Qt): OpenType support missing for "Inter Tight", script 19
+06:09:06 [8]: INFO (Qt): OpenType support missing for "DejaVu Sans", script 19
+06:09:06 [8]: INFO (Qt): OpenType support missing for "FontAwesome", script 19
+06:09:06 [8]: INFO (Qt): OpenType support missing for "DejaVu Sans Mono", script 19
+06:09:06 [8]: INFO (Qt): OpenType support missing for "DejaVu Serif", script 19
+06:09:06 [8]: INFO (Qt): OpenType support missing for "JetBrains Mono", script 19
+06:09:06 [8]: INFO (Qt): OpenType support missing for "JetBrains Mono NL", script 19
+06:09:06 [8]: INFO (Qt): OpenType support missing for "Cantarell", script 19
+06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 19
+06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 19
+06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 19
+06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 19
+06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 19
+06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 19
+06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 19
+06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 19
+06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 19
+06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 19
+06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 19
+06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 19
+06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 19
+06:09:06 [8]: INFO (Qt): OpenType support missing for "Inter Tight", script 20
+06:09:06 [8]: INFO (Qt): OpenType support missing for "DejaVu Sans", script 20
+06:09:06 [8]: INFO (Qt): OpenType support missing for "FontAwesome", script 20
+06:09:06 [8]: INFO (Qt): OpenType support missing for "DejaVu Sans Mono", script 20
+06:09:06 [8]: INFO (Qt): OpenType support missing for "DejaVu Serif", script 20
+06:09:06 [8]: INFO (Qt): OpenType support missing for "JetBrains Mono", script 20
+06:09:06 [8]: INFO (Qt): OpenType support missing for "JetBrains Mono NL", script 20
+06:09:06 [8]: INFO (Qt): OpenType support missing for "Cantarell", script 20
+06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 20
+06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 20
+06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 20
+06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 20
+06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 20
+06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 20
+06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 20
+06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 20
+06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 20
+06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 20
+06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 20
+06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 20
+06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 20
+06:09:06 [8]: INFO (Qt): OpenType support missing for "Inter Tight", script 12
+06:09:06 [8]: INFO (Qt): OpenType support missing for "DejaVu Sans", script 12
+06:09:06 [8]: INFO (Qt): OpenType support missing for "FontAwesome", script 12
+06:09:06 [8]: INFO (Qt): OpenType support missing for "DejaVu Sans Mono", script 12
+06:09:06 [8]: INFO (Qt): OpenType support missing for "DejaVu Serif", script 12
+06:09:06 [8]: INFO (Qt): OpenType support missing for "JetBrains Mono", script 12
+06:09:06 [8]: INFO (Qt): OpenType support missing for "JetBrains Mono NL", script 12
+06:09:06 [8]: INFO (Qt): OpenType support missing for "Cantarell", script 12
+06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 12
+06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 12
+06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 12
+06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 12
+06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 12
+06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 12
+06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 12
+06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 12
+06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 12
+06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 12
+06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 12
+06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 12
+06:09:06 [8]: INFO (Qt): OpenType support missing for "Inter Tight", script 12
+06:09:06 [8]: INFO (Qt): OpenType support missing for "DejaVu Sans", script 12
+06:09:06 [8]: INFO (Qt): OpenType support missing for "FontAwesome", script 12
+06:09:06 [8]: INFO (Qt): OpenType support missing for "DejaVu Sans Mono", script 12
+06:09:06 [8]: INFO (Qt): OpenType support missing for "DejaVu Serif", script 12
+06:09:06 [8]: INFO (Qt): OpenType support missing for "JetBrains Mono", script 12
+06:09:06 [8]: INFO (Qt): OpenType support missing for "JetBrains Mono NL", script 12
+06:09:06 [8]: INFO (Qt): OpenType support missing for "Cantarell", script 12
+06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 12
+06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 12
+06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 12
+06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 12
+06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 12
+06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 12
+06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 12
+06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 12
+06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 12
+06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 12
+06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 12
+06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 12
+06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 12
+06:09:06 [8]: INFO (Qt): OpenType support missing for "Inter Tight", script 11
+06:09:06 [8]: INFO (Qt): OpenType support missing for "DejaVu Sans", script 11
+06:09:06 [8]: INFO (Qt): OpenType support missing for "FontAwesome", script 11
+06:09:06 [8]: INFO (Qt): OpenType support missing for "DejaVu Sans Mono", script 11
+06:09:06 [8]: INFO (Qt): OpenType support missing for "DejaVu Serif", script 11
+06:09:06 [8]: INFO (Qt): OpenType support missing for "JetBrains Mono", script 11
+06:09:06 [8]: INFO (Qt): OpenType support missing for "JetBrains Mono NL", script 11
+06:09:06 [8]: INFO (Qt): OpenType support missing for "Cantarell", script 11
+06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 11
+06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 11
+06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 11
+06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 11
+06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 11
+06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 11
+06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 11
+06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 11
+06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 11
+06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 11
+06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 11
+06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 11
+06:09:06 [8]: INFO (Qt): OpenType support missing for "Inter Tight", script 11
+06:09:06 [8]: INFO (Qt): OpenType support missing for "DejaVu Sans", script 11
+06:09:06 [8]: INFO (Qt): OpenType support missing for "FontAwesome", script 11
+06:09:06 [8]: INFO (Qt): OpenType support missing for "DejaVu Sans Mono", script 11
+06:09:06 [8]: INFO (Qt): OpenType support missing for "DejaVu Serif", script 11
+06:09:06 [8]: INFO (Qt): OpenType support missing for "JetBrains Mono", script 11
+06:09:06 [8]: INFO (Qt): OpenType support missing for "JetBrains Mono NL", script 11
+06:09:06 [8]: INFO (Qt): OpenType support missing for "Cantarell", script 11
+06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 11
+06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 11
+06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 11
+06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 11
+06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 11
+06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 11
+06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 11
+06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 11
+06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 11
+06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 11
+06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 11
+06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 11
+06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 11
+06:09:06 [8]: INFO (Qt): OpenType support missing for "Inter Tight", script 19
+06:09:06 [8]: INFO (Qt): OpenType support missing for "DejaVu Sans", script 19
+06:09:06 [8]: INFO (Qt): OpenType support missing for "FontAwesome", script 19
+06:09:06 [8]: INFO (Qt): OpenType support missing for "DejaVu Sans Mono", script 19
+06:09:06 [8]: INFO (Qt): OpenType support missing for "DejaVu Serif", script 19
+06:09:06 [8]: INFO (Qt): OpenType support missing for "JetBrains Mono", script 19
+06:09:06 [8]: INFO (Qt): OpenType support missing for "JetBrains Mono NL", script 19
+06:09:06 [8]: INFO (Qt): OpenType support missing for "Cantarell", script 19
+06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 19
+06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 19
+06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 19
+06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 19
+06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 19
+06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 19
+06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 19
+06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 19
+06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 19
+06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 19
+06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 19
+06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 19
+06:09:06 [8]: INFO (Qt): OpenType support missing for "Inter Tight", script 19
+06:09:06 [8]: INFO (Qt): OpenType support missing for "DejaVu Sans", script 19
+06:09:06 [8]: INFO (Qt): OpenType support missing for "FontAwesome", script 19
+06:09:06 [8]: INFO (Qt): OpenType support missing for "DejaVu Sans Mono", script 19
+06:09:06 [8]: INFO (Qt): OpenType support missing for "DejaVu Serif", script 19
+06:09:06 [8]: INFO (Qt): OpenType support missing for "JetBrains Mono", script 19
+06:09:06 [8]: INFO (Qt): OpenType support missing for "JetBrains Mono NL", script 19
+06:09:06 [8]: INFO (Qt): OpenType support missing for "Cantarell", script 19
+06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 19
+06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 19
+06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 19
+06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 19
+06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 19
+06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 19
+06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 19
+06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 19
+06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 19
+06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 19
+06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 19
+06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 19
+06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 19
+06:09:06 [8]: INFO (Qt): OpenType support missing for "Inter Tight", script 20
+06:09:06 [8]: INFO (Qt): OpenType support missing for "DejaVu Sans", script 20
+06:09:06 [8]: INFO (Qt): OpenType support missing for "FontAwesome", script 20
+06:09:06 [8]: INFO (Qt): OpenType support missing for "DejaVu Sans Mono", script 20
+06:09:06 [8]: INFO (Qt): OpenType support missing for "DejaVu Serif", script 20
+06:09:06 [8]: INFO (Qt): OpenType support missing for "JetBrains Mono", script 20
+06:09:06 [8]: INFO (Qt): OpenType support missing for "JetBrains Mono NL", script 20
+06:09:06 [8]: INFO (Qt): OpenType support missing for "Cantarell", script 20
+06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 20
+06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 20
+06:09:06 [8]: INFO (Qt): OpenType support missing for "", script 20
+06:09:07 [8]: INFO (Qt): OpenType support missing for "", script 20
+06:09:07 [8]: INFO (Qt): OpenType support missing for "", script 20
+06:09:07 [8]: INFO (Qt): OpenType support missing for "", script 20
+06:09:07 [8]: INFO (Qt): OpenType support missing for "", script 20
+06:09:07 [8]: INFO (Qt): OpenType support missing for "", script 20
+06:09:07 [8]: INFO (Qt): OpenType support missing for "", script 20
+06:09:07 [8]: INFO (Qt): OpenType support missing for "", script 20
+06:09:07 [8]: INFO (Qt): OpenType support missing for "", script 20
+06:09:07 [8]: INFO (Qt): OpenType support missing for "", script 20
+06:09:07 [8]: INFO (Qt): OpenType support missing for "Inter Tight", script 20
+06:09:07 [8]: INFO (Qt): OpenType support missing for "DejaVu Sans", script 20
+06:09:07 [8]: INFO (Qt): OpenType support missing for "FontAwesome", script 20
+06:09:07 [8]: INFO (Qt): OpenType support missing for "DejaVu Sans Mono", script 20
+06:09:07 [8]: INFO (Qt): OpenType support missing for "DejaVu Serif", script 20
+06:09:07 [8]: INFO (Qt): OpenType support missing for "JetBrains Mono", script 20
+06:09:07 [8]: INFO (Qt): OpenType support missing for "JetBrains Mono NL", script 20
+06:09:07 [8]: INFO (Qt): OpenType support missing for "Cantarell", script 20
+06:09:07 [8]: INFO (Qt): OpenType support missing for "", script 20
+06:09:07 [8]: INFO (Qt): OpenType support missing for "", script 20
+06:09:07 [8]: INFO (Qt): OpenType support missing for "", script 20
+06:09:07 [8]: INFO (Qt): OpenType support missing for "", script 20
+06:09:07 [8]: INFO (Qt): OpenType support missing for "", script 20
+06:09:07 [8]: INFO (Qt): OpenType support missing for "", script 20
+06:09:07 [8]: INFO (Qt): OpenType support missing for "", script 20
+06:09:07 [8]: INFO (Qt): OpenType support missing for "", script 20
+06:09:07 [8]: INFO (Qt): OpenType support missing for "", script 20
+06:09:07 [8]: INFO (Qt): OpenType support missing for "", script 20
+06:09:07 [8]: INFO (Qt): OpenType support missing for "", script 20
+06:09:07 [8]: INFO (Qt): OpenType support missing for "", script 20
+06:09:07 [8]: INFO (Qt): OpenType support missing for "", script 20
+06:09:07 [6]: virtual void Calamares::ViewModule::loadSelf()
+    ViewModule "welcome@welcome" loading complete. 
+06:09:08 [6]: QStringList loadLocales(const QString&)
+    Loading locales from "/usr/share/i18n/SUPPORTED" 
+    ..  Read 510 lines 
+    ..  After filtering 327 lines 
+06:09:08 [2]: Calamares::GeoIP::Handler::Handler(const QString&, const QString&, const QString&)
+    WARNING: GeoIP style *none* does not do anything. 
+06:09:08 [2]: void getGeoIP(const QVariantMap&, std::unique_ptr<Calamares::GeoIP::Handler>&)
+    WARNING: GeoIP Style "none" is not recognized. 
+06:09:08 [6]: virtual void Calamares::ViewModule::loadSelf()
+    ViewModule "locale@locale" loading complete. 
+06:09:08 [6]: KeyboardModelsModel::KeyboardModelsModel(QObject*)
+    Loaded 180 keyboard models 
+=== memory ===
+               total        used        free      shared  buff/cache   available
+Mem:            3919         482        3098          46         600        3437
+Swap:           1959           0        1959
+=== swaps ===
+Filename				Type		Size		Used		Priority
+/dev/zram0                              partition	2006960		0		100
+=== zram ===
+NAME       ALGORITHM DISKSIZE DATA COMPR TOTAL STREAMS MOUNTPOINT
+/dev/zram0 zstd          1.9G   4K   59B   20K       2 [SWAP]
+=== vm tuning ===
+swappiness=180 page-cluster=0
+=== boot timing ===
+Startup finished in 18.531s (kernel) + 1min 3.470s (userspace) = 1min 22.001s 
+graphical.target reached after 1min 1.826s in userspace.
+KAADZOS_IDLE_RAM used=482 total=3919 zram_devices=1 zram_size_kb=2006960
+KAADZOS_DIAG_END
+KAADZOS_CI_LOG 06:09:10 [6]: KeyboardGroupsSwitchersModel::KeyboardGroupsSwitchersModel(QObject*)
+KAADZOS_CI_LOG     Loaded 45 keyboard groups 
+KAADZOS_CI_LOG 06:09:10 [6]: KeyboardPage::KeyboardPage(Config*, QWidget*)
+KAADZOS_CI_LOG     Variants now total= 0 selected= -1 
+KAADZOS_CI_LOG 06:09:10 [6]: KeyboardPage::KeyboardPage(Config*, QWidget*)
+KAADZOS_CI_LOG     Groups now total= 45 selected= -1 
+KAADZOS_CI_LOG     .. Loaded QRC translation "kb_" "en" 
+KAADZOS_CI_LOG 06:09:15 [6]: virtual void Calamares::ViewModule::loadSelf()
+KAADZOS_CI_LOG     ViewModule "keyboard@keyboard" loading complete. 
+KAADZOS_CI_LOG 06:09:15 [6]: Calamares::Partition::InternalManager::InternalManager()
+KAADZOS_CI_LOG     KPMCore backend starting .. 
+KAADZOS_CI_LOG 06:09:15 [6]: DEBUG (Qt): Loaded backend plugin:  "pmsfdiskbackendplugin"
+KAADZOS_CI_LOG     .. Backend @0x556b5a542940 "pmsfdiskbackendplugin" "1" 
+KAADZOS_CI_LOG 06:09:15 [2]: virtual void PartitionViewStep::setConfigurationMap(const QVariantMap&)
+KAADZOS_CI_LOG     WARNING: Partition-module setting *defaultPartitionTableType* is unset, will use gpt for efi or msdos for bios 
+KAADZOS_CI_LOG 06:09:15 [6]: virtual void Calamares::ViewModule::loadSelf()
+KAADZOS_CI_LOG     ViewModule "partition@partition" loading complete. 
+KAADZOS_CI_LOG     .. minLength set to 8 
+KAADZOS_CI_LOG 06:09:15 [6]: virtual void Calamares::ViewModule::loadSelf()
+KAADZOS_CI_LOG     ViewModule "users@users" loading complete. 
+KAADZOS_CI_LOG 06:09:15 [6]: virtual void Calamares::ViewModule::loadSelf()
+KAADZOS_CI_LOG     ViewModule "summary@summary" loading complete. 
+KAADZOS_CI_LOG 06:09:15 [6]: virtual void Calamares::CppJobModule::loadSelf()
+KAADZOS_CI_LOG     CppJobModule "shellprocess@kaadzos-exec-marker" loading complete. 
+KAADZOS_CI_LOG 06:09:16 [6]: void Calamares::ModuleManager::loadModules()
+KAADZOS_CI_LOG     Module "partition@partition" already loaded. 
+KAADZOS_CI_LOG 06:09:16 [6]: virtual void Calamares::CppJobModule::loadSelf()
+KAADZOS_CI_LOG     CppJobModule "shellprocess@kaadzos-cleanup" loading complete. 
+KAADZOS_CI_LOG 06:09:16 [6]: virtual void Calamares::CppJobModule::loadSelf()
+KAADZOS_CI_LOG     CppJobModule "machineid@machineid" loading complete. 
+KAADZOS_CI_LOG 06:09:16 [6]: void Calamares::ModuleManager::loadModules()
+KAADZOS_CI_LOG     Module "locale@locale" already loaded. 
+KAADZOS_CI_LOG 06:09:16 [6]: void Calamares::ModuleManager::loadModules()
+KAADZOS_CI_LOG     Module "keyboard@keyboard" already loaded. 
+KAADZOS_CI_LOG 06:09:16 [6]: void Calamares::ModuleManager::loadModules()
+KAADZOS_CI_LOG     Module "users@users" already loaded. 
+KAADZOS_CI_LOG 06:09:16 [6]: virtual void Calamares::CppJobModule::loadSelf()
+KAADZOS_CI_LOG     CppJobModule "initramfs@initramfs" loading complete. 
+KAADZOS_CI_LOG 06:09:16 [6]: virtual void Calamares::CppJobModule::loadSelf()
+KAADZOS_CI_LOG     CppJobModule "shellprocess@kaadzos-finalize" loading complete. 
+KAADZOS_CI_LOG 06:09:16 [6]: virtual void Calamares::CppJobModule::loadSelf()
+KAADZOS_CI_LOG     CppJobModule "umount@umount" loading complete. 
+KAADZOS_CI_LOG 06:09:16 [6]: virtual void Calamares::ViewModule::loadSelf()
+KAADZOS_CI_LOG     ViewModule "finished@finished" loading complete. 
+KAADZOS_CI_LOG 06:09:17 [6]: DEBUG (Qt): smartctl initialization failed for  "/dev/vda" :  No such file or directory
+KAADZOS_CI_LOG 06:09:17 [6]: DEBUG (Qt): error during smart output parsing for  "/dev/vda" :  No such file or directory
+KAADZOS_CI_LOG 06:09:17 [2]: WARNING (Qt): unknown file system type  ""  on  "/dev/vda"
+KAADZOS_CI_LOG 06:09:17 [6]: DEBUG (Qt): smartctl initialization failed for  "/dev/zram0" :  No such file or directory
+KAADZOS_CI_LOG 06:09:17 [6]: DEBUG (Qt): error during smart output parsing for  "/dev/zram0" :  No such file or directory
+KAADZOS_CI_LOG 06:09:18 [6]: QList<Device*> PartUtils::getDevices(DeviceType)
+KAADZOS_CI_LOG     Removing unsuitable devices: 2 candidates. 
+KAADZOS_CI_LOG     .. Running QList("blkid", "/dev/vda") 
+KAADZOS_CI_LOG     .. Target cmd: QList("blkid", "/dev/vda") Exit code: 2 (no output) 
+KAADZOS_CI_LOG     .. Removing zram "/dev/zram0" 
+KAADZOS_CI_LOG     .. there are 1 devices left. 
+KAADZOS_CI_LOG 06:09:18 [6]: void PartitionCoreModule::doInit()
+KAADZOS_CI_LOG     LIST OF DETECTED DEVICES: 
+KAADZOS_CI_LOG     .. node	capacity	name	prettyName 
+KAADZOS_CI_LOG     .. "/dev/vda" 12884901888 DevName$26f0a7a0 DevNamePretty$d20a0eb 
+KAADZOS_CI_LOG     .. 1 devices detected. 
+KAADZOS_CI_LOG Authorization required, but no authorization protocol specified
+KAADZOS_CI_LOG 
+KAADZOS_CI_LOG Cannot open display ":0"
+KAADZOS_CI_LOG 06:09:20 [6]: void applyXkb(const BasicLayoutInfo&, AdditionalLayoutInfo&)
+KAADZOS_CI_LOG     xkbmap selection changed to:  "us" - "" 
+KAADZOS_CI_LOG 06:09:20 [2]: void applyLocale1(const BasicLayoutInfo&, AdditionalLayoutInfo&)
+KAADZOS_CI_LOG     WARNING: Could not set keyboard config through org.freedesktop.locale1.X11Keyboard. QDBusError("org.freedesktop.DBus.Error.AccessDenied", "Rejected send message, 5 matched rules; type=\"method_call\", sender=\":1.41\" (uid=0 pid=1574 comm=\"/usr/bin/calamares -D8 -c /etc/calamares-ci\") interface=\"org.freedesktop.locale1\" member=\"SetX11Keyboard\" error name=\"(unset)\" requested_reply=\"0\" destination=\"org.freedesktop.locale1\" (uid=0 pid=1698 comm=\"/usr/lib/systemd/systemd-localed\")") 
+KAADZOS_CI_LOG 06:09:20 [6]: void CalamaresApplication::initViewSteps()
+KAADZOS_CI_LOG     STARTUP: loadModules for all modules done 
+KAADZOS_CI_LOG 06:09:20 [6]: void Calamares::ModuleManager::checkRequirements()
+KAADZOS_CI_LOG     Checking module requirements .. 
+KAADZOS_CI_LOG 06:09:20 [6]: void CalamaresApplication::initViewSteps()
+KAADZOS_CI_LOG     STARTUP: Window now visible and ProgressTreeView populated 
+KAADZOS_CI_LOG     .. 8 view steps loaded. 
+KAADZOS_CI_LOG     .. Loaded QRC translation "kb_" "en" 
+KAADZOS_INSTALLER_WINDOW
+KAADZOS_CI_LOG 06:09:21 [6]: void Calamares::RequirementsChecker::reportProgress()
+KAADZOS_CI_LOG     Remaining modules: 10 
+KAADZOS_CI_LOG      "partition" 
+KAADZOS_CI_LOG      "services-systemd" 
+KAADZOS_CI_LOG      "shellprocess" 
+KAADZOS_CI_LOG      "shellprocess" 
+KAADZOS_CI_LOG      "shellprocess" 
+KAADZOS_CI_LOG      "summary" 
+KAADZOS_CI_LOG      "umount" 
+KAADZOS_CI_LOG      "unpackfs" 
+KAADZOS_CI_LOG      "users" 
+KAADZOS_CI_LOG      "welcome" 
+KAADZOS_CI_LOG 06:09:23 [6]: void Calamares::RequirementsChecker::reportProgress()
+KAADZOS_CI_LOG     Remaining modules: 10 
+KAADZOS_CI_LOG      "partition" 
+KAADZOS_CI_LOG      "services-systemd" 
+KAADZOS_CI_LOG      "shellprocess" 
+KAADZOS_CI_LOG      "shellprocess" 
+KAADZOS_CI_LOG      "shellprocess" 
+KAADZOS_CI_LOG      "summary" 
+KAADZOS_CI_LOG      "umount" 
+KAADZOS_CI_LOG      "unpackfs" 
+KAADZOS_CI_LOG      "users" 
+KAADZOS_CI_LOG      "welcome" 
+KAADZOS_CI_LOG 06:09:24 [6]: void Calamares::RequirementsChecker::reportProgress()
+KAADZOS_CI_LOG     Remaining modules: 10 
+KAADZOS_CI_LOG      "partition" 
+KAADZOS_CI_LOG      "services-systemd" 
+KAADZOS_CI_LOG      "shellprocess" 
+KAADZOS_CI_LOG      "shellprocess" 
+KAADZOS_CI_LOG      "shellprocess" 
+KAADZOS_CI_LOG      "summary" 
+KAADZOS_CI_LOG      "umount" 
+KAADZOS_CI_LOG      "unpackfs" 
+KAADZOS_CI_LOG      "users" 
+KAADZOS_CI_LOG      "welcome" 
+KAADZOS_CI_LOG 06:09:25 [6]: void Calamares::RequirementsChecker::reportProgress()
+KAADZOS_CI_LOG     Remaining modules: 10 
+KAADZOS_CI_LOG      "partition" 
+KAADZOS_CI_LOG      "services-systemd" 
+KAADZOS_CI_LOG      "shellprocess" 
+KAADZOS_CI_LOG      "shellprocess" 
+KAADZOS_CI_LOG      "shellprocess" 
+KAADZOS_CI_LOG      "summary" 
+KAADZOS_CI_LOG      "umount" 
+KAADZOS_CI_LOG      "unpackfs" 
+KAADZOS_CI_LOG      "users" 
+KAADZOS_CI_LOG      "welcome" 
+KAADZOS_CI_LOG 06:09:26 [6]: void Calamares::RequirementsChecker::reportProgress()
+KAADZOS_CI_LOG     Remaining modules: 10 
+KAADZOS_CI_LOG      "partition" 
+KAADZOS_CI_LOG      "services-systemd" 
+KAADZOS_CI_LOG      "shellprocess" 
+KAADZOS_CI_LOG      "shellprocess" 
+KAADZOS_CI_LOG      "shellprocess" 
+KAADZOS_CI_LOG      "summary" 
+KAADZOS_CI_LOG      "umount" 
+KAADZOS_CI_LOG      "unpackfs" 
+KAADZOS_CI_LOG      "users" 
+KAADZOS_CI_LOG      "welcome" 
+KAADZOS_CI_LOG 06:09:26 [6]: OsproberEntryList PartUtils::runOsprober(DeviceModel*)
+KAADZOS_CI_LOG     os-prober gave no output. 
+KAADZOS_CI_LOG 06:09:26 [2]: WARNING (Qt): beginResetModel called on BootLoaderModel(0x556b5a60f060) without calling endResetModel first
+KAADZOS_CI_LOG 06:09:26 [2]: WARNING (Qt): endResetModel called on BootLoaderModel(0x556b5a60f060) without calling beginResetModel first
+KAADZOS_CI_LOG 06:09:26 [6]: void Calamares::RequirementsChecker::addCheckedRequirements(Calamares::Module*)
+KAADZOS_CI_LOG     Got 1 requirement results from "partition" 
+KAADZOS_CI_LOG 06:09:26 [2]: void ChoicePage::updateActionDescriptionsTr()
+KAADZOS_CI_LOG     WARNING: Invalid osprober count, labels and buttons not updated. 
+KAADZOS_CI_LOG 06:09:27 [6]: void ChoicePage::updateDeviceStatePreview()
+KAADZOS_CI_LOG     Updating partitioning state widgets. 
+KAADZOS_CI_LOG 06:09:27 [6]: void ChoicePage::setupActions()
+KAADZOS_CI_LOG     Setting up actions for "/dev/vda" with 0 entries. 
+KAADZOS_CI_LOG 06:09:27 [6]: void ChoicePage::updateActionDescriptionsTr()
+KAADZOS_CI_LOG     Setting texts for 0 osprober entries 
+KAADZOS_CI_LOG 06:09:27 [6]: void ChoicePage::setupActions()
+KAADZOS_CI_LOG     No partitions available for replace-action. 
+KAADZOS_CI_LOG 06:09:27 [6]: void ChoicePage::setupActions()
+KAADZOS_CI_LOG     No partitions available for resize-action. 
+KAADZOS_CI_LOG 06:09:27 [6]: void ChoicePage::continueApplyDeviceChoice()
+KAADZOS_CI_LOG     Previous device -1 new device 0 
+KAADZOS_CI_LOG 06:09:27 [6]: void ChoicePage::applyActionChoice(InstallChoice)
+KAADZOS_CI_LOG     InstallChoice Config::Erase "erase" 
+KAADZOS_CI_LOG 06:09:27 [6]: PartitionTable* CreatePartitionTableJob::createTable()
+KAADZOS_CI_LOG     CreatePartitionTableJob::createTable trying to make table for device "/dev/vda" 
+KAADZOS_CI_LOG 06:09:27 [2]: WARNING (Qt): beginResetModel called on BootLoaderModel(0x556b5a60f060) without calling endResetModel first
+KAADZOS_CI_LOG 06:09:27 [2]: WARNING (Qt): endResetModel called on BootLoaderModel(0x556b5a60f060) without calling beginResetModel first
+KAADZOS_CI_LOG 06:09:27 [2]: WARNING (Qt): beginResetModel called on BootLoaderModel(0x556b5a60f060) without calling endResetModel first
+KAADZOS_CI_LOG 06:09:27 [2]: WARNING (Qt): endResetModel called on BootLoaderModel(0x556b5a60f060) without calling beginResetModel first
+KAADZOS_CI_LOG 06:09:27 [6]: void PartitionCoreModule::dumpQueue() const
+KAADZOS_CI_LOG     # Queue: 
+KAADZOS_CI_LOG     .. ## Device: "/dev/vda" 
+KAADZOS_CI_LOG     .. - CreatePartitionTableJob 
+KAADZOS_CI_LOG     .. - CreatePartitionJob 
+KAADZOS_CI_LOG     .. - SetPartFlagsJob 
+KAADZOS_CI_LOG 06:09:27 [6]: void ChoicePage::updateActionChoicePreview(InstallChoice)
+KAADZOS_CI_LOG     Updating partitioning preview widgets. 
+KAADZOS_CI_LOG 06:09:27 [6]: Calamares::RequirementsList GeneralRequirements::checkRequirements()
+KAADZOS_CI_LOG     GeneralRequirements output: 
+KAADZOS_CI_LOG      storage :   8589934592 
+KAADZOS_CI_LOG      enoughStorage :   true 
+KAADZOS_CI_LOG      RAM :   1073741824 
+KAADZOS_CI_LOG      enoughRam :   true 
+KAADZOS_CI_LOG      hasPower :   unchecked 
+KAADZOS_CI_LOG      hasInternet :   unchecked 
+KAADZOS_CI_LOG      isRoot :   true 
+KAADZOS_CI_LOG 06:09:27 [6]: void Calamares::RequirementsChecker::addCheckedRequirements(Calamares::Module*)
+KAADZOS_CI_LOG     Got 3 requirement results from "welcome" 
+KAADZOS_CI_LOG 06:09:27 [6]: void Calamares::RequirementsChecker::finished()
+KAADZOS_CI_LOG     All requirements have been checked. 
+KAADZOS_CI_LOG 06:09:27 [6]: void Calamares::RequirementsModel::describe() const
+KAADZOS_CI_LOG     Requirements model has 4 items 
+KAADZOS_CI_LOG     .. requirement 0 "partitions" satisfied? true mandatory? true 
+KAADZOS_CI_LOG     .. requirement 1 "storage" satisfied? true mandatory? true 
+KAADZOS_CI_LOG     .. requirement 2 "ram" satisfied? true mandatory? true 
+KAADZOS_CI_LOG     .. requirement 3 "root" satisfied? true mandatory? true 
+KAADZOS_CI_STEP welcome
+KAADZOS_CI_CLICK x=1190 y=782
+KAADZOS_CI_LOG 06:09:29 [6]: static LocaleConfiguration LocaleConfiguration::fromLanguageAndLocation(const QString&, const QStringList&, const QString&)
+KAADZOS_CI_LOG     Mapping "en" in "US" to locale. 
+KAADZOS_CI_LOG     .. Got best match for "en" as "en_AU.UTF-8" 
+KAADZOS_CI_LOG     .. Got best match for "en_US" as "en_US.UTF-8" 
+KAADZOS_CI_LOG 01:09:30 [6]: static LocaleConfiguration LocaleConfiguration::fromLanguageAndLocation(const QString&, const QStringList&, const QString&)
+KAADZOS_CI_LOG     Mapping "en" in "US" to locale. 
+KAADZOS_CI_LOG     .. Got best match for "en" as "en_AU.UTF-8" 
+KAADZOS_CI_LOG     .. Got best match for "en_US" as "en_US.UTF-8" 
+KAADZOS_CI_LOG 01:09:30 [6]: static LocaleConfiguration LocaleConfiguration::fromLanguageAndLocation(const QString&, const QStringList&, const QString&)
+KAADZOS_CI_LOG     Mapping "en" in "US" to locale. 
+KAADZOS_CI_LOG     .. Got best match for "en" as "en_AU.UTF-8" 
+KAADZOS_CI_LOG     .. Got best match for "en_US" as "en_US.UTF-8" 
+KAADZOS_CI_STEP locale
+KAADZOS_CI_CLICK x=1190 y=782
+KAADZOS_CI_LOG 01:09:43 [6]: void Config::guessLocaleKeyboardLayout()
+KAADZOS_CI_LOG     Got locale language "en_US.UTF-8" 
+KAADZOS_CI_LOG     .. looking for locale part "US" 
+KAADZOS_CI_LOG     .. matched "us" 
+KAADZOS_CI_LOG 01:09:43 [6]: void guessLayout(const QStringList&, KeyboardLayoutModel*, KeyboardVariantsModel*)
+KAADZOS_CI_LOG     Next level: "en" 
+KAADZOS_CI_STEP keyboard
+KAADZOS_CI_CLICK x=1190 y=782
+KAADZOS_CI_STEP partition
+KAADZOS_CI_CLICK x=1190 y=782
+KAADZOS_CI_LOG 01:10:30 [6]: void PartitionCoreModule::setBootLoaderInstallPath(const QString&)
+KAADZOS_CI_LOG     PCM::setBootLoaderInstallPath "/dev/vda" 
+KAADZOS_CI_STEP users
+KAADZOS_CI_LOG 01:10:35 [2]: WARNING (Qt): unknown keymap format: 0
+KAADZOS_CI_LOG 01:10:35 [2]: WARNING (Qt): unknown keymap format: 0
+KAADZOS_CI_LOG 01:10:36 [2]: WARNING (Qt): unknown keymap format: 0
+KAADZOS_CI_LOG 01:10:37 [2]: WARNING (Qt): unknown keymap format: 0
+KAADZOS_CI_LOG 01:10:37 [2]: WARNING (Qt): unknown keymap format: 0
+KAADZOS_CI_CLICK x=1190 y=782
+KAADZOS_CI_LOG 01:10:41 [2]: WARNING (Qt): QObject::setParent: Cannot set parent, new parent is in a different thread
+KAADZOS_CI_LOG 01:10:41 [6]: virtual QString PartitionViewStep::prettyStatus() const
+KAADZOS_CI_LOG     Summary for Partition 1 Config::Erase 
+KAADZOS_CI_LOG 01:10:41 [6]: QStringList findEssentialLVs(const QList<PartitionCoreModule::DeviceInfo*>&)
+KAADZOS_CI_LOG     Checking LVM use on 1 devices 
+KAADZOS_CI_LOG 01:10:41 [6]: QVariantList FillGlobalStorageJob::createPartitionList() const
+KAADZOS_CI_LOG     Building partition information map 
+KAADZOS_CI_LOG     .. partitions on "/dev/vda" 
+KAADZOS_CI_LOG     ..  mapping for "" "New Partition" 
+KAADZOS_CI_LOG      partlabel :   "root" 
+KAADZOS_CI_LOG      partition-uuid (partuuid) :   "PartUUID$66297a3c" 
+KAADZOS_CI_LOG      parttype :   "" 
+KAADZOS_CI_LOG      partattrs :   "0" 
+KAADZOS_CI_LOG      mountPoint: :   "/" 
+KAADZOS_CI_LOG      fs: :   "ext4" 
+KAADZOS_CI_LOG      fsName :   "ext4" 
+KAADZOS_CI_LOG      filesystem-uuid (uuid) :   "FSUUID$c7c451c9" 
+KAADZOS_CI_LOG      claimed :   "true" 
+KAADZOS_CI_LOG 01:10:41 [2]: WARNING (Qt): QLayout: Attempting to add QLayout "" to QWidget "", which already has a layout
+KAADZOS_CI_LOG 01:10:41 [2]: WARNING (Qt): QObject::setParent: Cannot set parent, new parent is in a different thread
+KAADZOS_CI_LOG 01:10:41 [6]: QStringList findEssentialLVs(const QList<PartitionCoreModule::DeviceInfo*>&)
+KAADZOS_CI_LOG     Checking LVM use on 1 devices 
+KAADZOS_CI_LOG 01:10:41 [6]: QVariantList FillGlobalStorageJob::createPartitionList() const
+KAADZOS_CI_LOG     Building partition information map 
+KAADZOS_CI_LOG     .. partitions on "/dev/vda" 
+KAADZOS_CI_LOG     ..  mapping for "" "New Partition" 
+KAADZOS_CI_LOG      partlabel :   "root" 
+KAADZOS_CI_LOG      partition-uuid (partuuid) :   "PartUUID$66297a3c" 
+KAADZOS_CI_LOG      parttype :   "" 
+KAADZOS_CI_LOG      partattrs :   "0" 
+KAADZOS_CI_LOG      mountPoint: :   "/" 
+KAADZOS_CI_LOG      fs: :   "ext4" 
+KAADZOS_CI_LOG      fsName :   "ext4" 
+KAADZOS_CI_LOG      filesystem-uuid (uuid) :   "FSUUID$c7c451c9" 
+KAADZOS_CI_LOG      claimed :   "true" 
+KAADZOS_CI_STEP summary
+KAADZOS_CI_CLICK x=1190 y=782
+KAADZOS_CI_LOG 01:10:55 [6]: QStringList findEssentialLVs(const QList<PartitionCoreModule::DeviceInfo*>&)
+KAADZOS_CI_LOG     Checking LVM use on 1 devices 
+KAADZOS_CI_LOG 01:10:55 [6]: void Calamares::JobThread::finalize()
+KAADZOS_CI_LOG     There are 32 jobs, total weight 31 
+KAADZOS_CI_LOG     .. Job 1 "Running shell processes…" +wt 1 tot.wt 1 
+KAADZOS_CI_LOG     .. Job 2 "Managing auto-mount settings…" +wt 0.125 tot.wt 1.125 
+KAADZOS_CI_LOG     .. Job 3 "Clearing all temporary mounts…" +wt 0.125 tot.wt 1.25 
+KAADZOS_CI_LOG     .. Job 4 "Clear mounts for partitioning operations on /dev/vda" +wt 0.125 tot.wt 1.375 
+KAADZOS_CI_LOG     .. Job 5 "Creating new msdos partition table on /dev/vda…" +wt 0.125 tot.wt 1.5 
+KAADZOS_CI_LOG     .. Job 6 "Create new 12287MiB partition on /dev/vda (vda) with file system ext4" +wt 0.125 tot.wt 1.625 
+KAADZOS_CI_LOG     .. Job 7 "Set flags on 12287MiB ext4 partition" +wt 0.125 tot.wt 1.75 
+KAADZOS_CI_LOG     .. Job 8 "Set partition information" +wt 0.125 tot.wt 1.875 
+KAADZOS_CI_LOG     .. Job 9 "Managing auto-mount settings…" +wt 0.125 tot.wt 2 
+KAADZOS_CI_LOG     .. Job 10 "mount" +wt 1 tot.wt 3 
+KAADZOS_CI_LOG     .. Job 11 "unpackfs" +wt 12 tot.wt 15 
+KAADZOS_CI_LOG     .. Job 12 "Running shell processes…" +wt 1 tot.wt 16 
+KAADZOS_CI_LOG     .. Job 13 "Generate machine-id." +wt 1 tot.wt 17 
+KAADZOS_CI_LOG     .. Job 14 "fstab" +wt 1 tot.wt 18 
+KAADZOS_CI_LOG     .. Job 15 "Setting timezone to America/New_York…" +wt 1 tot.wt 19 
+KAADZOS_CI_LOG     .. Job 16 "Setting keyboard model to pc105, layout as us-…" +wt 1 tot.wt 20 
+KAADZOS_CI_LOG     .. Job 17 "localecfg" +wt 1 tot.wt 21 
+KAADZOS_CI_LOG     .. Job 18 "Configuring <pre>sudo</pre> users…" +wt 0.166667 tot.wt 21.1667 
+KAADZOS_CI_LOG     .. Job 19 "Preparing groups…" +wt 0.166667 tot.wt 21.3333 
+KAADZOS_CI_LOG     .. Job 20 "Create user kaadzos" +wt 0.166667 tot.wt 21.5 
+KAADZOS_CI_LOG     .. Job 21 "Set password for user kaadzos" +wt 0.166667 tot.wt 21.6667 
+KAADZOS_CI_LOG     .. Job 22 "Set password for user root" +wt 0.166667 tot.wt 21.8333 
+KAADZOS_CI_LOG     .. Job 23 "Set hostname kaadzos-kaadzos" +wt 0.166667 tot.wt 22 
+KAADZOS_CI_LOG     .. Job 24 "displaymanager" +wt 1 tot.wt 23 
+KAADZOS_CI_LOG     .. Job 25 "networkcfg" +wt 1 tot.wt 24 
+KAADZOS_CI_LOG     .. Job 26 "hwclock" +wt 1 tot.wt 25 
+KAADZOS_CI_LOG     .. Job 27 "services-systemd" +wt 1 tot.wt 26 
+KAADZOS_CI_LOG     .. Job 28 "bootloader" +wt 1 tot.wt 27 
+KAADZOS_CI_LOG     .. Job 29 "grubcfg" +wt 1 tot.wt 28 
+KAADZOS_CI_LOG     .. Job 30 "Creating initramfs…" +wt 1 tot.wt 29 
+KAADZOS_CI_LOG     .. Job 31 "Running shell processes…" +wt 1 tot.wt 30 
+KAADZOS_CI_LOG     .. Job 32 "Unmounting file systems…" +wt 1 tot.wt 31 
+KAADZOS_CI_LOG 01:10:55 [6]: virtual void Calamares::JobThread::run()
+KAADZOS_CI_LOG     Starting job "Running shell processes…" ( 1 / 32 ) 
+KAADZOS_CI_LOG     .. Running QList("/bin/sh", "-c", "echo KAADZOS_INSTALL_EXEC_BEGIN > /dev/ttyS0 || true") 
+KAADZOS_INSTALL_EXEC_BEGIN
+KAADZOS_CI_LOG 01:10:55 [6]: virtual void Calamares::JobThread::run()
+KAADZOS_CI_LOG     Starting job "Managing auto-mount settings…" ( 2 / 32 ) 
+KAADZOS_CI_LOG 01:10:55 [6]: virtual Calamares::JobResult AutoMountManagementJob::exec()
+KAADZOS_CI_LOG     Set automount to disable 
+KAADZOS_CI_LOG 01:10:55 [6]: void Calamares::Partition::querySolidAutoMount(QDBusConnection&, AutoMountInfo&)
+KAADZOS_CI_LOG     Solid not available: "Not connected to D-Bus server" 
+KAADZOS_CI_LOG 01:10:55 [6]: virtual void Calamares::JobThread::run()
+KAADZOS_CI_LOG     Starting job "Clearing all temporary mounts…" ( 3 / 32 ) 
+KAADZOS_CI_LOG 01:10:55 [6]: virtual void Calamares::JobThread::run()
+KAADZOS_CI_LOG     Starting job "Clear mounts for partitioning operations on /dev/vda" ( 4 / 32 ) 
+KAADZOS_CI_LOG 01:10:55 [2]: QStringList getLVMVolumes()
+KAADZOS_CI_LOG     WARNING: this system does not seem to have LVM2 tools. 
+KAADZOS_CI_LOG 01:10:55 [2]: QStringList getPVGroups(const QString&)
+KAADZOS_CI_LOG     WARNING: this system does not seem to have LVM2 tools. 
+KAADZOS_CI_LOG 01:10:55 [6]: QStringList getPartitionsForDevice(const QString&)
+KAADZOS_CI_LOG     Reading from "/proc/partitions" looking for "vda" 
+KAADZOS_CI_LOG 01:10:55 [6]: virtual Calamares::JobResult ClearMountsJob::exec()
+KAADZOS_CI_LOG     ClearMountsJob finished. Here's what was done: 
+KAADZOS_CI_LOG     .. Running QList("udevadm", "settle") 
+KAADZOS_CI_LOG     .. Running QList("sync") 
+KAADZOS_CI_LOG 01:10:56 [6]: virtual void Calamares::JobThread::run()
+KAADZOS_CI_LOG     Starting job "Creating new msdos partition table on /dev/vda…" ( 5 / 32 ) 
+KAADZOS_CI_LOG 01:10:56 [6]: virtual Calamares::JobResult CreatePartitionTableJob::exec()
+KAADZOS_CI_LOG     Creating new partition table of type "msdos" , uncommitted partitions: 
+KAADZOS_CI_LOG     .. "New Partition" 
+KAADZOS_CI_LOG     .. Running QList("lsblk") 
+KAADZOS_CI_LOG     .. lsblk output:
+KAADZOS_CI_LOG  NAME  MAJ:MIN RM  SIZE RO TYPE MOUNTPOINTS
+KAADZOS_CI_LOG loop0   7:0    0  1.2G  1 loop /run/live/rootfs/filesystem.squashfs
+KAADZOS_CI_LOG sr0    11:0    1  1.4G  1 rom  /run/live/medium
+KAADZOS_CI_LOG sr1    11:1    1 1024M  1 rom  
+KAADZOS_CI_LOG zram0 253:0    0  1.9G  0 disk [SWAP]
+KAADZOS_CI_LOG vda   254:0    0   12G  0 disk
+KAADZOS_CI_LOG     .. Running QList("mount") 
+KAADZOS_CI_LOG     .. mount output:
+KAADZOS_CI_LOG  sysfs on /sys type sysfs (rw,nosuid,nodev,noexec,relatime)
+KAADZOS_CI_LOG proc on /proc type proc (rw,nosuid,nodev,noexec,relatime)
+KAADZOS_CI_LOG udev on /dev type devtmpfs (rw,nosuid,relatime,size=1935012k,nr_inodes=483753,mode=755,inode64)
+KAADZOS_CI_LOG devpts on /dev/pts type devpts (rw,nosuid,noexec,relatime,gid=5,mode=600,ptmxmode=000)
+KAADZOS_CI_LOG tmpfs on /run type tmpfs (rw,nosuid,nodev,noexec,relatime,size=401396k,mode=755,inode64)
+KAADZOS_CI_LOG /dev/sr0 on /run/live/medium type iso9660 (ro,noatime,nojoliet,check=s,map=n,blocksize=2048,iocharset=utf8)
+KAADZOS_CI_LOG /dev/loop0 on /run/live/rootfs/filesystem.squashfs type squashfs (ro,noatime,errors=continue)
+KAADZOS_CI_LOG tmpfs on /run/live/overlay type tmpfs (rw,noatime,size=2006964k,mode=755,inode64)
+KAADZOS_CI_LOG overlay on / type overlay (rw,noatime,lowerdir=/run/live/rootfs/filesystem.squashfs/,upperdir=/run/live/overlay/rw,workdir=/run/live/overlay/work,redirect_dir=on,uuid=on)
+KAADZOS_CI_LOG securityfs on /sys/kernel/security type securityfs (rw,nosuid,nodev,noexec,relatime)
+KAADZOS_CI_LOG tmpfs on /dev/shm type tmpfs (rw,nosuid,nodev,inode64)
+KAADZOS_CI_LOG cgroup2 on /sys/fs/cgroup type cgroup2 (rw,nosuid,nodev,noexec,relatime,nsdelegate,memory_recursiveprot)
+KAADZOS_CI_LOG pstore on /sys/fs/pstore type pstore (rw,nosuid,nodev,noexec,relatime)
+KAADZOS_CI_LOG bpf on /sys/fs/bpf type bpf (rw,nosuid,nodev,noexec,relatime,mode=700)
+KAADZOS_CI_LOG systemd-1 on /proc/sys/fs/binfmt_misc type autofs (rw,relatime,fd=40,pgrp=1,timeout=0,minproto=5,maxproto=5,direct,pipe_ino=874)
+KAADZOS_CI_LOG mqueue on /dev/mqueue type mqueue (rw,nosuid,nodev,noexec,relatime)
+KAADZOS_CI_LOG hugetlbfs on /dev/hugepages type hugetlbfs (rw,nosuid,nodev,relatime,pagesize=2M)
+KAADZOS_CI_LOG tmpfs on /run/lock type tmpfs (rw,nosuid,nodev,noexec,relatime,size=5120k,inode64)
+KAADZOS_CI_LOG debugfs on /sys/kernel/debug type debugfs (rw,nosuid,nodev,noexec,relatime)
+KAADZOS_CI_LOG tracefs on /sys/kernel/tracing type tracefs (rw,nosuid,nodev,noexec,relatime)
+KAADZOS_CI_LOG tmpfs on /run/credentials/systemd-journald.service type tmpfs (ro,nosuid,nodev,noexec,relatime,nosymfollow,size=1024k,nr_inodes=1024,mode=700,inode64,noswap)
+KAADZOS_CI_LOG fusectl on /sys/fs/fuse/connections type fusectl (rw,nosuid,nodev,noexec,relatime)
+KAADZOS_CI_LOG configfs on /sys/kernel/config type configfs (rw,nosuid,nodev,noexec,relatime)
+KAADZOS_CI_LOG tmpfs on /tmp type tmpfs (rw,nosuid,nodev,relatime,inode64)
+KAADZOS_CI_LOG binfmt_misc on /proc/sys/fs/binfmt_misc type binfmt_misc (rw,nosuid,nodev,noexec,relatime)
+KAADZOS_CI_LOG tmpfs on /run/credentials/getty@tty1.service type tmpfs (ro,nosuid,nodev,noexec,relatime,nosymfollow,size=1024k,nr_inodes=1024,mode=700,inode64,noswap)
+KAADZOS_CI_LOG tmpfs on /run/credentials/serial-getty@ttyS0.service type tmpfs (ro,nosuid,nodev,noexec,relatime,nosymfollow,size=1024k,nr_inodes=1024,mode=700,inode64,noswap)
+KAADZOS_CI_LOG tmpfs on /run/user/1000 type tmpfs (rw,nosuid,nodev,relatime,size=401392k,nr_inodes=100348,mode=700,uid=1000,gid=1000,inode64)
+KAADZOS_CI_LOG gvfsd-fuse on /run/user/1000/gvfs type fuse.gvfsd-fuse (rw,nosuid,nodev,relatime,user_id=1000,group_id=1000)
+KAADZOS_CI_LOG portal on /run/user/1000/doc type fuse.portal (rw,nosuid,nodev,relatime,user_id=1000,group_id=1000)
+KAADZOS_CI_LOG 01:10:57 [6]: virtual void Calamares::JobThread::run()
+KAADZOS_CI_LOG     Starting job "Create new 12287MiB partition on /dev/vda (vda) with file system ext4" ( 6 / 32 ) 
+KAADZOS_CI_LOG 01:11:04 [6]: virtual void Calamares::JobThread::run()
+KAADZOS_CI_LOG     Starting job "Set flags on partition /dev/vda1" ( 7 / 32 ) 
+KAADZOS_CI_LOG 01:11:04 [6]: virtual Calamares::JobResult SetPartFlagsJob::exec()
+KAADZOS_CI_LOG     Setting flags on "/dev/vda" partition "/dev/vda1" 
+KAADZOS_CI_LOG      "boot" 
+KAADZOS_CI_LOG 01:11:07 [6]: virtual void Calamares::JobThread::run()
+KAADZOS_CI_LOG     Starting job "Set partition information" ( 8 / 32 ) 
+KAADZOS_CI_LOG 01:11:07 [6]: QVariantList FillGlobalStorageJob::createPartitionList() const
+KAADZOS_CI_LOG     Building partition information map 
+KAADZOS_CI_LOG     .. partitions on "/dev/vda" 
+KAADZOS_CI_LOG     ..  mapping for "/dev/vda1" "/dev/vda1" 
+KAADZOS_CI_LOG      partlabel :   "root" 
+KAADZOS_CI_LOG      partition-uuid (partuuid) :   "PartUUID$66297a3c" 
+KAADZOS_CI_LOG      parttype :   "" 
+KAADZOS_CI_LOG      partattrs :   "0" 
+KAADZOS_CI_LOG      mountPoint: :   "/" 
+KAADZOS_CI_LOG      fs: :   "ext4" 
+KAADZOS_CI_LOG      fsName :   "ext4" 
+KAADZOS_CI_LOG      filesystem-uuid (uuid) :   "FSUUID$48107b88" 
+KAADZOS_CI_LOG      claimed :   "true" 
+KAADZOS_CI_LOG 01:11:07 [6]: virtual Calamares::JobResult FillGlobalStorageJob::exec()
+KAADZOS_CI_LOG     Saving partition information map to GlobalStorage["partitions"] 
+KAADZOS_CI_LOG 01:11:07 [6]: virtual Calamares::JobResult FillGlobalStorageJob::exec()
+KAADZOS_CI_LOG     FillGlobalStorageJob writing bootLoader path: QVariant(QVariantMap, QMap(("installPath", QVariant(QString, "/dev/vda")))) 
+KAADZOS_CI_LOG 01:11:07 [6]: virtual void Calamares::JobThread::run()
+KAADZOS_CI_LOG     Starting job "Managing auto-mount settings…" ( 9 / 32 ) 
+KAADZOS_CI_LOG 01:11:07 [6]: virtual Calamares::JobResult AutoMountManagementJob::exec()
+KAADZOS_CI_LOG     Restore automount settings 
+KAADZOS_CI_LOG 01:11:07 [6]: virtual void Calamares::JobThread::run()
+KAADZOS_CI_LOG     Starting job "mount" ( 10 / 32 ) 
+KAADZOS_CI_LOG [PYTHON JOB]: Found gettext "en_US" in "/usr/share/locale/en_US" 
+KAADZOS_CI_LOG chcon: failed to get security context of '/': No data available
+KAADZOS_CI_LOG     .. Running QList("mount", "-t", "ext4", "-o", "defaults,noatime", "/dev/vda1", "/tmp/calamares-root-b12elvwe/") 
+KAADZOS_CI_LOG     .. Running QList("udevadm", "settle") 
+KAADZOS_CI_LOG     .. Running QList("sync") 
+KAADZOS_CI_LOG chcon: failed to get security context of '/dev': No data available
+KAADZOS_CI_LOG     .. Running QList("mount", "-o", "bind", "/dev", "/tmp/calamares-root-b12elvwe/dev") 
+KAADZOS_CI_LOG     .. Running QList("udevadm", "settle") 
+KAADZOS_CI_LOG     .. Running QList("sync") 
+KAADZOS_CI_LOG chcon: failed to get security context of '/dev/pts': Operation not supported
+KAADZOS_CI_LOG     .. Running QList("mount", "-o", "bind", "/dev/pts", "/tmp/calamares-root-b12elvwe/dev/pts") 
+KAADZOS_CI_LOG     .. Running QList("udevadm", "settle") 
+KAADZOS_CI_LOG     .. Running QList("sync") 
+KAADZOS_CI_LOG chcon: failed to get security context of '/proc': Operation not supported
+KAADZOS_CI_LOG     .. Running QList("mount", "-t", "proc", "-o", "defaults,noatime", "proc", "/tmp/calamares-root-b12elvwe/proc") 
+KAADZOS_CI_LOG     .. Running QList("udevadm", "settle") 
+KAADZOS_CI_LOG     .. Running QList("sync") 
+KAADZOS_CI_LOG chcon: failed to get security context of '/run': No data available
+KAADZOS_CI_LOG     .. Running QList("mount", "-t", "tmpfs", "-o", "defaults,noatime", "tmpfs", "/tmp/calamares-root-b12elvwe/run") 
+KAADZOS_CI_LOG     .. Running QList("udevadm", "settle") 
+KAADZOS_CI_LOG     .. Running QList("sync") 
+KAADZOS_CI_LOG chcon: failed to get security context of '/run/udev': No data available
+KAADZOS_CI_LOG     .. Running QList("mount", "-o", "bind", "/run/udev", "/tmp/calamares-root-b12elvwe/run/udev") 
+KAADZOS_CI_LOG     .. Running QList("udevadm", "settle") 
+KAADZOS_CI_LOG     .. Running QList("sync") 
+KAADZOS_CI_LOG chcon: failed to get security context of '/sys': No data available
+KAADZOS_CI_LOG     .. Running QList("mount", "-t", "sysfs", "-o", "defaults,noatime", "sys", "/tmp/calamares-root-b12elvwe/sys") 
+KAADZOS_CI_LOG     .. Running QList("udevadm", "settle") 
+KAADZOS_CI_LOG     .. Running QList("sync") 
+KAADZOS_CI_LOG 01:11:13 [6]: virtual void Calamares::JobThread::run()
+KAADZOS_CI_LOG     Starting job "unpackfs" ( 11 / 32 ) 
+KAADZOS_CI_LOG [PYTHON JOB]: Found gettext "en_US" in "/usr/share/locale/en_US" 
+KAADZOS_CI_LOG     .. Running QList("mount", "-t", "squashfs", "-o", "loop", "/run/live/medium/live/filesystem.squashfs", "/tmp/tmpg0sa1r96/filesystem") 
+KAADZOS_CI_LOG     .. Running QList("udevadm", "settle") 
+KAADZOS_CI_LOG     .. Running QList("sync") 
+KAADZOS_CI_LOG     .. Running QList("unsquashfs", "-l", "/run/live/medium/live/filesystem.squashfs") 
+KAADZOS_CI_LOG     .. Running QList("rsync", "-aHAXSr", "--filter=-x trusted.overlay.*", "--exclude", "/proc/", "--exclude", "/sys/", "--exclude", "/dev/", "--exclude", "/run/", "--exclude", "/run/udev/", "--exclude", "/dev/pts/", "--progress", "/tmp/tmpg0sa1r96/filesystem/", "/tmp/calamares-root-b12elvwe") 
+KAADZOS_CI_LOG 01:15:43 [6]: virtual void Calamares::JobThread::run()
+KAADZOS_CI_LOG     Starting job "Running shell processes…" ( 12 / 32 ) 
+KAADZOS_CI_LOG     .. Running QList("/bin/sh", "-c", "/usr/local/bin/kaadzos-install-live-cleanup") 
+KAADZOS_INSTALL_STEP begin name=cleanup since=1s
+KAADZOS_CI_LOG 01:15:44 [6]: Calamares::CommandList::run()::<lambda(QString)>
+KAADZOS_CI_LOG     "KAADZOS_INSTALL_STEP begin name=cleanup since=1s\n" 
+KAADZOS_INSTALL_STEP begin name=cleanup.detect since=1s
+KAADZOS_CI_LOG 01:15:44 [6]: Calamares::CommandList::run()::<lambda(QString)>
+KAADZOS_CI_LOG     "KAADZOS_INSTALL_STEP begin name=cleanup.detect since=1s\n" 
+KAADZOS_INSTALL_STEP end name=cleanup.detect elapsed=1s since=3s
+KAADZOS_CI_LOG 01:15:46 [6]: Calamares::CommandList::run()::<lambda(QString)>
+KAADZOS_CI_LOG     "KAADZOS_INSTALL_STEP end name=cleanup.detect elapsed=1s since=3s\n" 
+KAADZOS_INSTALL_STEP begin name=cleanup.purge since=3s
+KAADZOS_CI_LOG 01:15:46 [6]: Calamares::CommandList::run()::<lambda(QString)>
+KAADZOS_CI_LOG     "KAADZOS_INSTALL_STEP begin name=cleanup.purge since=3s\n" 
+KAADZOS_CI_LOG 01:15:47 [6]: Calamares::CommandList::run()::<lambda(QString)>
+KAADZOS_CI_LOG     "(Reading database ... 52858 files and directories currently installed.)\n" 
+KAADZOS_CI_LOG 01:15:47 [6]: Calamares::CommandList::run()::<lambda(QString)>
+KAADZOS_CI_LOG     "Removing live-config (11.0.5) ...\n" 
+KAADZOS_CI_LOG 01:15:47 [6]: Calamares::CommandList::run()::<lambda(QString)>
+KAADZOS_CI_LOG     "Purging configuration files for live-config (11.0.5) ...\n" 
+KAADZOS_CI_LOG 01:15:48 [6]: Calamares::CommandList::run()::<lambda(QString)>
+KAADZOS_CI_LOG     "Removing live-boot (1:20250815~deb13u1) ...\n" 
+KAADZOS_CI_LOG 01:15:48 [6]: Calamares::CommandList::run()::<lambda(QString)>
+KAADZOS_CI_LOG     "Purging configuration files for live-boot (1:20250815~deb13u1) ...\n" 
+KAADZOS_CI_LOG 01:15:49 [6]: Calamares::CommandList::run()::<lambda(QString)>
+KAADZOS_CI_LOG     "Removing live-config-systemd (11.0.5) ...\n" 
+KAADZOS_CI_LOG 01:15:49 [6]: Calamares::CommandList::run()::<lambda(QString)>
+KAADZOS_CI_LOG     "Purging configuration files for live-config-systemd (11.0.5) ...\n" 
+KAADZOS_CI_LOG 01:15:50 [6]: Calamares::CommandList::run()::<lambda(QString)>
+KAADZOS_CI_LOG     "Removing live-boot-initramfs-tools (1:20250815~deb13u1) ...\n" 
+KAADZOS_CI_LOG 01:15:51 [6]: Calamares::CommandList::run()::<lambda(QString)>
+KAADZOS_CI_LOG     "update-initramfs: deferring update (trigger activated)\n" 
+KAADZOS_CI_LOG 01:15:51 [6]: Calamares::CommandList::run()::<lambda(QString)>
+KAADZOS_CI_LOG     "Purging configuration files for live-boot-initramfs-tools (1:20250815~deb13u1) ...\n" 
+KAADZOS_CI_LOG 01:15:51 [6]: Calamares::CommandList::run()::<lambda(QString)>
+KAADZOS_CI_LOG     "Processing triggers for initramfs-tools (0.148.4) ...\n" 
+KAADZOS_CI_LOG 01:15:52 [6]: Calamares::CommandList::run()::<lambda(QString)>
+KAADZOS_CI_LOG     "update-initramfs: Generating /boot/initrd.img-6.12.121+deb13-amd64\n" 
+KAADZOS_CI_LOG 01:20:46 [6]: Calamares::CommandList::run()::<lambda(QString)>
+KAADZOS_CI_LOG     "Terminated\n" 
+KAADZOS_CI_LOG 01:20:46 [6]: Calamares::CommandList::run()::<lambda(QString)>
+KAADZOS_CI_LOG     "kaadzos-install-live-cleanup: dpkg purge failed, retrying with apt offline\n" 
+KAADZOS_CI_LOG 01:20:47 [6]: Calamares::CommandList::run()::<lambda(QString)>
+KAADZOS_CI_LOG     "E:" 
+KAADZOS_CI_LOG 01:20:47 [6]: Calamares::CommandList::run()::<lambda(QString)>
+KAADZOS_CI_LOG     " " 
+KAADZOS_CI_LOG 01:20:47 [6]: Calamares::CommandList::run()::<lambda(QString)>
+KAADZOS_CI_LOG     "dpkg was interrupted, you must manually run 'sudo dpkg --configure -a' to correct the problem. \n" 
+KAADZOS_CI_LOG 01:20:47 [6]: Calamares::CommandList::run()::<lambda(QString)>
+KAADZOS_CI_LOG     "kaadzos-install-live-cleanup: apt purge also failed\n" 
+KAADZOS_INSTALL_STEP end name=cleanup.purge elapsed=301s since=304s
+KAADZOS_CI_LOG 01:20:47 [6]: Calamares::CommandList::run()::<lambda(QString)>
+KAADZOS_CI_LOG     "KAADZOS_INSTALL_STEP end name=cleanup.purge elapsed=301s since=304s\n" 
+KAADZOS_INSTALL_STEP begin name=cleanup.files since=305s
+KAADZOS_CI_LOG 01:20:48 [6]: Calamares::CommandList::run()::<lambda(QString)>
+KAADZOS_CI_LOG     "KAADZOS_INSTALL_STEP begin name=cleanup.files since=305s\n" 
+KAADZOS_INSTALL_STEP end name=cleanup.files elapsed=1s since=306s
+KAADZOS_CI_LOG 01:20:49 [6]: Calamares::CommandList::run()::<lambda(QString)>
+KAADZOS_CI_LOG     "KAADZOS_INSTALL_STEP end name=cleanup.files elapsed=1s since=306s\n" 
+KAADZOS_INSTALL_STEP begin name=cleanup.initramfs since=306s
+KAADZOS_CI_LOG 01:20:49 [6]: Calamares::CommandList::run()::<lambda(QString)>
+KAADZOS_CI_LOG     "KAADZOS_INSTALL_STEP begin name=cleanup.initramfs since=306s\n" 
+KAADZOS_INSTALL_STEP end name=cleanup.initramfs elapsed=1s since=307s
+KAADZOS_CI_LOG 01:20:50 [6]: Calamares::CommandList::run()::<lambda(QString)>
+KAADZOS_CI_LOG     "KAADZOS_INSTALL_STEP end name=cleanup.initramfs elapsed=1s since=307s\n" 
+KAADZOS_INSTALL_STEP end name=cleanup elapsed=307s since=307s
+KAADZOS_CI_LOG 01:20:50 [6]: Calamares::CommandList::run()::<lambda(QString)>
+KAADZOS_CI_LOG     "KAADZOS_INSTALL_STEP end name=cleanup elapsed=307s since=307s\n" 
+KAADZOS_CI_LOG 01:20:50 [6]: Calamares::CommandList::run()::<lambda(QString)>
+KAADZOS_CI_LOG     "kaadzos-install-live-cleanup: live packages and configuration removed\n" 
+KAADZOS_CI_LOG 01:20:50 [6]: virtual void Calamares::JobThread::run()
+KAADZOS_CI_LOG     Starting job "Generate machine-id." ( 13 / 32 ) 
+KAADZOS_CI_LOG     .. Running QList("systemd-machine-id-setup", "--root=/tmp/calamares-root-b12elvwe") 
+KAADZOS_CI_LOG     .. Running QList("ln", "-sf", "/etc/machine-id", "/var/lib/dbus/machine-id") 
+KAADZOS_CI_LOG 01:20:51 [6]: virtual void Calamares::JobThread::run()
+KAADZOS_CI_LOG     Starting job "fstab" ( 14 / 32 ) 
+KAADZOS_CI_LOG [PYTHON JOB]: Found gettext "en_US" in "/usr/share/locale/en_US" 
+KAADZOS_CI_LOG 01:20:51 [6]: virtual void Calamares::JobThread::run()
+KAADZOS_CI_LOG     Starting job "Setting timezone to America/New_York…" ( 15 / 32 ) 
+KAADZOS_CI_LOG     .. Running QList("rm", "-f", "/etc/localtime") 
+KAADZOS_CI_LOG     .. Running QList("ln", "-s", "/usr/share/zoneinfo/America/New_York", "/etc/localtime") 
+KAADZOS_CI_LOG 01:20:51 [6]: virtual void Calamares::JobThread::run()
+KAADZOS_CI_LOG     Starting job "Setting keyboard model to pc105, layout as us-…" ( 16 / 32 ) 
+KAADZOS_CI_LOG 01:20:51 [6]: virtual Calamares::JobResult SetKeyboardLayoutJob::exec()
+KAADZOS_CI_LOG     Executing SetKeyboardLayoutJob 
+KAADZOS_CI_LOG 01:20:51 [6]: bool SetKeyboardLayoutJob::writeVConsoleData(const QString&, const QString&) const
+KAADZOS_CI_LOG     Writing vconsole data to "/tmp/calamares-root-b12elvwe/etc/vconsole.conf" 
+KAADZOS_CI_LOG 01:20:51 [6]: QString SetKeyboardLayoutJob::findConvertedKeymap(const QString&) const
+KAADZOS_CI_LOG     Looking for converted keymap in "/tmp/calamares-root-b12elvwe/lib/kbd/keymaps/xkb" 
+KAADZOS_CI_LOG 01:20:51 [6]: QString findLegacyKeymap(const QString&, const QString&, const QString&)
+KAADZOS_CI_LOG     Looking for legacy keymap "us" "pc105" "" in QRC 
+KAADZOS_CI_LOG     .. Found legacy keymap "us" with score 11 
+KAADZOS_CI_LOG     .. Found legacy keymap "us-acentos" with score 11 
+KAADZOS_CI_LOG     .. Found legacy keymap "dvorak" with score 11 
+KAADZOS_CI_LOG     .. Found legacy keymap "dvorak" with score 11 
+KAADZOS_CI_LOG     .. Written KEYMAP= "us" to vconsole.conf 0 
+KAADZOS_CI_LOG 01:20:52 [6]: bool SetKeyboardLayoutJob::writeX11Data(const QString&) const
+KAADZOS_CI_LOG     Writing X11 configuration to "/tmp/calamares-root-b12elvwe/etc/X11/xorg.conf.d/00-keyboard.conf" 
+KAADZOS_CI_LOG     .. Written XkbLayout "us" ; XkbModel "pc105" ; XkbVariant "" to X.org file "/tmp/calamares-root-b12elvwe/etc/X11/xorg.conf.d/00-keyboard.conf" 0 
+KAADZOS_CI_LOG 01:20:52 [6]: bool SetKeyboardLayoutJob::writeDefaultKeyboardData(const QString&) const
+KAADZOS_CI_LOG     Writing default keyboard data to "/tmp/calamares-root-b12elvwe/etc/default/keyboard" 
+KAADZOS_CI_LOG     .. Written XKBMODEL "pc105" ; XKBLAYOUT "us" ; XKBVARIANT "" to /etc/default/keyboard file "/tmp/calamares-root-b12elvwe/etc/default/keyboard" 0 
+KAADZOS_CI_LOG 01:20:52 [6]: virtual void Calamares::JobThread::run()
+KAADZOS_CI_LOG     Starting job "localecfg" ( 17 / 32 ) 
+KAADZOS_CI_LOG [PYTHON JOB]: Found gettext "en_US" in "/usr/share/locale/en_US" 
+KAADZOS_CI_LOG     .. Running QList("locale-gen") 
+KAADZOS_CI_LOG [PYTHON JOB]: "/tmp/calamares-root-b12elvwe/etc/locale.gen done" 
+KAADZOS_CI_LOG [PYTHON JOB]: "/tmp/calamares-root-b12elvwe/etc/locale.conf done" 
+KAADZOS_CI_LOG [PYTHON JOB]: "/tmp/calamares-root-b12elvwe/etc/default done" 
+KAADZOS_CI_LOG 01:21:05 [6]: virtual void Calamares::JobThread::run()
+KAADZOS_CI_LOG     Starting job "Configuring <pre>sudo</pre> users…" ( 18 / 32 ) 
+KAADZOS_CI_LOG 01:21:05 [6]: virtual void Calamares::JobThread::run()
+KAADZOS_CI_LOG     Starting job "Preparing groups…" ( 19 / 32 ) 
+KAADZOS_CI_LOG     .. Running QList("groupadd", "lpadmin") 
+KAADZOS_CI_LOG     .. Running QList("groupadd", "scanner") 
+KAADZOS_CI_LOG 01:21:05 [6]: virtual void Calamares::JobThread::run()
+KAADZOS_CI_LOG     Starting job "Create user kaadzos" ( 20 / 32 ) 
+KAADZOS_CI_LOG 01:21:05 [6]: virtual Calamares::JobResult CreateUserJob::exec()
+KAADZOS_CI_LOG     [CREATEUSER]: creating user 
+KAADZOS_CI_LOG     .. Running QList("useradd", "-m", "-U", "-s", "/bin/bash", "-c", "KaadzOS", "-K", "UMASK=077", "kaadzos") 
+KAADZOS_CI_LOG     .. Running "usermod" "-aG" "cdrom,floppy,sudo,audio,dip,video,plugdev,netdev,lpadmin,scanner,bluetooth,dialout" "kaadzos" 
+KAADZOS_CI_LOG     .. Running QList("chown", "-R", "kaadzos:kaadzos", "/home/kaadzos") 
+KAADZOS_CI_LOG 01:21:06 [6]: virtual void Calamares::JobThread::run()
+KAADZOS_CI_LOG     Starting job "Set password for user kaadzos" ( 21 / 32 ) 
+KAADZOS_CI_LOG     .. Running "usermod" "-p" "$y$j9T$opTClsr3QoUj7sNAYOKtY0$wGgzXGrNDyNqwX/iEc8MiXe6lKmVMj/H7HnR7EhbHr0" "kaadzos" 
+KAADZOS_CI_LOG 01:21:07 [6]: virtual void Calamares::JobThread::run()
+KAADZOS_CI_LOG     Starting job "Set password for user root" ( 22 / 32 ) 
+KAADZOS_CI_LOG     .. Running "usermod" "-p" "!" "root" 
+KAADZOS_CI_LOG 01:21:07 [6]: virtual void Calamares::JobThread::run()
+KAADZOS_CI_LOG     Starting job "Set hostname kaadzos-kaadzos" ( 23 / 32 ) 
+KAADZOS_CI_LOG 01:21:07 [6]: virtual void Calamares::JobThread::run()
+KAADZOS_CI_LOG     Starting job "displaymanager" ( 24 / 32 ) 
+KAADZOS_CI_LOG [PYTHON JOB]: Found gettext "en_US" in "/usr/share/locale/en_US" 
+KAADZOS_CI_LOG [PYTHON JOB]: "Setting up autologin for user kaadzos." 
+KAADZOS_CI_LOG 01:21:08 [6]: virtual void Calamares::JobThread::run()
+KAADZOS_CI_LOG     Starting job "networkcfg" ( 25 / 32 ) 
+KAADZOS_CI_LOG [PYTHON JOB]: Found gettext "en_US" in "/usr/share/locale/en_US" 
+KAADZOS_CI_LOG 01:21:08 [6]: virtual void Calamares::JobThread::run()
+KAADZOS_CI_LOG     Starting job "hwclock" ( 26 / 32 ) 
+KAADZOS_CI_LOG [PYTHON JOB]: Found gettext "en_US" in "/usr/share/locale/en_US" 
+KAADZOS_CI_LOG     .. Running QList("hwclock", "--systohc", "--utc") 
+KAADZOS_CI_LOG     .. Target cmd: QList("hwclock", "--systohc", "--utc") Exit code: 127 output:
+KAADZOS_CI_LOG chroot: failed to run command 'hwclock': No such file or directory
+KAADZOS_CI_LOG [PYTHON JOB]: "Hwclock returned error code 127" 
+KAADZOS_CI_LOG [PYTHON JOB]: "  .. RTC method failed, trying ISA bus method." 
+KAADZOS_CI_LOG     .. Running QList("hwclock", "--systohc", "--utc", "--directisa") 
+KAADZOS_CI_LOG     .. Target cmd: QList("hwclock", "--systohc", "--utc", "--directisa") Exit code: 127 output:
+KAADZOS_CI_LOG chroot: failed to run command 'hwclock': No such file or directory
+KAADZOS_CI_LOG [PYTHON JOB]: "Hwclock returned error code 127" 
+KAADZOS_CI_LOG [PYTHON JOB]: "  .. ISA bus method failed." 
+KAADZOS_CI_LOG [PYTHON JOB]: "BIOS or Kernel BUG: Setting hwclock failed." 
+KAADZOS_CI_LOG 01:21:09 [6]: virtual void Calamares::JobThread::run()
+KAADZOS_CI_LOG     Starting job "services-systemd" ( 27 / 32 ) 
+KAADZOS_CI_LOG [PYTHON JOB]: Found gettext "en_US" in "/usr/share/locale/en_US" 
+KAADZOS_CI_LOG     .. Running QList("systemctl", "enable", "NetworkManager.service") 
+KAADZOS_CI_LOG     .. Running QList("systemctl", "enable", "greetd.service") 
+KAADZOS_CI_LOG     .. Running QList("systemctl", "enable", "kaadzos-firstboot.service") 
+KAADZOS_CI_LOG 01:21:10 [6]: virtual void Calamares::JobThread::run()
+KAADZOS_CI_LOG     Starting job "bootloader" ( 28 / 32 ) 
+KAADZOS_CI_LOG /usr/lib/x86_64-linux-gnu/calamares/modules/bootloader/main.py:392: SyntaxWarning: invalid escape sequence '\$'
+KAADZOS_CI_LOG   prefix, generator_name = re.match("(.*)\${([^}]*)}$", name).groups()
+KAADZOS_CI_LOG [PYTHON JOB]: Found gettext "en_US" in "/usr/share/locale/en_US" 
+KAADZOS_CI_LOG [PYTHON JOB]: "Bootloader: grub (bios)" 
+KAADZOS_CI_LOG     .. Running QList("grub-install", "--target=i386-pc", "--recheck", "--force", "/dev/vda") 
+KAADZOS_CI_LOG     .. Running QList("grub-mkconfig", "-o", "/boot/grub/grub.cfg") 
+KAADZOS_CI_LOG 01:21:27 [6]: virtual void Calamares::JobThread::run()
+KAADZOS_CI_LOG     Starting job "grubcfg" ( 29 / 32 ) 
+KAADZOS_CI_LOG [PYTHON JOB]: Found gettext "en_US" in "/usr/share/locale/en_US" 
+KAADZOS_CI_LOG     .. Running QList("sh", "-c", "which dracut") 
+KAADZOS_CI_LOG     .. Target cmd: QList("sh", "-c", "which dracut") Exit code: 1 (no output) 
+KAADZOS_CI_LOG     .. Running QList("sh", "-c", "which plymouth") 
+KAADZOS_CI_LOG     .. Running QList("sh", "-c", "grep -q \"^HOOKS.*systemd\" /etc/mkinitcpio.conf") 
+KAADZOS_CI_LOG     .. Target cmd: QList("sh", "-c", "grep -q \"^HOOKS.*systemd\" /etc/mkinitcpio.conf") Exit code: 2 output:
+KAADZOS_CI_LOG grep: /etc/mkinitcpio.conf: No such file or directory
+KAADZOS_CI_LOG 01:21:29 [6]: virtual void Calamares::JobThread::run()
+KAADZOS_CI_LOG     Starting job "Creating initramfs…" ( 30 / 32 ) 
+KAADZOS_CI_LOG 01:21:29 [6]: virtual Calamares::JobResult InitramfsJob::exec()
+KAADZOS_CI_LOG     Updating initramfs with kernel "all" 
+KAADZOS_CI_LOG     .. Running QList("update-initramfs", "-k", "all", "-c", "-t") 
+KAADZOS_CI_LOG 01:29:15 [6]: virtual void Calamares::JobThread::run()
+KAADZOS_CI_LOG     Starting job "Running shell processes…" ( 31 / 32 ) 
+KAADZOS_CI_LOG     .. Running QList("/bin/sh", "-c", "/usr/local/bin/kaadzos-install-finalize") 
+KAADZOS_INSTALL_STEP begin name=finalize since=813s
+KAADZOS_CI_LOG 01:29:16 [6]: Calamares::CommandList::run()::<lambda(QString)>
+KAADZOS_CI_LOG     "KAADZOS_INSTALL_STEP begin name=finalize since=813s\n" 
+KAADZOS_INSTALL_STEP begin name=finalize.live-files since=813s
+KAADZOS_CI_LOG 01:29:16 [6]: Calamares::CommandList::run()::<lambda(QString)>
+KAADZOS_CI_LOG     "KAADZOS_INSTALL_STEP begin name=finalize.live-files since=813s\n" 
+KAADZOS_CI_LOG 01:29:17 [6]: Calamares::CommandList::run()::<lambda(QString)>
+KAADZOS_CI_LOG     "ERROR: ld.so: object '/usr/local/lib/kaadzos-calamares-map.so' from LD_PRELOAD cannot be preloaded (cannot open shared object file): ignored.\n" 
+KAADZOS_CI_LOG 01:29:17 [6]: Calamares::CommandList::run()::<lambda(QString)>
+KAADZOS_CI_LOG     "ERROR: ld.so: object '/usr/local/lib/kaadzos-calamares-map.so' from LD_PRELOAD cannot be preloaded (cannot open shared object file): ignored.\n" 
+KAADZOS_CI_LOG 01:29:17 [6]: Calamares::CommandList::run()::<lambda(QString)>
+KAADZOS_CI_LOG     "ERROR: ld.so: object '/usr/local/lib/kaadzos-calamares-map.so' from LD_PRELOAD cannot be preloaded (cannot open shared object file): ignored.\n" 
+KAADZOS_CI_LOG 01:29:17 [6]: Calamares::CommandList::run()::<lambda(QString)>
+KAADZOS_CI_LOG     "ERROR: ld.so: object '/usr/local/lib/kaadzos-calamares-map.so' from LD_PRELOAD cannot be preloaded (cannot open shared object file): ignored.\n" 
+KAADZOS_INSTALL_STEP end name=finalize.live-files elapsed=1s since=814s
+KAADZOS_CI_LOG 01:29:17 [6]: Calamares::CommandList::run()::<lambda(QString)>
+KAADZOS_CI_LOG     "KAADZOS_INSTALL_STEP end name=finalize.live-files elapsed=1s since=814s\n" 
+KAADZOS_CI_LOG 01:29:17 [6]: Calamares::CommandList::run()::<lambda(QString)>
+KAADZOS_CI_LOG     "ERROR: ld.so: object '/usr/local/lib/kaadzos-calamares-map.so' from LD_PRELOAD cannot be preloaded (cannot open shared object file): ignored.\n" 
+KAADZOS_CI_LOG 01:29:17 [6]: Calamares::CommandList::run()::<lambda(QString)>
+KAADZOS_CI_LOG     "ERROR: ld.so: object '/usr/local/lib/kaadzos-calamares-map.so' from LD_PRELOAD cannot be preloaded (cannot open shared object file): ignored.\n" 
+KAADZOS_CI_LOG 01:29:17 [6]: Calamares::CommandList::run()::<lambda(QString)>
+KAADZOS_CI_LOG     "ERROR: ld.so: object '/usr/local/lib/kaadzos-calamares-map.so' from LD_PRELOAD cannot be preloaded (cannot open shared object file): ignored.\n" 
+KAADZOS_INSTALL_STEP begin name=finalize.greeter since=814s
+KAADZOS_CI_LOG 01:29:17 [6]: Calamares::CommandList::run()::<lambda(QString)>
+KAADZOS_CI_LOG     "KAADZOS_INSTALL_STEP begin name=finalize.greeter since=814s\n" 
+KAADZOS_CI_LOG 01:29:17 [6]: Calamares::CommandList::run()::<lambda(QString)>
+KAADZOS_CI_LOG     "ERROR: ld.so: object '/usr/local/lib/kaadzos-calamares-map.so' from LD_PRELOAD cannot be preloaded (cannot open shared object file): ignored.\n" 
+KAADZOS_CI_LOG 01:29:19 [6]: Calamares::CommandList::run()::<lambda(QString)>
+KAADZOS_CI_LOG     "ERROR: ld.so: object '/usr/local/lib/kaadzos-calamares-map.so' from LD_PRELOAD cannot be preloaded (cannot open shared object file): ignored.\n" 
+KAADZOS_CI_LOG 01:29:19 [6]: Calamares::CommandList::run()::<lambda(QString)>
+KAADZOS_CI_LOG     "ERROR: ld.so: object '/usr/local/lib/kaadzos-calamares-map.so' from LD_PRELOAD cannot be preloaded (cannot open shared object file): ignored.\n" 
+KAADZOS_CI_LOG 01:29:19 [6]: Calamares::CommandList::run()::<lambda(QString)>
+KAADZOS_CI_LOG     "ERROR: ld.so: object '/usr/local/lib/kaadzos-calamares-map.so' from LD_PRELOAD cannot be preloaded (cannot open shared object file): ignored.\n" 
+KAADZOS_INSTALL_STEP end name=finalize.greeter elapsed=2s since=816s
+KAADZOS_CI_LOG 01:29:19 [6]: Calamares::CommandList::run()::<lambda(QString)>
+KAADZOS_CI_LOG     "KAADZOS_INSTALL_STEP end name=finalize.greeter elapsed=2s since=816s\n" 
+KAADZOS_CI_LOG 01:29:19 [6]: Calamares::CommandList::run()::<lambda(QString)>
+KAADZOS_CI_LOG     "ERROR: ld.so: object '/usr/local/lib/kaadzos-calamares-map.so' from LD_PRELOAD cannot be preloaded (cannot open shared object file): ignored.\n" 
+KAADZOS_CI_LOG 01:29:19 [6]: Calamares::CommandList::run()::<lambda(QString)>
+KAADZOS_CI_LOG     "ERROR: ld.so: object '/usr/local/lib/kaadzos-calamares-map.so' from LD_PRELOAD cannot be preloaded (cannot open shared object file): ignored.\n" 
+KAADZOS_CI_LOG 01:29:19 [6]: Calamares::CommandList::run()::<lambda(QString)>
+KAADZOS_CI_LOG     "ERROR: ld.so: object '/usr/local/lib/kaadzos-calamares-map.so' from LD_PRELOAD cannot be preloaded (cannot open shared object file): ignored.\n" 
+KAADZOS_INSTALL_STEP begin name=finalize.units since=816s
+KAADZOS_CI_LOG 01:29:19 [6]: Calamares::CommandList::run()::<lambda(QString)>
+KAADZOS_CI_LOG     "KAADZOS_INSTALL_STEP begin name=finalize.units since=816s\n" 
+KAADZOS_CI_LOG 01:29:19 [6]: Calamares::CommandList::run()::<lambda(QString)>
+KAADZOS_CI_LOG     "ERROR: ld.so: object '/usr/local/lib/kaadzos-calamares-map.so' from LD_PRELOAD cannot be preloaded (cannot open shared object file): ignored.\n" 
+KAADZOS_CI_LOG 01:29:19 [6]: Calamares::CommandList::run()::<lambda(QString)>
+KAADZOS_CI_LOG     "ERROR: ld.so: object '/usr/local/lib/kaadzos-calamares-map.so' from LD_PRELOAD cannot be preloaded (cannot open shared object file): ignored.\n" 
+KAADZOS_CI_LOG 01:29:19 [6]: Calamares::CommandList::run()::<lambda(QString)>
+KAADZOS_CI_LOG     "ERROR: ld.so: object '/usr/local/lib/kaadzos-calamares-map.so' from LD_PRELOAD cannot be preloaded (cannot open shared object file): ignored.\n" 
+KAADZOS_INSTALL_STEP end name=finalize.units elapsed=0s since=816s
+KAADZOS_CI_LOG 01:29:19 [6]: Calamares::CommandList::run()::<lambda(QString)>
+KAADZOS_CI_LOG     "KAADZOS_INSTALL_STEP end name=finalize.units elapsed=0s since=816s\n" 
+KAADZOS_CI_LOG 01:29:19 [6]: Calamares::CommandList::run()::<lambda(QString)>
+KAADZOS_CI_LOG     "ERROR: ld.so: object '/usr/local/lib/kaadzos-calamares-map.so' from LD_PRELOAD cannot be preloaded (cannot open shared object file): ignored.\n" 
+KAADZOS_CI_LOG 01:29:19 [6]: Calamares::CommandList::run()::<lambda(QString)>
+KAADZOS_CI_LOG     "ERROR: ld.so: object '/usr/local/lib/kaadzos-calamares-map.so' from LD_PRELOAD cannot be preloaded (cannot open shared object file): ignored.\n" 
+KAADZOS_CI_LOG 01:29:19 [6]: Calamares::CommandList::run()::<lambda(QString)>
+KAADZOS_CI_LOG     "ERROR: ld.so: object '/usr/local/lib/kaadzos-calamares-map.so' from LD_PRELOAD cannot be preloaded (cannot open shared object file): ignored.\n" 
+KAADZOS_INSTALL_STEP begin name=finalize.apt-sources since=816s
+KAADZOS_CI_LOG 01:29:20 [6]: Calamares::CommandList::run()::<lambda(QString)>
+KAADZOS_CI_LOG     "KAADZOS_INSTALL_STEP begin name=finalize.apt-sources since=816s\n" 
+KAADZOS_CI_LOG 01:29:20 [6]: Calamares::CommandList::run()::<lambda(QString)>
+KAADZOS_CI_LOG     "ERROR: ld.so: object '/usr/local/lib/kaadzos-calamares-map.so' from LD_PRELOAD cannot be preloaded (cannot open shared object file): ignored.\n" 
+KAADZOS_CI_LOG 01:29:20 [6]: Calamares::CommandList::run()::<lambda(QString)>
+KAADZOS_CI_LOG     "ERROR: ld.so: object '/usr/local/lib/kaadzos-calamares-map.so' from LD_PRELOAD cannot be preloaded (cannot open shared object file): ignored.\n" 
+KAADZOS_CI_LOG 01:29:20 [6]: Calamares::CommandList::run()::<lambda(QString)>
+KAADZOS_CI_LOG     "ERROR: ld.so: object '/usr/local/lib/kaadzos-calamares-map.so' from LD_PRELOAD cannot be preloaded (cannot open shared object file): ignored.\n" 
+KAADZOS_INSTALL_STEP end name=finalize.apt-sources elapsed=1s since=817s
+KAADZOS_CI_LOG 01:29:20 [6]: Calamares::CommandList::run()::<lambda(QString)>
+KAADZOS_CI_LOG     "KAADZOS_INSTALL_STEP end name=finalize.apt-sources elapsed=1s since=817s\n" 
+KAADZOS_CI_LOG 01:29:20 [6]: Calamares::CommandList::run()::<lambda(QString)>
+KAADZOS_CI_LOG     "ERROR: ld.so: object '/usr/local/lib/kaadzos-calamares-map.so' from LD_PRELOAD cannot be preloaded (cannot open shared object file): ignored.\n" 
+KAADZOS_CI_LOG 01:29:20 [6]: Calamares::CommandList::run()::<lambda(QString)>
+KAADZOS_CI_LOG     "ERROR: ld.so: object '/usr/local/lib/kaadzos-calamares-map.so' from LD_PRELOAD cannot be preloaded (cannot open shared object file): ignored.\n" 
+KAADZOS_CI_LOG 01:29:20 [6]: Calamares::CommandList::run()::<lambda(QString)>
+KAADZOS_CI_LOG     "ERROR: ld.so: object '/usr/local/lib/kaadzos-calamares-map.so' from LD_PRELOAD cannot be preloaded (cannot open shared object file): ignored.\n" 
+KAADZOS_INSTALL_STEP begin name=finalize.installed since=817s
+KAADZOS_CI_LOG 01:29:20 [6]: Calamares::CommandList::run()::<lambda(QString)>
+KAADZOS_CI_LOG     "KAADZOS_INSTALL_STEP begin name=finalize.installed since=817s\n" 
+KAADZOS_CI_LOG 01:29:20 [6]: Calamares::CommandList::run()::<lambda(QString)>
+KAADZOS_CI_LOG     "ERROR: ld.so: object '/usr/local/lib/kaadzos-calamares-map.so' from LD_PRELOAD cannot be preloaded (cannot open shared object file): ignored.\n" 
+KAADZOS_CI_LOG 01:29:20 [6]: Calamares::CommandList::run()::<lambda(QString)>
+KAADZOS_CI_LOG     "ERROR: ld.so: object '/usr/local/lib/kaadzos-calamares-map.so' from LD_PRELOAD cannot be preloaded (cannot open shared object file): ignored.\n" 
+KAADZOS_CI_LOG 01:29:20 [6]: Calamares::CommandList::run()::<lambda(QString)>
+KAADZOS_CI_LOG     "ERROR: ld.so: object '/usr/local/lib/kaadzos-calamares-map.so' from LD_PRELOAD cannot be preloaded (cannot open shared object file): ignored.\n" 
+KAADZOS_CI_LOG 01:29:20 [6]: Calamares::CommandList::run()::<lambda(QString)>
+KAADZOS_CI_LOG     "ERROR: ld.so: object '/usr/local/lib/kaadzos-calamares-map.so' from LD_PRELOAD cannot be preloaded (cannot open shared object file): ignored.\n" 
+KAADZOS_CI_LOG 01:29:20 [6]: Calamares::CommandList::run()::<lambda(QString)>
+KAADZOS_CI_LOG     "ERROR: ld.so: object '/usr/local/lib/kaadzos-calamares-map.so' from LD_PRELOAD cannot be preloaded (cannot open shared object file): ignored.\n" 
+KAADZOS_INSTALL_STEP end name=finalize.installed elapsed=0s since=817s
+KAADZOS_CI_LOG 01:29:20 [6]: Calamares::CommandList::run()::<lambda(QString)>
+KAADZOS_CI_LOG     "KAADZOS_INSTALL_STEP end name=finalize.installed elapsed=0s since=817s\n" 
+KAADZOS_CI_LOG 01:29:20 [6]: Calamares::CommandList::run()::<lambda(QString)>
+KAADZOS_CI_LOG     "ERROR: ld.so: object '/usr/local/lib/kaadzos-calamares-map.so' from LD_PRELOAD cannot be preloaded (cannot open shared object file): ignored.\n" 
+KAADZOS_CI_LOG 01:29:20 [6]: Calamares::CommandList::run()::<lambda(QString)>
+KAADZOS_CI_LOG     "ERROR: ld.so: object '/usr/local/lib/kaadzos-calamares-map.so' from LD_PRELOAD cannot be preloaded (cannot open shared object file): ignored.\n" 
+KAADZOS_CI_LOG 01:29:20 [6]: Calamares::CommandList::run()::<lambda(QString)>
+KAADZOS_CI_LOG     "ERROR: ld.so: object '/usr/local/lib/kaadzos-calamares-map.so' from LD_PRELOAD cannot be preloaded (cannot open shared object file): ignored.\n" 
+KAADZOS_INSTALL_STEP end name=finalize elapsed=4s since=817s
+KAADZOS_CI_LOG 01:29:20 [6]: Calamares::CommandList::run()::<lambda(QString)>
+KAADZOS_CI_LOG     "KAADZOS_INSTALL_STEP end name=finalize elapsed=4s since=817s\n" 
+KAADZOS_CI_LOG 01:29:20 [6]: Calamares::CommandList::run()::<lambda(QString)>
+KAADZOS_CI_LOG     "ERROR: ld.so: object '/usr/local/lib/kaadzos-calamares-map.so' from LD_PRELOAD cannot be preloaded (cannot open shared object file): ignored.\n" 
+KAADZOS_CI_LOG 01:29:20 [6]: Calamares::CommandList::run()::<lambda(QString)>
+KAADZOS_CI_LOG     "kaadzos-install-finalize: target marked as installed\n" 
+KAADZOS_CI_LOG 01:29:20 [6]: virtual void Calamares::JobThread::run()
+KAADZOS_CI_LOG     Starting job "Unmounting file systems…" ( 32 / 32 ) 
+KAADZOS_CI_LOG 01:29:20 [6]: Calamares::JobResult unmountTargetMounts(const QString&)
+KAADZOS_CI_LOG     Read 6 entries from "/tmp/calamares-root-b12elvwe/" 
+KAADZOS_CI_LOG     .. Running QList("umount", "-lv", "/tmp/calamares-root-b12elvwe/sys") 
+KAADZOS_CI_LOG     .. Running QList("udevadm", "settle") 
+KAADZOS_CI_LOG     .. Running QList("sync") 
+KAADZOS_CI_LOG     .. Running QList("umount", "-lv", "/tmp/calamares-root-b12elvwe/run/udev") 
+KAADZOS_CI_LOG     .. Running QList("udevadm", "settle") 
+KAADZOS_CI_LOG     .. Running QList("sync") 
+KAADZOS_CI_LOG     .. Running QList("umount", "-lv", "/tmp/calamares-root-b12elvwe/run") 
+KAADZOS_CI_LOG     .. Running QList("udevadm", "settle") 
+KAADZOS_CI_LOG     .. Running QList("sync") 
+KAADZOS_CI_LOG     .. Running QList("umount", "-lv", "/tmp/calamares-root-b12elvwe/proc") 
+KAADZOS_CI_LOG     .. Running QList("udevadm", "settle") 
+KAADZOS_CI_LOG     .. Running QList("sync") 
+KAADZOS_CI_LOG     .. Running QList("umount", "-lv", "/tmp/calamares-root-b12elvwe/dev/pts") 
+KAADZOS_CI_LOG     .. Running QList("udevadm", "settle") 
+KAADZOS_CI_LOG     .. Running QList("sync") 
+KAADZOS_CI_LOG     .. Running QList("umount", "-lv", "/tmp/calamares-root-b12elvwe/dev") 
+KAADZOS_CI_LOG     .. Running QList("udevadm", "settle") 
+KAADZOS_CI_LOG     .. Running QList("sync") 
+KAADZOS_CI_LOG     .. Running QList("umount", "-lv", "/tmp/calamares-root-b12elvwe") 
+KAADZOS_CI_LOG     .. Running QList("udevadm", "settle") 
+KAADZOS_CI_LOG     .. Running QList("sync") 
+KAADZOS_CI_LOG 01:29:27 [6]: void Config::doNotify(bool, bool)
+KAADZOS_CI_LOG     Notification not sent; completion: succeeded 
+KAADZOS_CI_LOG 01:29:27 [6]: void Config::doRestart(bool)
+KAADZOS_CI_LOG     mode= "never"  user wants restart? false force restart? false 
+KAADZOS_CI_LOG 01:29:27 [6]: void {anonymous}::PowerManagementInterface::uninhibitSleep()
+KAADZOS_CI_LOG     Sleep was never inhibited. 
+KAADZOS_CI_LOG Shutting down Calamares... 
+KAADZOS_CI_LOG Finished shutdown. 
+KAADZOS_INSTALL_EXIT rc=0
+KAADZOS_CI_LOG_BEGIN
+proc on /proc type proc (rw,nosuid,nodev,noexec,relatime)
+udev on /dev type devtmpfs (rw,nosuid,relatime,size=1935012k,nr_inodes=483753,mode=755,inode64)
+devpts on /dev/pts type devpts (rw,nosuid,noexec,relatime,gid=5,mode=600,ptmxmode=000)
+tmpfs on /run type tmpfs (rw,nosuid,nodev,noexec,relatime,size=401396k,mode=755,inode64)
+/dev/sr0 on /run/live/medium type iso9660 (ro,noatime,nojoliet,check=s,map=n,blocksize=2048,iocharset=utf8)
+/dev/loop0 on /run/live/rootfs/filesystem.squashfs type squashfs (ro,noatime,errors=continue)
+tmpfs on /run/live/overlay type tmpfs (rw,noatime,size=2006964k,mode=755,inode64)
+overlay on / type overlay (rw,noatime,lowerdir=/run/live/rootfs/filesystem.squashfs/,upperdir=/run/live/overlay/rw,workdir=/run/live/overlay/work,redirect_dir=on,uuid=on)
+securityfs on /sys/kernel/security type securityfs (rw,nosuid,nodev,noexec,relatime)
+tmpfs on /dev/shm type tmpfs (rw,nosuid,nodev,inode64)
+cgroup2 on /sys/fs/cgroup type cgroup2 (rw,nosuid,nodev,noexec,relatime,nsdelegate,memory_recursiveprot)
+pstore on /sys/fs/pstore type pstore (rw,nosuid,nodev,noexec,relatime)
+bpf on /sys/fs/bpf type bpf (rw,nosuid,nodev,noexec,relatime,mode=700)
+systemd-1 on /proc/sys/fs/binfmt_misc type autofs (rw,relatime,fd=40,pgrp=1,timeout=0,minproto=5,maxproto=5,direct,pipe_ino=874)
+mqueue on /dev/mqueue type mqueue (rw,nosuid,nodev,noexec,relatime)
+hugetlbfs on /dev/hugepages type hugetlbfs (rw,nosuid,nodev,relatime,pagesize=2M)
+tmpfs on /run/lock type tmpfs (rw,nosuid,nodev,noexec,relatime,size=5120k,inode64)
+debugfs on /sys/kernel/debug type debugfs (rw,nosuid,nodev,noexec,relatime)
+tracefs on /sys/kernel/tracing type tracefs (rw,nosuid,nodev,noexec,relatime)
+tmpfs on /run/credentials/systemd-journald.service type tmpfs (ro,nosuid,nodev,noexec,relatime,nosymfollow,size=1024k,nr_inodes=1024,mode=700,inode64,noswap)
+fusectl on /sys/fs/fuse/connections type fusectl (rw,nosuid,nodev,noexec,relatime)
+configfs on /sys/kernel/config type configfs (rw,nosuid,nodev,noexec,relatime)
+tmpfs on /tmp type tmpfs (rw,nosuid,nodev,relatime,inode64)
+binfmt_misc on /proc/sys/fs/binfmt_misc type binfmt_misc (rw,nosuid,nodev,noexec,relatime)
+tmpfs on /run/credentials/getty@tty1.service type tmpfs (ro,nosuid,nodev,noexec,relatime,nosymfollow,size=1024k,nr_inodes=1024,mode=700,inode64,noswap)
+tmpfs on /run/credentials/serial-getty@ttyS0.service type tmpfs (ro,nosuid,nodev,noexec,relatime,nosymfollow,size=1024k,nr_inodes=1024,mode=700,inode64,noswap)
+tmpfs on /run/user/1000 type tmpfs (rw,nosuid,nodev,relatime,size=401392k,nr_inodes=100348,mode=700,uid=1000,gid=1000,inode64)
+gvfsd-fuse on /run/user/1000/gvfs type fuse.gvfsd-fuse (rw,nosuid,nodev,relatime,user_id=1000,group_id=1000)
+portal on /run/user/1000/doc type fuse.portal (rw,nosuid,nodev,relatime,user_id=1000,group_id=1000)
+01:10:57 [6]: virtual void Calamares::JobThread::run()
+    Starting job "Create new 12287MiB partition on /dev/vda (vda) with file system ext4" ( 6 / 32 ) 
+01:11:04 [6]: virtual void Calamares::JobThread::run()
+    Starting job "Set flags on partition /dev/vda1" ( 7 / 32 ) 
+01:11:04 [6]: virtual Calamares::JobResult SetPartFlagsJob::exec()
+    Setting flags on "/dev/vda" partition "/dev/vda1" 
+     "boot" 
+01:11:07 [6]: virtual void Calamares::JobThread::run()
+    Starting job "Set partition information" ( 8 / 32 ) 
+01:11:07 [6]: QVariantList FillGlobalStorageJob::createPartitionList() const
+    Building partition information map 
+    .. partitions on "/dev/vda" 
+    ..  mapping for "/dev/vda1" "/dev/vda1" 
+     partlabel :   "root" 
+     partition-uuid (partuuid) :   "PartUUID$66297a3c" 
+     parttype :   "" 
+     partattrs :   "0" 
+     mountPoint: :   "/" 
+     fs: :   "ext4" 
+     fsName :   "ext4" 
+     filesystem-uuid (uuid) :   "FSUUID$48107b88" 
+     claimed :   "true" 
+01:11:07 [6]: virtual Calamares::JobResult FillGlobalStorageJob::exec()
+    Saving partition information map to GlobalStorage["partitions"] 
+01:11:07 [6]: virtual Calamares::JobResult FillGlobalStorageJob::exec()
+    FillGlobalStorageJob writing bootLoader path: QVariant(QVariantMap, QMap(("installPath", QVariant(QString, "/dev/vda")))) 
+01:11:07 [6]: virtual void Calamares::JobThread::run()
+    Starting job "Managing auto-mount settings…" ( 9 / 32 ) 
+01:11:07 [6]: virtual Calamares::JobResult AutoMountManagementJob::exec()
+    Restore automount settings 
+01:11:07 [6]: virtual void Calamares::JobThread::run()
+    Starting job "mount" ( 10 / 32 ) 
+[PYTHON JOB]: Found gettext "en_US" in "/usr/share/locale/en_US" 
+chcon: failed to get security context of '/': No data available
+    .. Running QList("mount", "-t", "ext4", "-o", "defaults,noatime", "/dev/vda1", "/tmp/calamares-root-b12elvwe/") 
+    .. Running QList("udevadm", "settle") 
+    .. Running QList("sync") 
+chcon: failed to get security context of '/dev': No data available
+    .. Running QList("mount", "-o", "bind", "/dev", "/tmp/calamares-root-b12elvwe/dev") 
+    .. Running QList("udevadm", "settle") 
+    .. Running QList("sync") 
+chcon: failed to get security context of '/dev/pts': Operation not supported
+    .. Running QList("mount", "-o", "bind", "/dev/pts", "/tmp/calamares-root-b12elvwe/dev/pts") 
+    .. Running QList("udevadm", "settle") 
+    .. Running QList("sync") 
+chcon: failed to get security context of '/proc': Operation not supported
+    .. Running QList("mount", "-t", "proc", "-o", "defaults,noatime", "proc", "/tmp/calamares-root-b12elvwe/proc") 
+    .. Running QList("udevadm", "settle") 
+    .. Running QList("sync") 
+chcon: failed to get security context of '/run': No data available
+    .. Running QList("mount", "-t", "tmpfs", "-o", "defaults,noatime", "tmpfs", "/tmp/calamares-root-b12elvwe/run") 
+    .. Running QList("udevadm", "settle") 
+    .. Running QList("sync") 
+chcon: failed to get security context of '/run/udev': No data available
+    .. Running QList("mount", "-o", "bind", "/run/udev", "/tmp/calamares-root-b12elvwe/run/udev") 
+    .. Running QList("udevadm", "settle") 
+    .. Running QList("sync") 
+chcon: failed to get security context of '/sys': No data available
+    .. Running QList("mount", "-t", "sysfs", "-o", "defaults,noatime", "sys", "/tmp/calamares-root-b12elvwe/sys") 
+    .. Running QList("udevadm", "settle") 
+    .. Running QList("sync") 
+01:11:13 [6]: virtual void Calamares::JobThread::run()
+    Starting job "unpackfs" ( 11 / 32 ) 
+[PYTHON JOB]: Found gettext "en_US" in "/usr/share/locale/en_US" 
+    .. Running QList("mount", "-t", "squashfs", "-o", "loop", "/run/live/medium/live/filesystem.squashfs", "/tmp/tmpg0sa1r96/filesystem") 
+    .. Running QList("udevadm", "settle") 
+    .. Running QList("sync") 
+    .. Running QList("unsquashfs", "-l", "/run/live/medium/live/filesystem.squashfs") 
+    .. Running QList("rsync", "-aHAXSr", "--filter=-x trusted.overlay.*", "--exclude", "/proc/", "--exclude", "/sys/", "--exclude", "/dev/", "--exclude", "/run/", "--exclude", "/run/udev/", "--exclude", "/dev/pts/", "--progress", "/tmp/tmpg0sa1r96/filesystem/", "/tmp/calamares-root-b12elvwe") 
+01:15:43 [6]: virtual void Calamares::JobThread::run()
+    Starting job "Running shell processes…" ( 12 / 32 ) 
+    .. Running QList("/bin/sh", "-c", "/usr/local/bin/kaadzos-install-live-cleanup") 
+01:15:44 [6]: Calamares::CommandList::run()::<lambda(QString)>
+    "KAADZOS_INSTALL_STEP begin name=cleanup since=1s\n" 
+01:15:44 [6]: Calamares::CommandList::run()::<lambda(QString)>
+    "KAADZOS_INSTALL_STEP begin name=cleanup.detect since=1s\n" 
+01:15:46 [6]: Calamares::CommandList::run()::<lambda(QString)>
+    "KAADZOS_INSTALL_STEP end name=cleanup.detect elapsed=1s since=3s\n" 
+01:15:46 [6]: Calamares::CommandList::run()::<lambda(QString)>
+    "KAADZOS_INSTALL_STEP begin name=cleanup.purge since=3s\n" 
+01:15:47 [6]: Calamares::CommandList::run()::<lambda(QString)>
+    "(Reading database ... 52858 files and directories currently installed.)\n" 
+01:15:47 [6]: Calamares::CommandList::run()::<lambda(QString)>
+    "Removing live-config (11.0.5) ...\n" 
+01:15:47 [6]: Calamares::CommandList::run()::<lambda(QString)>
+    "Purging configuration files for live-config (11.0.5) ...\n" 
+01:15:48 [6]: Calamares::CommandList::run()::<lambda(QString)>
+    "Removing live-boot (1:20250815~deb13u1) ...\n" 
+01:15:48 [6]: Calamares::CommandList::run()::<lambda(QString)>
+    "Purging configuration files for live-boot (1:20250815~deb13u1) ...\n" 
+01:15:49 [6]: Calamares::CommandList::run()::<lambda(QString)>
+    "Removing live-config-systemd (11.0.5) ...\n" 
+01:15:49 [6]: Calamares::CommandList::run()::<lambda(QString)>
+    "Purging configuration files for live-config-systemd (11.0.5) ...\n" 
+01:15:50 [6]: Calamares::CommandList::run()::<lambda(QString)>
+    "Removing live-boot-initramfs-tools (1:20250815~deb13u1) ...\n" 
+01:15:51 [6]: Calamares::CommandList::run()::<lambda(QString)>
+    "update-initramfs: deferring update (trigger activated)\n" 
+01:15:51 [6]: Calamares::CommandList::run()::<lambda(QString)>
+    "Purging configuration files for live-boot-initramfs-tools (1:20250815~deb13u1) ...\n" 
+01:15:51 [6]: Calamares::CommandList::run()::<lambda(QString)>
+    "Processing triggers for initramfs-tools (0.148.4) ...\n" 
+01:15:52 [6]: Calamares::CommandList::run()::<lambda(QString)>
+    "update-initramfs: Generating /boot/initrd.img-6.12.121+deb13-amd64\n" 
+01:20:46 [6]: Calamares::CommandList::run()::<lambda(QString)>
+    "Terminated\n" 
+01:20:46 [6]: Calamares::CommandList::run()::<lambda(QString)>
+    "kaadzos-install-live-cleanup: dpkg purge failed, retrying with apt offline\n" 
+01:20:47 [6]: Calamares::CommandList::run()::<lambda(QString)>
+    "E:" 
+01:20:47 [6]: Calamares::CommandList::run()::<lambda(QString)>
+    " " 
+01:20:47 [6]: Calamares::CommandList::run()::<lambda(QString)>
+    "dpkg was interrupted, you must manually run 'sudo dpkg --configure -a' to correct the problem. \n" 
+01:20:47 [6]: Calamares::CommandList::run()::<lambda(QString)>
+    "kaadzos-install-live-cleanup: apt purge also failed\n" 
+01:20:47 [6]: Calamares::CommandList::run()::<lambda(QString)>
+    "KAADZOS_INSTALL_STEP end name=cleanup.purge elapsed=301s since=304s\n" 
+01:20:48 [6]: Calamares::CommandList::run()::<lambda(QString)>
+    "KAADZOS_INSTALL_STEP begin name=cleanup.files since=305s\n" 
+01:20:49 [6]: Calamares::CommandList::run()::<lambda(QString)>
+    "KAADZOS_INSTALL_STEP end name=cleanup.files elapsed=1s since=306s\n" 
+01:20:49 [6]: Calamares::CommandList::run()::<lambda(QString)>
+    "KAADZOS_INSTALL_STEP begin name=cleanup.initramfs since=306s\n" 
+01:20:50 [6]: Calamares::CommandList::run()::<lambda(QString)>
+    "KAADZOS_INSTALL_STEP end name=cleanup.initramfs elapsed=1s since=307s\n" 
+01:20:50 [6]: Calamares::CommandList::run()::<lambda(QString)>
+    "KAADZOS_INSTALL_STEP end name=cleanup elapsed=307s since=307s\n" 
+01:20:50 [6]: Calamares::CommandList::run()::<lambda(QString)>
+    "kaadzos-install-live-cleanup: live packages and configuration removed\n" 
+01:20:50 [6]: virtual void Calamares::JobThread::run()
+    Starting job "Generate machine-id." ( 13 / 32 ) 
+    .. Running QList("systemd-machine-id-setup", "--root=/tmp/calamares-root-b12elvwe") 
+    .. Running QList("ln", "-sf", "/etc/machine-id", "/var/lib/dbus/machine-id") 
+01:20:51 [6]: virtual void Calamares::JobThread::run()
+    Starting job "fstab" ( 14 / 32 ) 
+[PYTHON JOB]: Found gettext "en_US" in "/usr/share/locale/en_US" 
+01:20:51 [6]: virtual void Calamares::JobThread::run()
+    Starting job "Setting timezone to America/New_York…" ( 15 / 32 ) 
+    .. Running QList("rm", "-f", "/etc/localtime") 
+    .. Running QList("ln", "-s", "/usr/share/zoneinfo/America/New_York", "/etc/localtime") 
+01:20:51 [6]: virtual void Calamares::JobThread::run()
+    Starting job "Setting keyboard model to pc105, layout as us-…" ( 16 / 32 ) 
+01:20:51 [6]: virtual Calamares::JobResult SetKeyboardLayoutJob::exec()
+    Executing SetKeyboardLayoutJob 
+01:20:51 [6]: bool SetKeyboardLayoutJob::writeVConsoleData(const QString&, const QString&) const
+    Writing vconsole data to "/tmp/calamares-root-b12elvwe/etc/vconsole.conf" 
+01:20:51 [6]: QString SetKeyboardLayoutJob::findConvertedKeymap(const QString&) const
+    Looking for converted keymap in "/tmp/calamares-root-b12elvwe/lib/kbd/keymaps/xkb" 
+01:20:51 [6]: QString findLegacyKeymap(const QString&, const QString&, const QString&)
+    Looking for legacy keymap "us" "pc105" "" in QRC 
+    .. Found legacy keymap "us" with score 11 
+    .. Found legacy keymap "us-acentos" with score 11 
+    .. Found legacy keymap "dvorak" with score 11 
+    .. Found legacy keymap "dvorak" with score 11 
+    .. Written KEYMAP= "us" to vconsole.conf 0 
+01:20:52 [6]: bool SetKeyboardLayoutJob::writeX11Data(const QString&) const
+    Writing X11 configuration to "/tmp/calamares-root-b12elvwe/etc/X11/xorg.conf.d/00-keyboard.conf" 
+    .. Written XkbLayout "us" ; XkbModel "pc105" ; XkbVariant "" to X.org file "/tmp/calamares-root-b12elvwe/etc/X11/xorg.conf.d/00-keyboard.conf" 0 
+01:20:52 [6]: bool SetKeyboardLayoutJob::writeDefaultKeyboardData(const QString&) const
+    Writing default keyboard data to "/tmp/calamares-root-b12elvwe/etc/default/keyboard" 
+    .. Written XKBMODEL "pc105" ; XKBLAYOUT "us" ; XKBVARIANT "" to /etc/default/keyboard file "/tmp/calamares-root-b12elvwe/etc/default/keyboard" 0 
+01:20:52 [6]: virtual void Calamares::JobThread::run()
+    Starting job "localecfg" ( 17 / 32 ) 
+[PYTHON JOB]: Found gettext "en_US" in "/usr/share/locale/en_US" 
+    .. Running QList("locale-gen") 
+[PYTHON JOB]: "/tmp/calamares-root-b12elvwe/etc/locale.gen done" 
+[PYTHON JOB]: "/tmp/calamares-root-b12elvwe/etc/locale.conf done" 
+[PYTHON JOB]: "/tmp/calamares-root-b12elvwe/etc/default done" 
+01:21:05 [6]: virtual void Calamares::JobThread::run()
+    Starting job "Configuring <pre>sudo</pre> users…" ( 18 / 32 ) 
+01:21:05 [6]: virtual void Calamares::JobThread::run()
+    Starting job "Preparing groups…" ( 19 / 32 ) 
+    .. Running QList("groupadd", "lpadmin") 
+    .. Running QList("groupadd", "scanner") 
+01:21:05 [6]: virtual void Calamares::JobThread::run()
+    Starting job "Create user kaadzos" ( 20 / 32 ) 
+01:21:05 [6]: virtual Calamares::JobResult CreateUserJob::exec()
+    [CREATEUSER]: creating user 
+    .. Running QList("useradd", "-m", "-U", "-s", "/bin/bash", "-c", "KaadzOS", "-K", "UMASK=077", "kaadzos") 
+    .. Running "usermod" "-aG" "cdrom,floppy,sudo,audio,dip,video,plugdev,netdev,lpadmin,scanner,bluetooth,dialout" "kaadzos" 
+    .. Running QList("chown", "-R", "kaadzos:kaadzos", "/home/kaadzos") 
+01:21:06 [6]: virtual void Calamares::JobThread::run()
+    Starting job "Set password for user kaadzos" ( 21 / 32 ) 
+    .. Running "usermod" "-p" "$y$j9T$opTClsr3QoUj7sNAYOKtY0$wGgzXGrNDyNqwX/iEc8MiXe6lKmVMj/H7HnR7EhbHr0" "kaadzos" 
+01:21:07 [6]: virtual void Calamares::JobThread::run()
+    Starting job "Set password for user root" ( 22 / 32 ) 
+    .. Running "usermod" "-p" "!" "root" 
+01:21:07 [6]: virtual void Calamares::JobThread::run()
+    Starting job "Set hostname kaadzos-kaadzos" ( 23 / 32 ) 
+01:21:07 [6]: virtual void Calamares::JobThread::run()
+    Starting job "displaymanager" ( 24 / 32 ) 
+[PYTHON JOB]: Found gettext "en_US" in "/usr/share/locale/en_US" 
+[PYTHON JOB]: "Setting up autologin for user kaadzos." 
+01:21:08 [6]: virtual void Calamares::JobThread::run()
+    Starting job "networkcfg" ( 25 / 32 ) 
+[PYTHON JOB]: Found gettext "en_US" in "/usr/share/locale/en_US" 
+01:21:08 [6]: virtual void Calamares::JobThread::run()
+    Starting job "hwclock" ( 26 / 32 ) 
+[PYTHON JOB]: Found gettext "en_US" in "/usr/share/locale/en_US" 
+    .. Running QList("hwclock", "--systohc", "--utc") 
+    .. Target cmd: QList("hwclock", "--systohc", "--utc") Exit code: 127 output:
+chroot: failed to run command 'hwclock': No such file or directory
+[PYTHON JOB]: "Hwclock returned error code 127" 
+[PYTHON JOB]: "  .. RTC method failed, trying ISA bus method." 
+    .. Running QList("hwclock", "--systohc", "--utc", "--directisa") 
+    .. Target cmd: QList("hwclock", "--systohc", "--utc", "--directisa") Exit code: 127 output:
+chroot: failed to run command 'hwclock': No such file or directory
+[PYTHON JOB]: "Hwclock returned error code 127" 
+[PYTHON JOB]: "  .. ISA bus method failed." 
+[PYTHON JOB]: "BIOS or Kernel BUG: Setting hwclock failed." 
+01:21:09 [6]: virtual void Calamares::JobThread::run()
+    Starting job "services-systemd" ( 27 / 32 ) 
+[PYTHON JOB]: Found gettext "en_US" in "/usr/share/locale/en_US" 
+    .. Running QList("systemctl", "enable", "NetworkManager.service") 
+    .. Running QList("systemctl", "enable", "greetd.service") 
+    .. Running QList("systemctl", "enable", "kaadzos-firstboot.service") 
+01:21:10 [6]: virtual void Calamares::JobThread::run()
+    Starting job "bootloader" ( 28 / 32 ) 
+/usr/lib/x86_64-linux-gnu/calamares/modules/bootloader/main.py:392: SyntaxWarning: invalid escape sequence '\$'
+  prefix, generator_name = re.match("(.*)\${([^}]*)}$", name).groups()
+[PYTHON JOB]: Found gettext "en_US" in "/usr/share/locale/en_US" 
+[PYTHON JOB]: "Bootloader: grub (bios)" 
+    .. Running QList("grub-install", "--target=i386-pc", "--recheck", "--force", "/dev/vda") 
+    .. Running QList("grub-mkconfig", "-o", "/boot/grub/grub.cfg") 
+01:21:27 [6]: virtual void Calamares::JobThread::run()
+    Starting job "grubcfg" ( 29 / 32 ) 
+[PYTHON JOB]: Found gettext "en_US" in "/usr/share/locale/en_US" 
+    .. Running QList("sh", "-c", "which dracut") 
+    .. Target cmd: QList("sh", "-c", "which dracut") Exit code: 1 (no output) 
+    .. Running QList("sh", "-c", "which plymouth") 
+    .. Running QList("sh", "-c", "grep -q \"^HOOKS.*systemd\" /etc/mkinitcpio.conf") 
+    .. Target cmd: QList("sh", "-c", "grep -q \"^HOOKS.*systemd\" /etc/mkinitcpio.conf") Exit code: 2 output:
+grep: /etc/mkinitcpio.conf: No such file or directory
+01:21:29 [6]: virtual void Calamares::JobThread::run()
+    Starting job "Creating initramfs…" ( 30 / 32 ) 
+01:21:29 [6]: virtual Calamares::JobResult InitramfsJob::exec()
+    Updating initramfs with kernel "all" 
+    .. Running QList("update-initramfs", "-k", "all", "-c", "-t") 
+01:29:15 [6]: virtual void Calamares::JobThread::run()
+    Starting job "Running shell processes…" ( 31 / 32 ) 
+    .. Running QList("/bin/sh", "-c", "/usr/local/bin/kaadzos-install-finalize") 
+01:29:16 [6]: Calamares::CommandList::run()::<lambda(QString)>
+    "KAADZOS_INSTALL_STEP begin name=finalize since=813s\n" 
+01:29:16 [6]: Calamares::CommandList::run()::<lambda(QString)>
+    "KAADZOS_INSTALL_STEP begin name=finalize.live-files since=813s\n" 
+01:29:17 [6]: Calamares::CommandList::run()::<lambda(QString)>
+    "ERROR: ld.so: object '/usr/local/lib/kaadzos-calamares-map.so' from LD_PRELOAD cannot be preloaded (cannot open shared object file): ignored.\n" 
+01:29:17 [6]: Calamares::CommandList::run()::<lambda(QString)>
+    "ERROR: ld.so: object '/usr/local/lib/kaadzos-calamares-map.so' from LD_PRELOAD cannot be preloaded (cannot open shared object file): ignored.\n" 
+01:29:17 [6]: Calamares::CommandList::run()::<lambda(QString)>
+    "ERROR: ld.so: object '/usr/local/lib/kaadzos-calamares-map.so' from LD_PRELOAD cannot be preloaded (cannot open shared object file): ignored.\n" 
+01:29:17 [6]: Calamares::CommandList::run()::<lambda(QString)>
+    "ERROR: ld.so: object '/usr/local/lib/kaadzos-calamares-map.so' from LD_PRELOAD cannot be preloaded (cannot open shared object file): ignored.\n" 
+01:29:17 [6]: Calamares::CommandList::run()::<lambda(QString)>
+    "KAADZOS_INSTALL_STEP end name=finalize.live-files elapsed=1s since=814s\n" 
+01:29:17 [6]: Calamares::CommandList::run()::<lambda(QString)>
+    "ERROR: ld.so: object '/usr/local/lib/kaadzos-calamares-map.so' from LD_PRELOAD cannot be preloaded (cannot open shared object file): ignored.\n" 
+01:29:17 [6]: Calamares::CommandList::run()::<lambda(QString)>
+    "ERROR: ld.so: object '/usr/local/lib/kaadzos-calamares-map.so' from LD_PRELOAD cannot be preloaded (cannot open shared object file): ignored.\n" 
+01:29:17 [6]: Calamares::CommandList::run()::<lambda(QString)>
+    "ERROR: ld.so: object '/usr/local/lib/kaadzos-calamares-map.so' from LD_PRELOAD cannot be preloaded (cannot open shared object file): ignored.\n" 
+01:29:17 [6]: Calamares::CommandList::run()::<lambda(QString)>
+    "KAADZOS_INSTALL_STEP begin name=finalize.greeter since=814s\n" 
+01:29:17 [6]: Calamares::CommandList::run()::<lambda(QString)>
+    "ERROR: ld.so: object '/usr/local/lib/kaadzos-calamares-map.so' from LD_PRELOAD cannot be preloaded (cannot open shared object file): ignored.\n" 
+01:29:19 [6]: Calamares::CommandList::run()::<lambda(QString)>
+    "ERROR: ld.so: object '/usr/local/lib/kaadzos-calamares-map.so' from LD_PRELOAD cannot be preloaded (cannot open shared object file): ignored.\n" 
+01:29:19 [6]: Calamares::CommandList::run()::<lambda(QString)>
+    "ERROR: ld.so: object '/usr/local/lib/kaadzos-calamares-map.so' from LD_PRELOAD cannot be preloaded (cannot open shared object file): ignored.\n" 
+01:29:19 [6]: Calamares::CommandList::run()::<lambda(QString)>
+    "ERROR: ld.so: object '/usr/local/lib/kaadzos-calamares-map.so' from LD_PRELOAD cannot be preloaded (cannot open shared object file): ignored.\n" 
+01:29:19 [6]: Calamares::CommandList::run()::<lambda(QString)>
+    "KAADZOS_INSTALL_STEP end name=finalize.greeter elapsed=2s since=816s\n" 
+01:29:19 [6]: Calamares::CommandList::run()::<lambda(QString)>
+    "ERROR: ld.so: object '/usr/local/lib/kaadzos-calamares-map.so' from LD_PRELOAD cannot be preloaded (cannot open shared object file): ignored.\n" 
+01:29:19 [6]: Calamares::CommandList::run()::<lambda(QString)>
+    "ERROR: ld.so: object '/usr/local/lib/kaadzos-calamares-map.so' from LD_PRELOAD cannot be preloaded (cannot open shared object file): ignored.\n" 
+01:29:19 [6]: Calamares::CommandList::run()::<lambda(QString)>
+    "ERROR: ld.so: object '/usr/local/lib/kaadzos-calamares-map.so' from LD_PRELOAD cannot be preloaded (cannot open shared object file): ignored.\n" 
+01:29:19 [6]: Calamares::CommandList::run()::<lambda(QString)>
+    "KAADZOS_INSTALL_STEP begin name=finalize.units since=816s\n" 
+01:29:19 [6]: Calamares::CommandList::run()::<lambda(QString)>
+    "ERROR: ld.so: object '/usr/local/lib/kaadzos-calamares-map.so' from LD_PRELOAD cannot be preloaded (cannot open shared object file): ignored.\n" 
+01:29:19 [6]: Calamares::CommandList::run()::<lambda(QString)>
+    "ERROR: ld.so: object '/usr/local/lib/kaadzos-calamares-map.so' from LD_PRELOAD cannot be preloaded (cannot open shared object file): ignored.\n" 
+01:29:19 [6]: Calamares::CommandList::run()::<lambda(QString)>
+    "ERROR: ld.so: object '/usr/local/lib/kaadzos-calamares-map.so' from LD_PRELOAD cannot be preloaded (cannot open shared object file): ignored.\n" 
+01:29:19 [6]: Calamares::CommandList::run()::<lambda(QString)>
+    "KAADZOS_INSTALL_STEP end name=finalize.units elapsed=0s since=816s\n" 
+01:29:19 [6]: Calamares::CommandList::run()::<lambda(QString)>
+    "ERROR: ld.so: object '/usr/local/lib/kaadzos-calamares-map.so' from LD_PRELOAD cannot be preloaded (cannot open shared object file): ignored.\n" 
+01:29:19 [6]: Calamares::CommandList::run()::<lambda(QString)>
+    "ERROR: ld.so: object '/usr/local/lib/kaadzos-calamares-map.so' from LD_PRELOAD cannot be preloaded (cannot open shared object file): ignored.\n" 
+01:29:19 [6]: Calamares::CommandList::run()::<lambda(QString)>
+    "ERROR: ld.so: object '/usr/local/lib/kaadzos-calamares-map.so' from LD_PRELOAD cannot be preloaded (cannot open shared object file): ignored.\n" 
+01:29:20 [6]: Calamares::CommandList::run()::<lambda(QString)>
+    "KAADZOS_INSTALL_STEP begin name=finalize.apt-sources since=816s\n" 
+01:29:20 [6]: Calamares::CommandList::run()::<lambda(QString)>
+    "ERROR: ld.so: object '/usr/local/lib/kaadzos-calamares-map.so' from LD_PRELOAD cannot be preloaded (cannot open shared object file): ignored.\n" 
+01:29:20 [6]: Calamares::CommandList::run()::<lambda(QString)>
+    "ERROR: ld.so: object '/usr/local/lib/kaadzos-calamares-map.so' from LD_PRELOAD cannot be preloaded (cannot open shared object file): ignored.\n" 
+01:29:20 [6]: Calamares::CommandList::run()::<lambda(QString)>
+    "ERROR: ld.so: object '/usr/local/lib/kaadzos-calamares-map.so' from LD_PRELOAD cannot be preloaded (cannot open shared object file): ignored.\n" 
+01:29:20 [6]: Calamares::CommandList::run()::<lambda(QString)>
+    "KAADZOS_INSTALL_STEP end name=finalize.apt-sources elapsed=1s since=817s\n" 
+01:29:20 [6]: Calamares::CommandList::run()::<lambda(QString)>
+    "ERROR: ld.so: object '/usr/local/lib/kaadzos-calamares-map.so' from LD_PRELOAD cannot be preloaded (cannot open shared object file): ignored.\n" 
+01:29:20 [6]: Calamares::CommandList::run()::<lambda(QString)>
+    "ERROR: ld.so: object '/usr/local/lib/kaadzos-calamares-map.so' from LD_PRELOAD cannot be preloaded (cannot open shared object file): ignored.\n" 
+01:29:20 [6]: Calamares::CommandList::run()::<lambda(QString)>
+    "ERROR: ld.so: object '/usr/local/lib/kaadzos-calamares-map.so' from LD_PRELOAD cannot be preloaded (cannot open shared object file): ignored.\n" 
+01:29:20 [6]: Calamares::CommandList::run()::<lambda(QString)>
+    "KAADZOS_INSTALL_STEP begin name=finalize.installed since=817s\n" 
+01:29:20 [6]: Calamares::CommandList::run()::<lambda(QString)>
+    "ERROR: ld.so: object '/usr/local/lib/kaadzos-calamares-map.so' from LD_PRELOAD cannot be preloaded (cannot open shared object file): ignored.\n" 
+01:29:20 [6]: Calamares::CommandList::run()::<lambda(QString)>
+    "ERROR: ld.so: object '/usr/local/lib/kaadzos-calamares-map.so' from LD_PRELOAD cannot be preloaded (cannot open shared object file): ignored.\n" 
+01:29:20 [6]: Calamares::CommandList::run()::<lambda(QString)>
+    "ERROR: ld.so: object '/usr/local/lib/kaadzos-calamares-map.so' from LD_PRELOAD cannot be preloaded (cannot open shared object file): ignored.\n" 
+01:29:20 [6]: Calamares::CommandList::run()::<lambda(QString)>
+    "ERROR: ld.so: object '/usr/local/lib/kaadzos-calamares-map.so' from LD_PRELOAD cannot be preloaded (cannot open shared object file): ignored.\n" 
+01:29:20 [6]: Calamares::CommandList::run()::<lambda(QString)>
+    "ERROR: ld.so: object '/usr/local/lib/kaadzos-calamares-map.so' from LD_PRELOAD cannot be preloaded (cannot open shared object file): ignored.\n" 
+01:29:20 [6]: Calamares::CommandList::run()::<lambda(QString)>
+    "KAADZOS_INSTALL_STEP end name=finalize.installed elapsed=0s since=817s\n" 
+01:29:20 [6]: Calamares::CommandList::run()::<lambda(QString)>
+    "ERROR: ld.so: object '/usr/local/lib/kaadzos-calamares-map.so' from LD_PRELOAD cannot be preloaded (cannot open shared object file): ignored.\n" 
+01:29:20 [6]: Calamares::CommandList::run()::<lambda(QString)>
+    "ERROR: ld.so: object '/usr/local/lib/kaadzos-calamares-map.so' from LD_PRELOAD cannot be preloaded (cannot open shared object file): ignored.\n" 
+01:29:20 [6]: Calamares::CommandList::run()::<lambda(QString)>
+    "ERROR: ld.so: object '/usr/local/lib/kaadzos-calamares-map.so' from LD_PRELOAD cannot be preloaded (cannot open shared object file): ignored.\n" 
+01:29:20 [6]: Calamares::CommandList::run()::<lambda(QString)>
+    "KAADZOS_INSTALL_STEP end name=finalize elapsed=4s since=817s\n" 
+01:29:20 [6]: Calamares::CommandList::run()::<lambda(QString)>
+    "ERROR: ld.so: object '/usr/local/lib/kaadzos-calamares-map.so' from LD_PRELOAD cannot be preloaded (cannot open shared object file): ignored.\n" 
+01:29:20 [6]: Calamares::CommandList::run()::<lambda(QString)>
+    "kaadzos-install-finalize: target marked as installed\n" 
+01:29:20 [6]: virtual void Calamares::JobThread::run()
+    Starting job "Unmounting file systems…" ( 32 / 32 ) 
+01:29:20 [6]: Calamares::JobResult unmountTargetMounts(const QString&)
+    Read 6 entries from "/tmp/calamares-root-b12elvwe/" 
+    .. Running QList("umount", "-lv", "/tmp/calamares-root-b12elvwe/sys") 
+    .. Running QList("udevadm", "settle") 
+    .. Running QList("sync") 
+    .. Running QList("umount", "-lv", "/tmp/calamares-root-b12elvwe/run/udev") 
+    .. Running QList("udevadm", "settle") 
+    .. Running QList("sync") 
+    .. Running QList("umount", "-lv", "/tmp/calamares-root-b12elvwe/run") 
+    .. Running QList("udevadm", "settle") 
+    .. Running QList("sync") 
+    .. Running QList("umount", "-lv", "/tmp/calamares-root-b12elvwe/proc") 
+    .. Running QList("udevadm", "settle") 
+    .. Running QList("sync") 
+    .. Running QList("umount", "-lv", "/tmp/calamares-root-b12elvwe/dev/pts") 
+    .. Running QList("udevadm", "settle") 
+    .. Running QList("sync") 
+    .. Running QList("umount", "-lv", "/tmp/calamares-root-b12elvwe/dev") 
+    .. Running QList("udevadm", "settle") 
+    .. Running QList("sync") 
+    .. Running QList("umount", "-lv", "/tmp/calamares-root-b12elvwe") 
+    .. Running QList("udevadm", "settle") 
+    .. Running QList("sync") 
+01:29:27 [6]: void Config::doNotify(bool, bool)
+    Notification not sent; completion: succeeded 
+01:29:27 [6]: void Config::doRestart(bool)
+    mode= "never"  user wants restart? false force restart? false 
+01:29:27 [6]: void {anonymous}::PowerManagementInterface::uninhibitSleep()
+    Sleep was never inhibited. 
+Shutting down Calamares... 
+Finished shutdown. 
+KAADZOS_CI_LOG_END
+[ 1323.376129] reboot: Power down
