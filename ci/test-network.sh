@@ -138,11 +138,13 @@ chmod +x "$bin/nmcli"
 
 cat > "$bin/zenity" <<'EOF'
 #!/bin/sh
-{
-  printf 'zenity'
-  for arg in "$@"; do printf ' [%s]' "$arg"; done
-  printf '\n'
-} >> "$KAADZOS_TEST_LOG"
+# A dialog text can contain newlines; keep one log line per call, and write it
+# with a single printf so a background dialog cannot interleave with nmcli.
+line=zenity
+for arg in "$@"; do
+  line="$line [$(printf '%s' "$arg" | tr '\n' ' ')]"
+done
+printf '%s\n' "$line" >> "$KAADZOS_TEST_LOG"
 
 [ "${FAKE_ZENITY_CANCEL:-0}" = 1 ] && exit 1
 
@@ -304,39 +306,41 @@ export FAKE_ZENITY_CHOICE FAKE_ZENITY_HIDDEN_SSID FAKE_ZENITY_ENTRY
 run connect
 expect 'nmcli [device] [wifi] [connect] [HiddenNet] [password] [hiddenpass] [hidden] [yes] [ifname] [wlan0]'
 
-# The installer preflight is optional: yes connects, no installs offline, and
-# an already-connected machine is left alone.
+# The installer preflight opens the network list directly, like the network
+# page of a Windows or macOS setup. The cancel button installs offline, an
+# already-connected machine is left alone, and so is one without a Wi-Fi card.
 reset_fakes
-FAKE_ZENITY_QUESTION=0
 FAKE_ZENITY_SSID=HomeNet
 FAKE_ZENITY_ENTRY=s3cret
-export FAKE_ZENITY_QUESTION FAKE_ZENITY_SSID FAKE_ZENITY_ENTRY
+export FAKE_ZENITY_SSID FAKE_ZENITY_ENTRY
 run installer
+expect 'zenity [--list] [--title=Wi-Fi]'
+expect '[--cancel-label=Install offline]'
 expect 'nmcli [device] [wifi] [connect] [HomeNet] [password] [s3cret] [ifname] [wlan0]'
 
 reset_fakes
-FAKE_ZENITY_QUESTION=1
-export FAKE_ZENITY_QUESTION
+FAKE_ZENITY_CANCEL=1
+export FAKE_ZENITY_CANCEL
 run installer
-expect 'zenity [--question]'
+expect 'zenity [--list] [--title=Wi-Fi]'
 if grep -Fq 'nmcli [device] [wifi] [connect]' "$log"; then
-  fail "declining the installer Wi-Fi prompt still connected"
+  fail "cancelling the installer Wi-Fi list still connected"
 fi
 
 reset_fakes
 FAKE_NMCLI_STATE=connected
 export FAKE_NMCLI_STATE
 run installer
-if grep -Fq 'zenity [--question]' "$log"; then
-  fail "the installer prompted even though the network was already connected"
+if grep -Fq 'zenity [--list]' "$log"; then
+  fail "the installer showed the picker even though the network was already connected"
 fi
 
 reset_fakes
 FAKE_NMCLI_NO_WIFI=1
 export FAKE_NMCLI_NO_WIFI
 run installer
-if grep -Fq 'zenity [--question]' "$log"; then
-  fail "the installer prompted without a Wi-Fi adapter"
+if grep -Fq 'zenity [--list]' "$log"; then
+  fail "the installer showed the picker without a Wi-Fi adapter"
 fi
 
 # Status, radio toggle, editor and menu dispatch.

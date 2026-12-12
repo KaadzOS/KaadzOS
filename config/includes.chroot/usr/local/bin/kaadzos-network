@@ -119,6 +119,27 @@ status_dialog() {
   fi
 }
 
+# Rescan best-effort; an adapter may be busy, and the last scan is still
+# useful. A small progress window shows that work is happening, so an empty or
+# offline scan never looks like a frozen installer. Both calls are bounded.
+wifi_scan() {
+  if ! have zenity; then
+    LC_ALL=C timeout 8 nmcli device wifi rescan ifname "$wifi_dev" \
+      >/dev/null 2>&1 || true
+    sleep 1
+    return 0
+  fi
+  zenity --progress --pulsate --no-cancel --title="Wi-Fi" \
+    --text="Looking for Wi-Fi networks..." --width=420 \
+    >/dev/null 2>&1 &
+  scan_pid=$!
+  LC_ALL=C timeout 8 nmcli device wifi rescan ifname "$wifi_dev" \
+    >/dev/null 2>&1 || true
+  sleep 1
+  kill "$scan_pid" 2>/dev/null || true
+  wait "$scan_pid" 2>/dev/null || true
+}
+
 list_wifi() {
   ensure_workdir
   raw=$workdir/wifi.raw
@@ -130,11 +151,7 @@ list_wifi() {
   : > "$sorted"
   : > "$wifi_map"
 
-  # Rescan best-effort; an adapter may be busy, and the last scan is still
-  # useful. Keep the wait short so the dialog stays responsive.
-  LC_ALL=C timeout 10 nmcli device wifi rescan ifname "$wifi_dev" \
-    >/dev/null 2>&1 || true
-  sleep 1
+  wifi_scan
   if ! LC_ALL=C timeout 20 nmcli -m multiline \
     -f IN-USE,SSID,SIGNAL,SECURITY device wifi list ifname "$wifi_dev" \
     > "$raw" 2>/dev/null; then
@@ -213,23 +230,25 @@ list_wifi() {
 }
 
 show_wifi_list() {
-  wifi_text=$(printf 'Wi-Fi: %s\nConnected: %s\nSelect a network. Connected networks are marked with *.' \
-    "$(wifi_radio)" "$(active_summary)")
+  if [ -n "${KAADZOS_WIFI_CANCEL_LABEL:-}" ]; then
+    wifi_hint="Select a network to connect, or choose $KAADZOS_WIFI_CANCEL_LABEL."
+  else
+    wifi_hint="Select a network. Connected networks are marked with *."
+  fi
+  wifi_text=$(printf 'Wi-Fi: %s\nConnected: %s\n%s' \
+    "$(wifi_radio)" "$(active_summary)" "$wifi_hint")
 
+  cancel_label=${KAADZOS_WIFI_CANCEL_LABEL:-Cancel}
   set -- --list --title="Wi-Fi" --text="$wifi_text" \
     --hide-column=1 --print-column=1 \
-    --ok-label="Connect" --cancel-label="Cancel" \
+    --ok-label="Connect" --cancel-label="$cancel_label" \
     --column="ID" --column="Network" --column="Signal" --column="Security" \
     --width=760 --height=500
 
-  set -- "$@" "__rescan__" "Rescan networks" "" ""
-  set -- "$@" "__hidden__" "Join a hidden network" "" ""
-  if have nm-connection-editor; then
-    set -- "$@" "__advanced__" "Advanced connection editor" "" ""
-  fi
-
+  # Nearby networks come first, like the network list on Windows and macOS:
+  # the extra commands stay below them so the common task is the first one.
   if [ ! -s "$wifi_map" ]; then
-    set -- "$@" "__none__" "No networks found - select Rescan" "" ""
+    set -- "$@" "__none__" "No networks found - select Refresh" "" ""
   else
     while IFS="$tab" read -r row_id row_security row_use row_signal row_ssid; do
       [ -n "$row_ssid" ] || continue
@@ -241,6 +260,12 @@ show_wifi_list() {
       esac
       set -- "$@" "$row_id" "$row_label" "${row_signal}%" "$row_security_display"
     done < "$wifi_map"
+  fi
+
+  set -- "$@" "__rescan__" "Refresh the list" "" ""
+  set -- "$@" "__hidden__" "Join a hidden network" "" ""
+  if have nm-connection-editor; then
+    set -- "$@" "__advanced__" "Advanced connection editor" "" ""
   fi
 
   zenity "$@"
@@ -270,10 +295,10 @@ connect_wifi() {
       ''|-|--|none|Open|open|OWE|owe) cw_password= ;;
       *)
         cw_password=$(zenity --entry --hide-text --title="Wi-Fi password" \
-          --text="Enter the Wi-Fi password." \
+          --text="Enter the password for $cw_ssid." \
           --ok-label="Connect" --cancel-label="Cancel") || return 0
         if [ -z "$cw_password" ]; then
-          error_dialog "A password is required for this network."
+          error_dialog "A password is required for $cw_ssid."
           return 1
         fi
         ;;
@@ -450,9 +475,9 @@ menu() {
 }
 
 installer() {
-  # Called from kaadzos-install before Calamares starts. Never block an
-  # offline install: the live image carries everything needed without a
-  # network. This prompt only exists so Wi-Fi can be configured graphically.
+  # Called from kaadzos-install before Calamares starts. The Wi-Fi list opens
+  # directly, like the network page of a Windows or macOS setup, and the
+  # cancel button installs offline: the base image needs no network.
   if ! have nmcli || ! have zenity; then
     return 0
   fi
@@ -462,10 +487,8 @@ installer() {
   esac
   wifi_dev=$(wifi_device)
   [ -n "$wifi_dev" ] || return 0
-  installer_text=$(printf 'Connect to Wi-Fi before installing KaadzOS?\n\nYou can install offline, but optional packs and updates need a network connection.')
-  if ! question "$installer_text" "Connect to Wi-Fi" "Install offline"; then
-    return 0
-  fi
+  KAADZOS_WIFI_CANCEL_LABEL="Install offline"
+  export KAADZOS_WIFI_CANCEL_LABEL
   wifi_menu || true
   return 0
 }

@@ -1,8 +1,9 @@
 #!/bin/sh
 # Functional checks for kaadzos-control without touching the host session.
 # Every external command is a fake first in PATH; the helper must call only
-# the fake, which records its arguments. This exercises the menu dispatch,
-# power-profile cycle, confirmation path and direct action entry points.
+# the fake, which records its arguments. This exercises the graphical pages
+# (Wi-Fi, sound, display, Bluetooth, power, session), their sliders, the menu
+# dispatch, the confirmation path and the direct action entry points.
 set -eu
 
 root=$(cd "$(dirname "$0")/.." && pwd)
@@ -44,22 +45,59 @@ case ${1:-} in
 esac
 EOF
 
+# A fake battery, so the power page shows its graphical panel.
+cat > "$bin/upower" <<'EOF'
+#!/bin/sh
+case ${1:-} in
+  -e) printf '/org/freedesktop/UPower/devices/battery_BAT0\n' ;;
+  -i) printf '  state:               discharging\n  percentage:          80%%\n' ;;
+esac
+EOF
+
+# The fake returns a different answer per window title, so a page can be
+# followed by its slider or its radio list in one run.
 cat > "$bin/zenity" <<'EOF'
 #!/bin/sh
 printf 'zenity %s\n' "$*" >> "$KAADZOS_TEST_LOG"
+mode=
+title=
 for arg in "$@"; do
   case $arg in
-    --question)
-      [ "${FAKE_ZENITY_QUESTION:-1}" = 0 ] && exit 0
-      exit 1
-      ;;
-    --list)
-      [ "${FAKE_ZENITY_CANCEL:-0}" = 1 ] && exit 1
-      printf '%s\n' "${FAKE_ZENITY_CHOICE:-}"
-      exit 0
-      ;;
+    --question) mode=question ;;
+    --list) mode=list ;;
+    --radiolist) mode=radiolist ;;
+    --scale) mode=scale ;;
+    --title=*) title=${arg#--title=} ;;
   esac
 done
+answer() {
+  printf '%s\n' "$1"
+}
+case $mode in
+  question)
+    [ "${FAKE_ZENITY_QUESTION:-1}" = 0 ] && exit 0
+    exit 1
+    ;;
+  list|radiolist)
+    [ "${FAKE_ZENITY_CANCEL:-0}" = 1 ] && exit 1
+    case $title in
+      *"Power profile"*) answer "${FAKE_PROFILE_CHOICE:-}" ;;
+      *Power*) answer "${FAKE_POWER_CHOICE:-}" ;;
+      *Sound*) answer "${FAKE_SOUND_CHOICE:-}" ;;
+      *Display*) answer "${FAKE_DISPLAY_CHOICE:-}" ;;
+      *Bluetooth*) answer "${FAKE_BLUETOOTH_CHOICE:-}" ;;
+      *Session*) answer "${FAKE_SESSION_CHOICE:-}" ;;
+      *Network*) answer "${FAKE_NETWORK_CHOICE:-}" ;;
+      *Printers*) answer "${FAKE_HARDWARE_CHOICE:-}" ;;
+      *) answer "${FAKE_ZENITY_CHOICE:-}" ;;
+    esac
+    exit 0
+    ;;
+  scale)
+    printf '%s\n' "${FAKE_ZENITY_SCALE:-60}"
+    exit 0
+    ;;
+esac
 exit 0
 EOF
 
@@ -103,10 +141,91 @@ expect 'wpctl set-volume -l 1.5 @DEFAULT_AUDIO_SINK@ 5%+'
 run volume-down
 expect 'wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-'
 
+# The volume page opens a slider and applies the chosen percentage.
+FAKE_ZENITY_CHOICE='Sound'
+FAKE_SOUND_CHOICE='Sound: volume'
+FAKE_ZENITY_SCALE=35
+export FAKE_ZENITY_CHOICE FAKE_SOUND_CHOICE FAKE_ZENITY_SCALE
+run
+expect 'wpctl set-volume @DEFAULT_AUDIO_SINK@ 35%'
+if ! grep -Fq 'zenity --scale' "$log"; then
+  fail "the sound page must offer a volume slider"
+fi
+
+FAKE_SOUND_CHOICE='Sound: mute'
+export FAKE_SOUND_CHOICE
+run
+expect 'wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle'
+
+# The display page opens a brightness slider and applies the percentage.
+FAKE_ZENITY_CHOICE='Display'
+FAKE_DISPLAY_CHOICE='Display: brightness'
+FAKE_ZENITY_SCALE=45
+export FAKE_ZENITY_CHOICE FAKE_DISPLAY_CHOICE FAKE_ZENITY_SCALE
+run
+expect 'brightnessctl set 45%'
+if ! grep -Fq 'zenity --scale' "$log"; then
+  fail "the display page must offer a brightness slider"
+fi
+
+# Wi-Fi is one click away from the control centre and uses the network list.
+FAKE_ZENITY_CHOICE='Wi-Fi & Network'
+export FAKE_ZENITY_CHOICE
+run
+expect 'kaadzos-network connect'
+
+FAKE_ZENITY_CHOICE='Network status and advanced'
+FAKE_NETWORK_CHOICE='Network: status'
+export FAKE_ZENITY_CHOICE FAKE_NETWORK_CHOICE
+run
+expect 'kaadzos-network status'
+
+# Bluetooth page, power page and the radiolist for the power profile.
+FAKE_ZENITY_CHOICE='Bluetooth'
+FAKE_BLUETOOTH_CHOICE='Bluetooth: power'
+export FAKE_ZENITY_CHOICE FAKE_BLUETOOTH_CHOICE
+run
+expect 'kaadzos-bluetooth toggle'
+
+FAKE_ZENITY_CHOICE='Power'
+FAKE_POWER_CHOICE='Power: profile'
+FAKE_PROFILE_CHOICE=performance
+export FAKE_ZENITY_CHOICE FAKE_POWER_CHOICE FAKE_PROFILE_CHOICE
+run
+expect 'powerprofilesctl set performance'
+
+FAKE_POWER_CHOICE='Power: battery'
+export FAKE_POWER_CHOICE
+run
+if ! grep -Fq 'zenity --info' "$log"; then
+  fail "the battery row must show a graphical battery panel"
+fi
+
+FAKE_ZENITY_CHOICE='Session'
+FAKE_SESSION_CHOICE='Session: reboot'
+FAKE_ZENITY_QUESTION=0
+export FAKE_ZENITY_CHOICE FAKE_SESSION_CHOICE FAKE_ZENITY_QUESTION
+run
+expect 'systemctl reboot'
+
+FAKE_ZENITY_QUESTION=1
+export FAKE_ZENITY_QUESTION
+run
+if grep -Fq 'systemctl reboot' "$log"; then
+  fail "a cancelled restart still called systemctl"
+fi
+
 FAKE_POWER_PROFILE=performance
 export FAKE_POWER_PROFILE
 run power-profile
-expect 'powerprofilesctl set balanced'
+if ! grep -Fq 'zenity --list --radiolist' "$log"; then
+  fail "the power profile entry point must open a graphical list"
+fi
+
+FAKE_ZENITY_QUESTION=0
+export FAKE_ZENITY_QUESTION
+run reboot
+expect 'systemctl reboot'
 
 FAKE_ZENITY_QUESTION=1
 export FAKE_ZENITY_QUESTION
@@ -115,11 +234,8 @@ if grep -Fq 'systemctl poweroff' "$log"; then
   fail "cancelled poweroff still called systemctl"
 fi
 
-FAKE_ZENITY_QUESTION=0
-export FAKE_ZENITY_QUESTION
-run reboot
-expect 'systemctl reboot'
-
+# Legacy action labels stay dispatchable, so an older binding or search entry
+# still works after the pages were reorganised.
 FAKE_ZENITY_CHOICE='Audio: mute output'
 export FAKE_ZENITY_CHOICE
 run
@@ -154,11 +270,19 @@ expect 'kaadzos-settings hardware'
 run network
 expect 'kaadzos-network '
 
+FAKE_SOUND_CHOICE='Sound: mixer'
+export FAKE_SOUND_CHOICE
+run sound
+expect 'pavucontrol '
+
+run wifi
+expect 'kaadzos-network connect'
+
 FAKE_ZENITY_CHOICE=''
 FAKE_ZENITY_CANCEL=1
 export FAKE_ZENITY_CHOICE FAKE_ZENITY_CANCEL
 run
-if grep -Fq 'wpctl ' "$log"; then
+if grep -Fq 'wpctl set-' "$log"; then
   fail "cancelled menu still performed an action"
 fi
 

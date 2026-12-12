@@ -1,22 +1,34 @@
 #!/bin/sh
 # KaadzOS control centre. The Waybar gear, the Super+Shift+S binding and the
-# Control Centre desktop entry all run this helper. Every optional command is
-# probed first, so a missing editor or daemon disables one item instead of
-# breaking the menu.
+# Control Centre desktop entry all run this helper. It is a set of graphical
+# pages built from zenity dialogs, so no setting needs a terminal: a Wi-Fi
+# picker with a password prompt, a volume slider, a brightness slider, switches
+# that show their current state, and a power page. Every optional command is
+# probed first, so a missing tool disables one row instead of breaking the app.
 set -eu
-
-notify() {
-  if command -v notify-send >/dev/null 2>&1; then
-    notify-send -a KaadzOS "$@" >/dev/null 2>&1 || true
-  fi
-}
 
 have() {
   command -v "$1" >/dev/null 2>&1
 }
 
+notify() {
+  if have notify-send; then
+    notify-send -a KaadzOS "$@" >/dev/null 2>&1 || true
+  fi
+}
+
+error() {
+  # $1 is the window title, $2 the message.
+  if have zenity; then
+    zenity --error --no-markup --title="$1" --text="$2" \
+      --width=540 >/dev/null 2>&1 || true
+  else
+    notify "$1" "$2"
+  fi
+}
+
 missing() {
-  notify "Control Centre" "$1 is not installed."
+  error "KaadzOS" "$1 is not installed."
 }
 
 confirm() {
@@ -30,6 +42,107 @@ confirm() {
   # Without zenity the menu selection itself is the confirmation.
   return 0
 }
+
+# --------------------------------------------------------------- current state
+# These read the current values so every page can show a real state instead of
+# a blind action. Each probe is bounded: a wedged daemon must not freeze the
+# window.
+
+audio_percent() {
+  if ! have wpctl; then
+    return 1
+  fi
+  line=$(timeout 5 wpctl get-volume @DEFAULT_AUDIO_SINK@ 2>/dev/null || true)
+  pct=$(printf '%s\n' "$line" \
+    | awk '/^Volume:/ { v = $2 * 100; printf "%d", v + 0.5; exit }')
+  case $pct in
+    ''|*[!0-9]*) pct=0 ;;
+  esac
+  printf '%s' "$pct"
+}
+
+audio_summary() {
+  if ! have wpctl; then
+    printf 'Audio tool is not installed'
+    return 0
+  fi
+  line=$(timeout 5 wpctl get-volume @DEFAULT_AUDIO_SINK@ 2>/dev/null || true)
+  case $line in
+    '') printf 'Volume unavailable' ;;
+    *MUTED*) printf 'Muted' ;;
+    *) printf 'Volume %s%%' "$(audio_percent)" ;;
+  esac
+}
+
+brightness_percent() {
+  if ! have brightnessctl; then
+    return 1
+  fi
+  pct=$(timeout 5 brightnessctl -m 2>/dev/null \
+    | awk -F, '{ gsub(/%/, "", $NF); print $NF; exit }')
+  case $pct in
+    ''|*[!0-9]*) pct=0 ;;
+  esac
+  printf '%s' "$pct"
+}
+
+night_state() {
+  if have pgrep && pgrep -x wlsunset >/dev/null 2>&1; then
+    printf 'On'
+  else
+    printf 'Off'
+  fi
+}
+
+net_summary() {
+  if ! have nmcli; then
+    printf 'NetworkManager is not installed'
+    return 0
+  fi
+  active=$(timeout 5 nmcli -g NAME,TYPE connection show --active 2>/dev/null \
+    | head -n 1) || true
+  radio=$(timeout 5 nmcli -g WIFI general 2>/dev/null | head -n 1) || true
+  if [ -n "$active" ]; then
+    name=${active%%:*}
+    type=${active#*:}
+    case $type in
+      *wireless*) printf 'Connected to %s' "$name" ;;
+      *) printf 'Connected: %s' "$name" ;;
+    esac
+    return 0
+  fi
+  case $radio in
+    disabled) printf 'Wi-Fi is off' ;;
+    ''|*) printf 'Offline' ;;
+  esac
+}
+
+bt_summary() {
+  if ! have bluetoothctl; then
+    printf 'Bluetooth is not installed'
+    return 0
+  fi
+  out=$(timeout 5 bluetoothctl show 2>/dev/null || true)
+  case $out in
+    *'Powered: yes'*) printf 'On' ;;
+    *'Powered: no'*) printf 'Off' ;;
+    *) printf 'No adapter' ;;
+  esac
+}
+
+power_summary() {
+  profile=balanced
+  if have powerprofilesctl; then
+    profile=$(timeout 5 powerprofilesctl get 2>/dev/null || true)
+  fi
+  case $profile in
+    performance|balanced|power-saver) ;;
+    *) profile=balanced ;;
+  esac
+  printf '%s' "$profile"
+}
+
+# ------------------------------------------------------------------ actions
 
 audio_mute() {
   if ! have wpctl; then
@@ -67,6 +180,48 @@ volume() {
   esac || notify -u critical "Audio" "Could not change the volume."
 }
 
+volume_slider() {
+  if ! have wpctl; then
+    missing wpctl
+    return 0
+  fi
+  if ! have zenity; then
+    volume up
+    return 0
+  fi
+  current=$(audio_percent) || current=0
+  value=$(zenity --scale --title="Volume" \
+    --text="Output volume" --min-value=0 --max-value=100 \
+    --value="$current" --step=1 \
+    --ok-label="Apply" --cancel-label="Cancel") || return 0
+  case $value in
+    ''|*[!0-9]*)
+      error "Volume" "That volume value is not valid."
+      return 1
+      ;;
+  esac
+  if wpctl set-volume @DEFAULT_AUDIO_SINK@ "$value%" >/dev/null 2>&1; then
+    notify "Audio" "Volume set to $value%."
+  else
+    error "Volume" "Could not change the volume."
+  fi
+}
+
+sound_panel() {
+  if ! have zenity; then
+    sound
+    return 0
+  fi
+  choice=$(zenity --list --title="Sound" \
+    --text="Output volume and applications" --hide-header --print-column=1 \
+    --column="Setting" --column="Current" --width=620 --height=340 \
+    "Sound: volume" "$(audio_summary)" \
+    "Sound: mute" "Mute or unmute the output" \
+    "Sound: mixer" "Per-application levels") || exit 0
+  [ -n "$choice" ] || exit 0
+  dispatch "$choice"
+}
+
 sound() {
   if have pavucontrol; then
     nohup pavucontrol >/tmp/kaadzos-pavucontrol.log 2>&1 &
@@ -77,6 +232,81 @@ sound() {
     exec foot -T Audio -e wpctl status
   fi
   missing pavucontrol
+}
+
+brightness_slider() {
+  if ! have brightnessctl; then
+    missing brightnessctl
+    return 0
+  fi
+  if ! have zenity; then
+    brightness +
+    return 0
+  fi
+  current=$(brightness_percent) || current=50
+  value=$(zenity --scale --title="Brightness" \
+    --text="Screen brightness" --min-value=1 --max-value=100 \
+    --value="$current" --step=1 \
+    --ok-label="Apply" --cancel-label="Cancel") || return 0
+  case $value in
+    ''|*[!0-9]*)
+      error "Brightness" "That brightness value is not valid."
+      return 1
+      ;;
+  esac
+  if brightnessctl set "$value%" >/dev/null 2>&1; then
+    return 0
+  fi
+  error "Brightness" "Could not change the backlight."
+}
+
+brightness() {
+  if ! have brightnessctl; then
+    missing brightnessctl
+    return 0
+  fi
+  if brightnessctl set "5%$1" >/dev/null 2>&1; then
+    return 0
+  fi
+  notify -u critical "Display" "Could not change the backlight."
+}
+
+display_panel() {
+  if ! have zenity; then
+    brightness +
+    return 0
+  fi
+  brightness_now=$(brightness_percent) || brightness_now=0
+  choice=$(zenity --list --title="Display" \
+    --text="Brightness and colour" --hide-header --print-column=1 \
+    --column="Setting" --column="Current" --width=620 --height=340 \
+    "Display: brightness" "Brightness ${brightness_now}%" \
+    "Display: night light" "Night light: $(night_state)") || exit 0
+  [ -n "$choice" ] || exit 0
+  dispatch "$choice"
+}
+
+night_light() {
+  if ! have wlsunset; then
+    missing wlsunset
+    return 0
+  fi
+  if have pgrep && pgrep -x wlsunset >/dev/null 2>&1; then
+    if have pkill; then
+      pkill -x wlsunset 2>/dev/null || true
+    fi
+    notify "Night light" "Warm colours are off."
+    return 0
+  fi
+  nohup wlsunset -t 4000 -T 6500 -s 18:00 -S 06:00 \
+    >/tmp/kaadzos-wlsunset.log 2>&1 &
+  sleep 1
+  if have pgrep && pgrep -x wlsunset >/dev/null 2>&1; then
+    notify "Night light" "Warm colours are on."
+  else
+    notify -u critical "Night light" \
+      "wlsunset could not start (gamma-control unsupported?)."
+  fi
 }
 
 bluetooth_manager() {
@@ -92,6 +322,70 @@ bluetooth_toggle() {
     return 0
   fi
   missing bluetoothctl
+}
+
+bluetooth_panel() {
+  if ! have zenity; then
+    bluetooth_manager
+    return 0
+  fi
+  choice=$(zenity --list --title="Bluetooth" \
+    --text="Bluetooth: $(bt_summary)" --hide-header --print-column=1 \
+    --column="Setting" --column="Detail" --width=620 --height=320 \
+    "Bluetooth: devices" "Open the device manager" \
+    "Bluetooth: power" "Turn the adapter on or off") || exit 0
+  [ -n "$choice" ] || exit 0
+  dispatch "$choice"
+}
+
+wifi_panel() {
+  # One click from the control centre to the network list and the password
+  # prompt: the same graphical picker the desktop uses.
+  if have kaadzos-network; then
+    exec kaadzos-network connect
+  fi
+  if have nm-connection-editor; then
+    exec nm-connection-editor
+  fi
+  missing nmcli
+}
+
+network_panel() {
+  if ! have zenity; then
+    network
+    return 0
+  fi
+  choice=$(zenity --list --title="Network" \
+    --text="Network: $(net_summary)" --hide-header --print-column=1 \
+    --column="Setting" --column="Detail" --width=620 --height=340 \
+    "Network: status" "Show devices, addresses and connections" \
+    "Network: advanced" "Static address, VPN and enterprise networks") || exit 0
+  [ -n "$choice" ] || exit 0
+  dispatch "$choice"
+}
+
+network_connect() {
+  if have kaadzos-network; then
+    exec kaadzos-network connect
+  fi
+  missing kaadzos-network
+}
+
+network_status() {
+  if have kaadzos-network; then
+    exec kaadzos-network status
+  fi
+  missing kaadzos-network
+}
+
+network_advanced() {
+  if have kaadzos-network; then
+    exec kaadzos-network advanced
+  fi
+  if have nm-connection-editor; then
+    exec nm-connection-editor
+  fi
+  missing nm-connection-editor
 }
 
 network() {
@@ -127,38 +421,19 @@ hardware() {
   missing kaadzos-settings
 }
 
-brightness() {
-  if ! have brightnessctl; then
-    missing brightnessctl
+hardware_panel() {
+  if ! have zenity; then
+    hardware
     return 0
   fi
-  if brightnessctl set "5%$1" >/dev/null 2>&1; then
-    return 0
-  fi
-  notify -u critical "Display" "Could not change the backlight."
-}
-
-night_light() {
-  if ! have wlsunset; then
-    missing wlsunset
-    return 0
-  fi
-  if have pgrep && pgrep -x wlsunset >/dev/null 2>&1; then
-    if have pkill; then
-      pkill -x wlsunset 2>/dev/null || true
-    fi
-    notify "Night light" "Warm colours are off."
-    return 0
-  fi
-  nohup wlsunset -t 4000 -T 6500 -s 18:00 -S 06:00 \
-    >/tmp/kaadzos-wlsunset.log 2>&1 &
-  sleep 1
-  if have pgrep && pgrep -x wlsunset >/dev/null 2>&1; then
-    notify "Night light" "Warm colours are on."
-  else
-    notify -u critical "Night light" \
-      "wlsunset could not start (gamma-control unsupported?)."
-  fi
+  choice=$(zenity --list --title="Printers and hardware" \
+    --text="Printers, disks, firmware and sensors" --hide-header \
+    --print-column=1 --column="Setting" --column="Detail" \
+    --width=640 --height=300 \
+    "Printers: manage" "Printers and scanners" \
+    "Hardware: tools" "Disks, firmware, SMART and sensors") || exit 0
+  [ -n "$choice" ] || exit 0
+  dispatch "$choice"
 }
 
 power_profile() {
@@ -166,7 +441,8 @@ power_profile() {
     missing powerprofilesctl
     return 0
   fi
-  current=$(powerprofilesctl get 2>/dev/null || printf 'balanced')
+  current=$(power_summary)
+  next=balanced
   case $current in
     performance) next=balanced ;;
     balanced) next=power-saver ;;
@@ -179,25 +455,70 @@ power_profile() {
   fi
 }
 
+profile_panel() {
+  if ! have powerprofilesctl; then
+    missing powerprofilesctl
+    return 0
+  fi
+  if ! have zenity; then
+    power_profile
+    return 0
+  fi
+  current=$(power_summary)
+  set_true() {
+    if [ "$1" = "$current" ]; then printf 'TRUE'; else printf 'FALSE'; fi
+  }
+  choice=$(zenity --list --radiolist --title="Power profile" \
+    --text="Choose how the computer uses power." --print-column=2 \
+    --column="Select" --column="Profile" --column="Description" \
+    --width=620 --height=320 \
+    "$(set_true performance)" "performance" "Full speed, highest power" \
+    "$(set_true balanced)" "balanced" "Balances speed and power" \
+    "$(set_true power-saver)" "power-saver" "Longest battery life") || return 0
+  case $choice in
+    performance|balanced|power-saver) ;;
+    *) return 0 ;;
+  esac
+  if powerprofilesctl set "$choice" >/dev/null 2>&1; then
+    notify "Power profile" "Now using $choice."
+  else
+    error "Power profile" "Could not switch to $choice."
+  fi
+}
+
 battery() {
   if ! have upower; then
     missing upower
     return 0
   fi
-  path=$(upower -e 2>/dev/null | sed -n '/battery/p' | head -n 1)
+  path=$(timeout 5 upower -e 2>/dev/null | sed -n '/battery/p' | head -n 1) || path=
   if [ -z "$path" ]; then
     notify "Battery" "No battery found."
     return 0
   fi
-  text=$(upower -i "$path" 2>/dev/null \
-    | sed -n 's/^[[:space:]]*\(state\|percentage\|time to empty\|time to full\):[[:space:]]*/\1: /p')
+  text=$(timeout 10 upower -i "$path" 2>/dev/null \
+    | sed -n 's/^[[:space:]]*\(state\|percentage\|time to empty\|time to full\):[[:space:]]*/\1: /p') || text=
   if [ -z "$text" ]; then
     text="Battery information is unavailable."
   fi
   if have zenity; then
-    exec zenity --info --title="Battery" --text="$text"
+    zenity --info --no-markup --title="Battery" --text="$text" \
+      --width=520 >/dev/null 2>&1 || true
+    return 0
   fi
   notify "Battery" "$text"
+}
+
+battery_summary() {
+  path=$(timeout 5 upower -e 2>/dev/null | sed -n '/battery/p' | head -n 1) || path=
+  [ -n "$path" ] || { printf 'No battery'; return 0; }
+  pct=$(timeout 5 upower -i "$path" 2>/dev/null \
+    | sed -n 's/^[[:space:]]*percentage:[[:space:]]*//p' | head -n 1) || pct=
+  if [ -z "$pct" ]; then
+    printf 'Battery'
+  else
+    printf 'Battery %s' "$pct"
+  fi
 }
 
 screenshot() {
@@ -257,23 +578,47 @@ session_poweroff() {
   fi
 }
 
+session_panel() {
+  if ! have zenity; then
+    session_logout
+    return 0
+  fi
+  choice=$(zenity --list --title="Session" \
+    --text="Lock the screen or end the session" --hide-header \
+    --print-column=1 --column="Action" --column="Detail" \
+    --width=560 --height=360 \
+    "Session: lock" "Lock the screen" \
+    "Session: log out" "Exit Sway" \
+    "Session: reboot" "Restart the computer" \
+    "Session: power off" "Shut down the computer") || exit 0
+  [ -n "$choice" ] || exit 0
+  dispatch "$choice"
+}
+
 dispatch() {
   case $1 in
+    'Wi-Fi: connect') network_connect ;;
+    'Network: connections') network ;;
+    'Network: status') network_status ;;
+    'Network: advanced') network_advanced ;;
+    'Sound: volume') volume_slider ;;
+    'Sound: mute') audio_mute ;;
+    'Sound: mixer') sound ;;
     'Audio: mute output') audio_mute ;;
     'Audio: volume mixer') sound ;;
     'Audio: volume up') volume up ;;
     'Audio: volume down') volume down ;;
     'Microphone: mute') mic_mute ;;
+    'Display: brightness') brightness_slider ;;
+    'Display: night light') night_light ;;
     'Bluetooth: devices') bluetooth_manager ;;
     'Bluetooth: power') bluetooth_toggle ;;
-    'Network: connections') network ;;
+    'Power: battery') battery ;;
+    'Power: profile') profile_panel ;;
     'Printers: manage') printers ;;
     'Hardware: tools') hardware ;;
     'Display: brightness up') brightness + ;;
     'Display: brightness down') brightness - ;;
-    'Display: night light') night_light ;;
-    'Power: profile') power_profile ;;
-    'Battery: status') battery ;;
     'Screen: screenshot') screenshot ;;
     'Screen: recording') recording ;;
     'Session: lock') session_lock ;;
@@ -290,18 +635,19 @@ dispatch() {
 power_menu() {
   if have zenity; then
     choice=$(zenity --list --title="Power" \
-      --text="Battery, profile and session" --hide-header --print-column=1 \
-      --column="Action" --column="Detail" --width=540 --height=360 \
-      "Battery: status" "Show upower information" \
-      "Power: profile" "Cycle performance/balanced/power-saver" \
+      --text="Battery, power profile and session" --hide-header \
+      --print-column=1 --column="Setting" --column="Detail" \
+      --width=620 --height=440 \
+      "Power: battery" "$(battery_summary)" \
+      "Power: profile" "Now using $(power_summary)" \
       "Session: lock" "Lock the screen" \
       "Session: log out" "Exit Sway" \
       "Session: reboot" "Restart the computer" \
       "Session: power off" "Shut down the computer") || exit 0
   elif have fuzzel; then
     choice=$(printf '%s\n' \
-      "Battery: status|Show upower information" \
-      "Power: profile|Cycle performance/balanced/power-saver" \
+      "Power: battery|Battery status" \
+      "Power: profile|Choose a power profile" \
       "Session: lock|Lock the screen" \
       "Session: log out|Exit Sway" \
       "Session: reboot|Restart the computer" \
@@ -319,51 +665,27 @@ power_menu() {
 main_menu() {
   if have zenity; then
     choice=$(zenity --list --title="KaadzOS Control Centre" \
-      --text="Audio, devices, display and session" --hide-header \
-      --print-column=1 --column="Action" --column="Detail" \
-      --width=640 --height=680 \
-      "Audio: mute output" "Toggle the default sink" \
-      "Audio: volume mixer" "Open pavucontrol" \
-      "Audio: volume up" "Raise output volume" \
-      "Audio: volume down" "Lower output volume" \
-      "Microphone: mute" "Toggle the default source" \
-      "Bluetooth: devices" "Open Blueman" \
-      "Bluetooth: power" "Toggle the adapter" \
-      "Network: connections" "Connect to Wi-Fi or view network status" \
-      "Printers: manage" "Printers and scanners" \
-      "Hardware: tools" "Disks, firmware, SMART and sensors" \
-      "Display: brightness up" "Raise the backlight" \
-      "Display: brightness down" "Lower the backlight" \
-      "Display: night light" "Toggle warm colours" \
-      "Power: profile" "Cycle performance/balanced/power-saver" \
-      "Screen: screenshot" "Save a PNG to ~/Pictures" \
-      "Screen: recording" "Toggle a video recording" \
-      "Session: lock" "Lock the screen" \
-      "Session: log out" "Exit Sway" \
-      "Session: reboot" "Restart the computer" \
-      "Session: power off" "Shut down the computer") || exit 0
+      --text="Choose a setting." --hide-header --print-column=1 \
+      --column="Setting" --column="Status" \
+      --width=700 --height=560 \
+      "Wi-Fi & Network" "$(net_summary)" \
+      "Network status and advanced" "Devices, VPN and static addresses" \
+      "Sound" "$(audio_summary)" \
+      "Display" "Brightness $(brightness_percent 2>/dev/null || printf 0)%, night light $(night_state)" \
+      "Bluetooth" "$(bt_summary)" \
+      "Power" "$(power_summary), $(battery_summary)" \
+      "Printers and hardware" "Printers, disks and sensors" \
+      "Session" "Lock, log out, restart, shut down") || exit 0
   elif have fuzzel; then
     choice=$(printf '%s\n' \
-      "Audio: mute output|Toggle the default sink" \
-      "Audio: volume mixer|Open pavucontrol" \
-      "Audio: volume up|Raise output volume" \
-      "Audio: volume down|Lower output volume" \
-      "Microphone: mute|Toggle the default source" \
-      "Bluetooth: devices|Open Blueman" \
-      "Bluetooth: power|Toggle the adapter" \
-      "Network: connections|Connect to Wi-Fi or view network status" \
-      "Printers: manage|Printers and scanners" \
-      "Hardware: tools|Disks, firmware, SMART and sensors" \
-      "Display: brightness up|Raise the backlight" \
-      "Display: brightness down|Lower the backlight" \
-      "Display: night light|Toggle warm colours" \
-      "Power: profile|Cycle performance/balanced/power-saver" \
-      "Screen: screenshot|Save a PNG to ~/Pictures" \
-      "Screen: recording|Toggle a video recording" \
-      "Session: lock|Lock the screen" \
-      "Session: log out|Exit Sway" \
-      "Session: reboot|Restart the computer" \
-      "Session: power off|Shut down the computer" \
+      "Wi-Fi & Network|Connected network and Wi-Fi list" \
+      "Network status and advanced|Devices, VPN and static addresses" \
+      "Sound|Volume, mute and the mixer" \
+      "Display|Brightness and night light" \
+      "Bluetooth|Devices and adapter power" \
+      "Power|Battery and power profile" \
+      "Printers and hardware|Printers, disks and sensors" \
+      "Session|Lock, log out, restart, shut down" \
       | fuzzel --dmenu --prompt "Control> ") || exit 0
     choice=${choice%%|*}
   else
@@ -371,7 +693,21 @@ main_menu() {
     exit 0
   fi
   [ -n "$choice" ] || exit 0
-  dispatch "$choice"
+  route "$choice"
+}
+
+route() {
+  case $1 in
+    'Wi-Fi & Network') wifi_panel ;;
+    'Network status and advanced') network_panel ;;
+    'Sound') sound_panel ;;
+    'Display') display_panel ;;
+    'Bluetooth') bluetooth_panel ;;
+    'Power') power_menu ;;
+    'Printers and hardware') hardware_panel ;;
+    'Session') session_panel ;;
+    *) dispatch "$1" ;;
+  esac
 }
 
 case "${1:-menu}" in
@@ -381,16 +717,21 @@ case "${1:-menu}" in
   mic-mute) mic_mute ;;
   volume-up) volume up ;;
   volume-down) volume down ;;
-  sound) sound ;;
-  bluetooth) bluetooth_manager ;;
+  volume) volume_slider ;;
+  sound) sound_panel ;;
+  bluetooth) bluetooth_panel ;;
   bluetooth-toggle) bluetooth_toggle ;;
+  wifi) wifi_panel ;;
   network) network ;;
+  network-panel) network_panel ;;
   printers) printers ;;
   hardware) hardware ;;
+  hardware-panel) hardware_panel ;;
+  brightness) brightness_slider ;;
   brightness-up) brightness + ;;
   brightness-down) brightness - ;;
   night-light) night_light ;;
-  power-profile) power_profile ;;
+  power-profile) profile_panel ;;
   battery) battery ;;
   screenshot) screenshot ;;
   record) recording ;;
@@ -399,7 +740,7 @@ case "${1:-menu}" in
   reboot) session_reboot ;;
   poweroff) session_poweroff ;;
   *)
-    echo "usage: kaadzos-control [menu|power|audio-mute|mic-mute|volume-up|volume-down|sound|bluetooth|bluetooth-toggle|network|printers|hardware|brightness-up|brightness-down|night-light|power-profile|battery|screenshot|record|lock|logout|reboot|poweroff]" >&2
+    echo "usage: kaadzos-control [menu|power|audio-mute|mic-mute|volume-up|volume-down|volume|sound|bluetooth|bluetooth-toggle|wifi|network|network-panel|printers|hardware|hardware-panel|brightness|brightness-up|brightness-down|night-light|power-profile|battery|screenshot|record|lock|logout|reboot|poweroff]" >&2
     exit 2
     ;;
 esac

@@ -3,9 +3,25 @@
 # Runs inside the target chroot, immediately after unpackfs and before the
 # initramfs module. live-config diverts update-initramfs, so this must happen
 # first or the installed system gets a broken initramfs.
+#
+# The install must finish with no network at all. apt could otherwise try to
+# reach a mirror it cannot see and sit on its connect timeout, which made an
+# offline install look stalled. Everything here uses dpkg or an apt call that
+# fails in seconds instead of minutes.
 set -eu
 
 export DEBIAN_FRONTEND=noninteractive
+
+apt_offline() {
+  # One argv list, so every apt call carries the same bounded network options.
+  timeout 180 apt-get -y \
+    -o Acquire::http::Timeout=5 \
+    -o Acquire::https::Timeout=5 \
+    -o Acquire::ftp::Timeout=5 \
+    -o Acquire::Retries=0 \
+    -o Acquire::http::Pipeline-Depth=0 \
+    "$@"
+}
 
 packages=
 for pkg in live-config-systemd live-config live-boot-initramfs-tools live-boot live-tools; do
@@ -15,8 +31,15 @@ for pkg in live-config-systemd live-config live-boot-initramfs-tools live-boot l
 done
 
 if [ -n "$packages" ]; then
+  # Purge with dpkg first: it removes the files and runs the maintainer scripts
+  # (the update-initramfs diversion lives there) without contacting an archive.
   # shellcheck disable=SC2086
-  apt-get purge -y --no-install-recommends $packages
+  if ! timeout 300 dpkg --purge $packages; then
+    echo "kaadzos-install-live-cleanup: dpkg purge failed, retrying with apt offline"
+    # shellcheck disable=SC2086
+    apt_offline purge --no-install-recommends $packages \
+      || echo "kaadzos-install-live-cleanup: apt purge also failed" >&2
+  fi
 else
   echo "kaadzos-install-live-cleanup: no live packages installed"
 fi
@@ -32,8 +55,24 @@ rm -f /etc/systemd/system/autologin@.service
 
 # Make sure the installed system still has the initramfs generator after the
 # live packages are gone (it is a dependency of the kernel, but be explicit).
+# Prefer the local apt cache, so an offline install never waits on a mirror.
 if ! command -v update-initramfs >/dev/null 2>&1; then
-  apt-get install -y --no-install-recommends initramfs-tools
+  cached=
+  for deb in /var/cache/apt/archives/initramfs-tools_*.deb; do
+    if [ -f "$deb" ]; then
+      cached=$deb
+      break
+    fi
+  done
+  if [ -n "$cached" ]; then
+    dpkg -i "$cached" >/dev/null 2>&1 \
+      || echo "kaadzos-install-live-cleanup: cached initramfs-tools failed" >&2
+  fi
+fi
+if ! command -v update-initramfs >/dev/null 2>&1; then
+  echo "kaadzos-install-live-cleanup: installing initramfs-tools"
+  apt_offline install --no-install-recommends initramfs-tools \
+    || echo "kaadzos-install-live-cleanup: initramfs-tools is still missing" >&2
 fi
 
 echo "kaadzos-install-live-cleanup: live packages and configuration removed"
