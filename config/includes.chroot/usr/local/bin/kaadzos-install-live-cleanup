@@ -7,10 +7,20 @@
 # The install must finish with no network at all. apt could otherwise try to
 # reach a mirror it cannot see and sit on its connect timeout, which made an
 # offline install look stalled. Everything here uses dpkg or an apt call that
-# fails in seconds instead of minutes.
+# fails in seconds instead of minutes. Every step prints a begin/end marker
+# with its elapsed seconds, so a stall is visible on the serial console.
 set -eu
 
 export DEBIAN_FRONTEND=noninteractive
+
+step_helper=/usr/local/bin/kaadzos-install-step
+step() {
+  if [ -x "$step_helper" ]; then
+    "$step_helper" "$@" || true
+  else
+    printf 'KAADZOS_INSTALL_STEP %s\n' "$*"
+  fi
+}
 
 apt_offline() {
   # One argv list, so every apt call carries the same bounded network options.
@@ -23,14 +33,19 @@ apt_offline() {
     "$@"
 }
 
+step begin cleanup
+
+step begin cleanup.detect
 packages=
 for pkg in live-config-systemd live-config live-boot-initramfs-tools live-boot live-tools; do
   if dpkg-query -W -f='${Status}' "$pkg" 2>/dev/null | grep -q 'install ok installed'; then
     packages="$packages $pkg"
   fi
 done
+step end cleanup.detect
 
 if [ -n "$packages" ]; then
+  step begin cleanup.purge
   # Purge with dpkg first: it removes the files and runs the maintainer scripts
   # (the update-initramfs diversion lives there) without contacting an archive.
   # shellcheck disable=SC2086
@@ -40,10 +55,12 @@ if [ -n "$packages" ]; then
     apt_offline purge --no-install-recommends $packages \
       || echo "kaadzos-install-live-cleanup: apt purge also failed" >&2
   fi
+  step end cleanup.purge
 else
   echo "kaadzos-install-live-cleanup: no live packages installed"
 fi
 
+step begin cleanup.files
 # The live boot/config resources, passwordless sudo and autologin drop-ins.
 rm -rf /etc/live /var/lib/live
 rm -f /etc/sudoers.d/kaadzos-live /etc/sudoers.d/live
@@ -52,7 +69,9 @@ rm -rf /etc/systemd/system/getty@tty1.service.d \
        /etc/systemd/system/getty@ttyS0.service.d \
        /etc/systemd/system/serial-getty@ttyS0.service.d
 rm -f /etc/systemd/system/autologin@.service
+step end cleanup.files
 
+step begin cleanup.initramfs
 # Make sure the installed system still has the initramfs generator after the
 # live packages are gone (it is a dependency of the kernel, but be explicit).
 # Prefer the local apt cache, so an offline install never waits on a mirror.
@@ -74,5 +93,7 @@ if ! command -v update-initramfs >/dev/null 2>&1; then
   apt_offline install --no-install-recommends initramfs-tools \
     || echo "kaadzos-install-live-cleanup: initramfs-tools is still missing" >&2
 fi
+step end cleanup.initramfs
 
+step end cleanup
 echo "kaadzos-install-live-cleanup: live packages and configuration removed"

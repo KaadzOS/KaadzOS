@@ -53,16 +53,32 @@ fi
 # Force the installer UI to US English: the driver navigates by position and
 # types fixed values, so the CI run must not inherit an arbitrary live-session
 # locale. Calamares reads QLocale::system(), which follows LANG.
+# -D8 raises the log level to verbose (unlike -d it keeps -c /etc/calamares-ci),
+# so every module start and finish appears in the log with its own lines.
 if [ -n "$preload" ]; then
   sudo -E env HOME=/root LANG=en_US.UTF-8 QT_QPA_PLATFORM=wayland \
     LD_PRELOAD="$preload" \
-    /usr/bin/calamares -c /etc/calamares-ci >>"$log" 2>&1 &
+    /usr/bin/calamares -D8 -c /etc/calamares-ci >>"$log" 2>&1 &
 else
   sudo -E env HOME=/root LANG=en_US.UTF-8 QT_QPA_PLATFORM=wayland \
-    /usr/bin/calamares -c /etc/calamares-ci >>"$log" 2>&1 &
+    /usr/bin/calamares -D8 -c /etc/calamares-ci >>"$log" 2>&1 &
 fi
 cal_pid=$!
 
+# Relay the installer log to the serial console while it is written. Without
+# this the log only reached the runner after Calamares exited, so a stalled
+# install showed nothing. tail stops by itself when Calamares exits.
+relay_pid=
+tail -n +1 -f --pid="$cal_pid" "$log" 2>/dev/null \
+  | sed -u 's/^/KAADZOS_CI_LOG /' > "$serial" 2>/dev/null &
+relay_pid=$!
+
+stop_relay() {
+  if [ -n "$relay_pid" ]; then
+    kill "$relay_pid" 2>/dev/null || true
+    relay_pid=
+  fi
+}
 wait_for_window() {
   i=0
   while [ "$i" -lt 180 ]; do
@@ -105,6 +121,7 @@ if ! wait_for_window; then
   mark "KAADZOS_INSTALLER_WINDOW_TIMEOUT"
   dump_tree
   wait "$cal_pid" 2>/dev/null
+  stop_relay
   mark "KAADZOS_INSTALL_EXIT rc=$?"
   mark "KAADZOS_CI_LOG_BEGIN"
   tail -n 400 "$log" > "$serial" 2>&1 || true
@@ -214,6 +231,7 @@ done
 wait "$cal_pid"
 rc=$?
 
+stop_relay
 mark "KAADZOS_INSTALL_EXIT rc=$rc"
 mark "KAADZOS_CI_LOG_BEGIN"
 tail -n 400 "$log" > "$serial" 2>&1 || true

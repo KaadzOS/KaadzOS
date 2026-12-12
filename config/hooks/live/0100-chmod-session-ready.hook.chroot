@@ -9,6 +9,7 @@ for script in \
   /usr/local/bin/kaadzos-ci-install \
   /usr/local/bin/kaadzos-install-live-cleanup \
   /usr/local/bin/kaadzos-install-finalize \
+  /usr/local/bin/kaadzos-install-step \
   /usr/local/bin/kaadzos-firstboot \
   /usr/local/bin/kaadzos-record \
   /usr/local/bin/kaadzos-session-ready \

@@ -1,0 +1,94 @@
+#!/bin/sh
+# Print installer step timing markers.
+#
+# Calamares runs the cleanup and finalize scripts inside the target chroot.
+# Each script calls this helper at the start and the end of a step, and the
+# end marker carries the elapsed seconds. An offline install that stalls then
+# shows exactly which step ran long instead of looking like one long wait.
+# Markers go to the serial console (so CI sees them live) and to stdout, which
+# Calamares writes to its log.
+set -eu
+
+statedir=${KAADZOS_STEP_STATE:-/tmp/kaadzos-install-step}
+if [ -z "${KAADZOS_STEP_SERIAL+x}" ]; then
+  serial=
+  for candidate in /dev/ttyS0 /dev/console; do
+    if [ -w "$candidate" ]; then
+      serial=$candidate
+      break
+    fi
+  done
+else
+  serial=$KAADZOS_STEP_SERIAL
+fi
+
+usage() {
+  echo "usage: kaadzos-install-step begin|end <step> | mark <text>" >&2
+  exit 2
+}
+
+now() {
+  date +%s
+}
+
+emit() {
+  printf 'KAADZOS_INSTALL_STEP %s\n' "$*"
+  if [ -n "$serial" ] && [ "$serial" != none ] && [ -w "$serial" ]; then
+    printf 'KAADZOS_INSTALL_STEP %s\n' "$*" >> "$serial" 2>/dev/null || true
+  fi
+}
+
+# Seconds since the first marker written by this install.
+since() {
+  first=
+  if [ -f "$statedir/first" ]; then
+    first=$(cat "$statedir/first" 2>/dev/null || true)
+  fi
+  if [ -z "$first" ]; then
+    first=$(now)
+    mkdir -p "$statedir" 2>/dev/null || true
+    printf '%s\n' "$first" > "$statedir/first" 2>/dev/null || true
+  fi
+  current=$(now)
+  echo $((current - first))
+}
+
+[ "$#" -ge 1 ] || usage
+action=$1
+shift
+
+case "$action" in
+  begin)
+    [ "$#" -ge 1 ] || usage
+    name=$1
+    case "$name" in
+      ''|*[!a-z0-9.-]*)
+        echo "kaadzos-install-step: invalid step name: $name" >&2
+        exit 2
+        ;;
+    esac
+    mkdir -p "$statedir" 2>/dev/null || true
+    printf '%s\n' "$(now)" > "$statedir/$name" 2>/dev/null || true
+    emit "begin name=$name since=$(since)s"
+    ;;
+  end)
+    [ "$#" -ge 1 ] || usage
+    name=$1
+    elapsed=unknown
+    if [ -f "$statedir/$name" ]; then
+      start=$(cat "$statedir/$name" 2>/dev/null || true)
+      if [ -n "$start" ]; then
+        current=$(now)
+        elapsed=$((current - start))s
+      fi
+      rm -f "$statedir/$name" 2>/dev/null || true
+    fi
+    emit "end name=$name elapsed=$elapsed since=$(since)s"
+    ;;
+  mark)
+    emit "mark $*"
+    ;;
+  *)
+    usage
+    ;;
+esac

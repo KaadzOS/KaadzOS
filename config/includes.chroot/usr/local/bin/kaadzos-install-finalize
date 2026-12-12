@@ -1,10 +1,26 @@
 #!/bin/sh
 # Finalise the target system. Runs inside the target chroot after all packages
 # and the bootloader have been configured, and before umount.
+#
+# Every step prints a begin/end marker with its elapsed seconds, so a slow or
+# stalled step is visible on the serial console. The timing helper removes
+# itself last, after the final marker.
 set -eu
 
 export DEBIAN_FRONTEND=noninteractive
 
+step_helper=/usr/local/bin/kaadzos-install-step
+step() {
+  if [ -x "$step_helper" ]; then
+    "$step_helper" "$@" || true
+  else
+    printf 'KAADZOS_INSTALL_STEP %s\n' "$*"
+  fi
+}
+
+step begin finalize
+
+step begin finalize.live-files
 # Live-only sudo, CI-only Calamares configuration and the installer helpers.
 rm -f /etc/sudoers.d/kaadzos-live
 rm -rf /etc/calamares-ci /usr/share/kaadzos/ci
@@ -14,7 +30,9 @@ rm -f /usr/local/bin/kaadzos-install \
       /usr/local/bin/kaadzos-install-finalize
 rm -f /usr/local/lib/kaadzos-calamares-map.so
 rm -f /usr/share/applications/kaadzos-install.desktop
+step end finalize.live-files
 
+step begin finalize.greeter
 # greetd's displaymanager module writes vt = "next"; the installed system
 # wants a fixed VT so tty7 is consistently the graphical login. It also writes
 # the tuigreet command; add the AMOLED white/grey theme there so the installed
@@ -46,13 +64,17 @@ with open(path, "w") as handle:
     toml.dump(data, handle)
 PY
 fi
+step end finalize.greeter
 
+step begin finalize.units
 # Make the graphical login the default target and make sure the first-boot
 # cleanup unit is enabled even if services-systemd did not run.
 systemctl set-default graphical.target >/dev/null 2>&1 || true
 systemctl enable greetd.service >/dev/null 2>&1 || true
 systemctl enable kaadzos-firstboot.service >/dev/null 2>&1 || true
+step end finalize.units
 
+step begin finalize.apt-sources
 # Installed systems get useful Debian sources if the squashfs carried none.
 # Check for a Debian mirror explicitly: the optional KaadzOS archive is also a
 # .sources file, but it is not a substitute for the distribution archive.
@@ -69,7 +91,9 @@ elif ! grep -qs 'debian-security' /etc/apt/sources.list /etc/apt/sources.list.d/
   printf 'deb http://security.debian.org/debian-security trixie-security main contrib non-free-firmware\n' \
     >> /etc/apt/sources.list
 fi
+step end finalize.apt-sources
 
+step begin finalize.installed
 # Marker read by kaadzos-session-ready and kaadzos-firstboot. Keep the
 # directory out of the live image's way by creating it only here.
 mkdir -p /etc/kaadzos
@@ -77,5 +101,12 @@ mkdir -p /etc/kaadzos
   echo "installed=yes"
   echo "installed-at=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 } > /etc/kaadzos/installed
+step end finalize.installed
+
+step end finalize
+
+# The target keeps no installer helper. Remove the timer last, after it wrote
+# every marker.
+rm -f /usr/local/bin/kaadzos-install-step
 
 echo "kaadzos-install-finalize: target marked as installed"
