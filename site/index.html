@@ -74,9 +74,9 @@
       </div>
 
       <ul class="ticker mono" aria-label="Release facts">
-        <li>Release 0.5.1</li>
-        <li>9 / 9 jobs passed</li>
-        <li>ISO 1.4 GB</li>
+        <li>Release {{RELEASE_VERSION}}</li>
+        <li>{{JOBS}} jobs passed</li>
+        <li>ISO {{SIZE}}</li>
         <li>SHA-256 verified</li>
       </ul>
     </section>
@@ -98,7 +98,7 @@
     </div>
     <figcaption class="mono shell shot-caption">
       <span>Fig. 01 — KaadzOS live session, captured from the QEMU framebuffer by CI. Not staged. The run fails on any Sway warning.</span>
-      <span class="shot-verified">Last verified · 2026-12-02 · BIOS + UEFI</span>
+      <span class="shot-verified">Last verified · {{SHOT_DATE}} · BIOS + UEFI</span>
     </figcaption>
   </figure>
 
@@ -354,7 +354,7 @@
             </ol>
           </div>
           <div class="proof-reel__foot">
-            <p class="mono proof-reel__note">v0.5.1 · two firmwares · one install · one first boot</p>
+            <p class="mono proof-reel__note">{{RELEASE_TAG}} · two firmwares · one install · one first boot</p>
             <a class="mono" href="https://github.com/kaadzos/kaadzos/actions/workflows/build.yml">Build workflow <span aria-hidden="true">→</span></a>
           </div>
         </div>
@@ -385,10 +385,10 @@
             </p>
           </div>
 
-          <aside class="release-plate" aria-label="Release 0.5.1">
+          <aside class="release-plate" aria-label="Release {{RELEASE_VERSION}}">
             <div class="release-plate__head">
               <span class="mono release-badge"><span class="release-dot" aria-hidden="true"></span>Latest stable</span>
-              <span class="mono release-version">v0.5.1</span>
+              <span class="mono release-version">{{RELEASE_TAG}}</span>
             </div>
             <dl class="release-meta">
               <div>
@@ -397,32 +397,32 @@
               </div>
               <div>
                 <dt class="mono">Size</dt>
-                <dd>1.4 GB</dd>
+                <dd>{{SIZE}}</dd>
               </div>
               <div>
                 <dt class="mono">Published</dt>
-                <dd>2026-12-06</dd>
+                <dd>{{RELEASE_DATE}}</dd>
               </div>
             </dl>
             <div class="release-hash">
               <div class="release-hash__value">
                 <span class="mono">SHA-256</span>
-                <code>69121fa2…baa89</code>
+                <code>{{SHA256_SHORT}}</code>
               </div>
               <button class="copy-btn mono" type="button"
-                      data-copy="69121fa2ffd8b6b6779551dfe6481e986c3939be997537508796a49d666baa89"
+                      data-copy="{{SHA256}}"
                       aria-label="Copy the SHA-256 checksum">Copy</button>
             </div>
             <p class="mono release-verified">
               <span class="release-dot" aria-hidden="true"></span>
-              Last verified · 2026-12-06 · BIOS + UEFI
+              Last verified · {{VERIFIED_DATE}} · BIOS + UEFI
             </p>
           </aside>
         </div>
 
         <div class="actions download-actions">
           <a class="btn" href="https://github.com/kaadzos/kaadzos/releases/latest">Download the ISO</a>
-          <a class="arrow-link mono" href="https://github.com/kaadzos/kaadzos/releases/tag/v0.5.1">Release notes <span aria-hidden="true">→</span></a>
+          <a class="arrow-link mono" href="https://github.com/kaadzos/kaadzos/releases/tag/{{RELEASE_TAG}}">Release notes <span aria-hidden="true">→</span></a>
         </div>
 
         <div class="codes">
@@ -500,12 +500,12 @@ sudo dd if=KaadzOS-trixie-amd64.iso \
           <li><a href="https://www.debian.org/">Debian</a></li>
           <li><a href="https://github.com/kaadzos/kaadzos/blob/main/docs/hosting.md">Hosting notes</a></li>
           <li><a href="/docs/#apt">APT archive</a></li>
-          <li><a href="https://github.com/kaadzos/kaadzos/blob/main/docs/release-notes/v0.5.1.md">Release v0.5.1</a></li>
+          <li><a href="https://github.com/kaadzos/kaadzos/blob/main/docs/release-notes/{{RELEASE_TAG}}.md">Release {{RELEASE_TAG}}</a></li>
         </ul>
       </div>
     </div>
     <div class="footer-cta">
-      <span class="mono">Latest release · v0.5.1</span>
+      <span class="mono">Latest release · {{RELEASE_TAG}}</span>
       <a href="#download">Download the hybrid ISO <span aria-hidden="true">→</span></a>
     </div>
     <p class="colophon mono">

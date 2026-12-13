@@ -52,6 +52,9 @@ jobs:
       - name: Verify package availability
         run: sh ci/test-base-list.sh
 
+      - name: Verify version strings
+        run: sh ci/test-version.sh
+
       - name: Verify desktop configuration
         run: sh ci/test-desktop.sh
 
@@ -186,6 +189,9 @@ jobs:
 
       - name: Verify base package availability
         run: sh ci/test-base-list.sh
+
+      - name: Verify version strings
+        run: sh ci/test-version.sh
 
       - name: Verify desktop configuration
         run: sh ci/test-desktop.sh

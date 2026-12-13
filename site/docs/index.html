@@ -47,7 +47,7 @@
       <span aria-hidden="true">/</span>
       <span aria-current="page">Documentation</span>
     </nav>
-    <p class="mono docs-bar-meta">Release 0.5.1 · Updated 6 Dec 2026</p>
+    <p class="mono docs-bar-meta">Release {{RELEASE_VERSION}} · Updated {{RELEASE_DATE_SHORT}}</p>
   </div>
 </div>
 
@@ -69,7 +69,7 @@
       </ul>
     </div>
     <ul class="ticker mono" aria-label="Documentation facts">
-      <li>Release 0.5.1</li>
+      <li>Release {{RELEASE_VERSION}}</li>
       <li>Debian 13 · trixie</li>
       <li>amd64</li>
       <li>MIT</li>
@@ -139,7 +139,7 @@
       </div>
     </nav>
 
-    <p class="mono docs-side-meta">KaadzOS 0.5.1<br>Updated 6 December 2026</p>
+    <p class="mono docs-side-meta">KaadzOS {{RELEASE_VERSION}}<br>Updated {{RELEASE_DATE_LONG}}</p>
   </aside>
 
   <article class="docs-article" id="docs-content">
@@ -919,8 +919,8 @@ bash ci/test-install.sh uefi KaadzOS-trixie-amd64.iso install-results</code></pr
         <figcaption class="code-head"><span class="mono">shell</span><button class="code-copy mono" type="button">Copy</button></figcaption>
         <pre><code>git switch main
 git pull --ff-only
-git tag -a v0.5.1 -m "KaadzOS 0.5.1"
-git push origin v0.5.1</code></pre>
+git tag -a {{RELEASE_TAG}} -m "KaadzOS {{RELEASE_VERSION}}"
+git push origin {{RELEASE_TAG}}</code></pre>
       </figure>
       <ul>
         <li>Tag pushes are never path-filtered, so a release re-runs the whole matrix.</li>

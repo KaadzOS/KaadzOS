@@ -40,6 +40,27 @@ KaadzOS is a minimal Debian derivative: kernel, firmware, NetworkManager, Blueto
 
 It is an operating system I actually boot, not a config-file collection: the repository contains the live-build configuration, the theme generator, the pack manager, a Calamares installer, and the CI harness that proves the image reaches a running compositor and installs to disk.
 
+## Why this exists
+
+This is not a new distribution. It is a Debian image with a curated layer on top, and Debian does the parts that matter: the archive, the kernel, the firmware and the security team. KaadzOS adds the desktop, the installer profile, the theme generator and the pack system — and, more importantly, a CI harness that builds the ISO, boots it on both firmwares and installs it to disk before anything is published.
+
+So the honest pitch is: if you want Debian with a Sway desktop, the firmware included and a reproducible build you can inspect, this is that, packaged and proven. If you want a distribution with its own archive and security process, this is not it.
+
+## Known limits
+
+| Area | Today |
+|---|---|
+| Upgrading | No in-place upgrade. Each release is a fresh install; a separate `/home` partition survives if you do not format it. |
+| Hardware | Boot and install are verified in QEMU (BIOS and UEFI) and in VirtualBox, VMware and Parallels. No physical-machine report is published yet; see [`docs/hardware.md`](docs/hardware.md). |
+| Secure Boot | The installed system boots with it on, through Debian's signed shim and GRUB. The live image needs it off. |
+| Live session | The live user has passwordless sudo so packs install without a prompt. The installer removes it. |
+| Architecture | amd64 only. |
+| Hibernation | Not configured. zram swap covers low memory; suspend works through logind. |
+| Accessibility | No screen reader in the base image yet. |
+| Updates | Installed systems apply Debian security updates automatically. The base image itself changes only by installing a new release. |
+
+Vulnerabilities go through [SECURITY.md](SECURITY.md), not a public issue.
+
 ## The constraints shaped the design
 
 Most of the interesting decisions here are forced by the environment, and that is the point:
