@@ -55,12 +55,13 @@ sed -i \
   -e "s|\`kaadzos-pack-defs\` $old|\`kaadzos-pack-defs\` $new|" \
   -e "s|\[v$old\]|\\[v$new\\]|" \
   README.md
-# The site pages render the release through tokens, so only the data changes.
-sed -i "s|\"version\": \"$old\"|\"version\": \"$new\"|" site/release.json
 
+# site/release.json is not touched here. It reports the latest *published*
+# release, and the new checksum, size and date only exist after the tag run.
 echo "version set to $new"
 echo "still manual:"
 echo "  - docs/release-notes/v$new.md"
-echo "  - site/release.json: date, dateShort, dateLong, verifiedDate, sha256, jobs"
 echo "  - README release paragraph and the site release-history row"
+echo "  - after the tag run: site/release.json version, date, dateShort, dateLong,"
+echo "    verifiedDate, sha256, size, jobs"
 echo "then run: sh ci/test-version.sh"

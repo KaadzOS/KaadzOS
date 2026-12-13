@@ -20,9 +20,15 @@ itself. Phase D is a list of decisions to record, not code to write now.
 - **A4** — README now has "Why this exists" and a "Known limits" table.
 - **B2 (partial)** — `docs/hardware.md` exists with the virtual-machine rows and
   a request for physical reports; the issue template is still open.
+- **A3 (prepared)** — `VERSION` and every image copy say `0.5.2`,
+  `docs/release-notes/v0.5.2.md` is written with a **Known limitations** section,
+  and the README names the next release. `site/release.json` still reports
+  `0.5.1`, because the new date and checksum only exist after the tag run; the
+  gate prints a notice until then. Tag push still needs approval.
 - **B5** — `SECURITY.md`.
 
-Open from Phase A: **A3**, the `0.5.2` tag, which needs approval.
+Open from Phase A: the `v0.5.2` tag push, then `site/release.json` and the site
+release-history row from the tag run.
 
 Conventions used here:
 

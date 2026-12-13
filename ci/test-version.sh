@@ -60,14 +60,30 @@ fi
 # The README names the current release; the site derives it from release.json.
 has README.md "releases/tag/v$version" "the current release link"
 has README.md "kaadzos-pack-defs\` $version" "the pack-defs version"
-has site/release.json "\"version\": \"$version\"" "the site release version"
 has site/index.html '{{RELEASE_VERSION}}' "the release version token"
 has site/index.html '{{RELEASE_TAG}}' "the release tag token"
 has site/index.html '{{SHA256}}' "the checksum token"
 has site/docs/index.html '{{RELEASE_VERSION}}' "the release version token"
 has site/docs/index.html '{{RELEASE_TAG}}' "the release tag token"
 
-# release.json must stay usable: a real checksum and an ISO date.
+# The site reports the latest published release. Its facts only exist after
+# the tag run, so between a bump and the tag it may lag VERSION. It must still
+# name a release that has notes, and keep a usable checksum and date.
+site_version=$(sed -n 's/.*"version": "\([0-9][0-9.]*\)".*/\1/p' site/release.json)
+case "$site_version" in
+  ''|*[!0-9.]*|.*|*.)
+    bad "site/release.json has no X.Y.Z version"
+    ;;
+  *)
+    if [ ! -r "docs/release-notes/v$site_version.md" ]; then
+      bad "site/release.json names $site_version, which has no release notes"
+    fi
+    if [ "$site_version" != "$version" ]; then
+      echo "version check: the site still names the published $site_version;" \
+        "update site/release.json after v$version is tagged"
+    fi
+    ;;
+esac
 sha=$(sed -n 's/.*"sha256": "\([0-9a-f]*\)".*/\1/p' site/release.json)
 if [ "${#sha}" -ne 64 ]; then
   bad "site/release.json sha256 is not 64 hex characters"
