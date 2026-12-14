@@ -7,8 +7,8 @@
 </p>
 
 <p align="center">
-  <strong>A small operating system that proves itself.</strong><br>
-  Minimal by default. Black by design. Built and tested entirely in CI.
+  <strong>A Debian 13 live and installable image with a Sway desktop.</strong><br>
+  1.4 GB ISO. Black theme. Built, booted and installed in CI before release.
 </p>
 
 <p align="center">
@@ -36,7 +36,7 @@
 
 ## What it is
 
-KaadzOS is a minimal Debian derivative: kernel, firmware, NetworkManager, Bluetooth, Sway, Waybar, foot, fuzzel, mako, and enough tooling to be a working desktop — roughly a 1.4 GB hybrid ISO that boots on BIOS and UEFI. Everything heavier (AI tooling, Android apps, Windows apps, dev toolchains) is installable afterwards from declarative "packs" instead of being baked into the image.
+KaadzOS is a small Debian derivative: kernel, firmware, NetworkManager, Bluetooth, Sway, Waybar, foot, fuzzel, mako, and enough tooling to be a working desktop — a 1.47 GB hybrid ISO that boots on BIOS and UEFI and uses about 320 MiB of RAM at idle in QEMU. The 1.47 GB is small for a full desktop, but it is not small next to a Debian netinst or a bare Sway install: most of the size is the kernel, firmware, the Calamares installer and its runtime. Everything heavier (AI tooling, Android apps, Windows apps, dev toolchains) is installable afterwards from declarative "packs" instead of being baked into the image.
 
 It is an operating system I actually boot, not a config-file collection: the repository contains the live-build configuration, the theme generator, the pack manager, a Calamares installer, and the CI harness that proves the image reaches a running compositor and installs to disk.
 
@@ -65,6 +65,21 @@ Both firmware screenshots and serial logs are committed to the `ci-artifacts/bio
 A second job, `pack-test`, resolves every pack inside a trixie container — apt names, third-party repository fields, hook syntax — and exercises the pack manager's dry-run, dependency gating, idempotency, and error paths without building an ISO. A broken pack fails in about a minute instead of at the end of a six-minute image build.
 
 Both container jobs run `ci/test-helpers.sh`: `dash -n` and `shellcheck` over every shipped helper, then the functional suites for search, Thunar file actions, control-centre absence paths, settings persistence, fake apt (including the passwordless-sudo fallback) and the OpenCode dry-run/secret scan. The guest also emits `KAADZOS_LAUNCHER_OK`, which the boot and install gates require; it proves the helper binaries, desktop entries, Sway launcher bindings and default MIME applications are all present live and after installation.
+
+## Tested hardware
+
+Every check in this repository runs in a virtual machine. The project has no compatibility list, and no physical machine has been tested yet. Do not read "tested" anywhere in this README as "tested on real hardware".
+
+| Environment | Firmware | What runs there |
+|---|---|---|
+| QEMU with KVM (TCG fallback) | Syslinux BIOS | live boot, unattended install, first boot, every push |
+| QEMU with KVM (TCG fallback) | GRUB under OVMF UEFI | live boot, unattended install, first boot, every push |
+| VirtualBox with VMSVGA, 3D off, 2 CPUs, 4 GB RAM | BIOS or UEFI | documented baseline, not run in CI |
+| VMware and Parallels guests | either | detected by DMI string, software renderer forced |
+
+Physical machines are untested. If you boot the ISO on one, please open an issue with the make and model, the firmware mode, the graphics adapter and the result. That report is how this table gets its first real rows.
+
+Known issue: on some machines the kernel floods the console with `PCIe Bus Error` messages and the boot loops. Add `pcie_aspm=off pci=noaer` to the kernel command line, and run `update-grub` after installing.
 
 ## The pack system
 
@@ -157,6 +172,14 @@ Scanned homes skip `.ssh`, `.gnupg`, keyrings, browser profiles, trash, caches, 
 `kaadzos-packages` is the base zenity front page behind `$mod+Shift+p`, the Waybar box and the **Packages** desktop entry; it is also reachable from Settings. It opens Synaptic when the `admin` pack is installed, offers to install that pack, refreshes the apt lists, lists the optional packs and explains the signed archive at https://iso.kaadzos.pages.dev/apt. The `admin` pack supplies `synaptic`, `pkexec` and `gvfs-backends` (the admin:// and network/camera backends); the base image already has `zenity`, `polkitd`, `lxpolkit` and `sudo`.
 
 Privileged front-page actions validate the package name and pass it as one argv to `apt-get` through `pkexec` (or passwordless `sudo` in the live session). A locked dpkg and an unreachable archive get distinct messages, and remove asks for confirmation with a cancel default. `kaadzos-packages install-deb PATH` backs the Thunar **Install Local Package** action: it requires an absolute readable `.deb`, warns that maintainer scripts run as root and asks for confirmation before apt sees the file. `ci/test-packages.sh` stubs apt, pkexec, zenity and Synaptic to cover refresh, install/remove confirmation, local `.deb` install, lock, offline, invalid names, pack listing and archive information without installing anything.
+
+## Upgrading from an older release
+
+There is no in-place upgrade yet. Every release is installed fresh, and an existing installation stays on its release until you reinstall. Back up your home directory before you do.
+
+What does update without a reinstall: the signed APT archive at https://iso.kaadzos.pages.dev/apt carries the pack definitions, so `sudo apt update && sudo apt upgrade` gives an installed system the current `kaadzos` packs. Debian security updates arrive the same way (see below).
+
+What does not: the base image, the theme generator output, the installer and the kernel. The installer copies the live squashfs to the target instead of debootstrapping, and the live-only package purge is tied to the image it came from, so a partial upgrade path would leave live packages behind. A supported in-place upgrade is not planned for this release.
 
 ## Updates
 

@@ -73,7 +73,7 @@
       <li>Debian 13 · trixie</li>
       <li>amd64</li>
       <li>MIT</li>
-      <li>27 chapters</li>
+      <li>29 chapters</li>
     </ul>
   </div>
 </section>
@@ -99,6 +99,7 @@
         <p class="mono docs-nav-label">01 / Start</p>
         <a href="#overview">Overview</a>
         <a href="#requirements">What you need</a>
+        <a href="#tested-hardware">Tested hardware</a>
         <a href="#download">Download &amp; verify</a>
         <a href="#first-boot">Boot the live image</a>
       </div>
@@ -108,6 +109,7 @@
         <a href="#keyboard">Keyboard shortcuts</a>
         <a href="#packs">Packs</a>
         <a href="#install">Installing to disk</a>
+        <a href="#upgrade">Upgrading</a>
       </div>
       <div class="docs-nav-group">
         <p class="mono docs-nav-label">03 / Daily driver</p>
@@ -146,7 +148,7 @@
 
     <section id="overview" aria-labelledby="overview-title">
       <h2 id="overview-title">Overview</h2>
-      <p class="docs-lede">KaadzOS is a minimal Debian 13 (trixie) live image with a hand-built Sway/Wayland desktop, a pure-black AMOLED theme rendered from one palette, an on-demand pack system, and a Calamares installer. It boots on BIOS and UEFI, installs to disk, and is built and tested entirely in GitHub Actions.</p>
+      <p class="docs-lede">KaadzOS is a Debian 13 (trixie) live and installable image with a hand-built Sway/Wayland desktop, a pure-black AMOLED theme rendered from one palette, an on-demand pack system, and a Calamares installer. It is a 1.4 GB ISO, it boots on BIOS and UEFI, it installs to disk, and it is built and tested entirely in GitHub Actions.</p>
 
       <div class="fact-grid">
         <div class="fact">
@@ -214,6 +216,30 @@
       <aside class="note">
         <p class="mono">Before you write</p>
         <p>Writing the ISO to a USB stick erases it. Check the device name twice; <code>/dev/sdX</code> is a placeholder, not a suggestion.</p>
+      </aside>
+    </section>
+
+    <section id="tested-hardware" aria-labelledby="tested-hardware-title">
+      <h2 id="tested-hardware-title">Tested hardware</h2>
+      <p>Every check in this project runs in a virtual machine. There is no compatibility list, and no physical machine has been tested yet. Read “tested” on this site as CI-tested, not as tested on real hardware.</p>
+
+      <div class="table-wrap">
+        <table class="docs-table">
+          <thead><tr><th>Environment</th><th>Firmware</th><th>What runs there</th></tr></thead>
+          <tbody>
+            <tr><td>QEMU with KVM (falls back to TCG)</td><td>Syslinux BIOS</td><td>Live boot, unattended install, first boot, on every push</td></tr>
+            <tr><td>QEMU with KVM (falls back to TCG)</td><td>GRUB under OVMF UEFI</td><td>Live boot, unattended install, first boot, on every push</td></tr>
+            <tr><td>VirtualBox with VMSVGA, 3D off, 2 CPUs, 4 GB RAM</td><td>BIOS or UEFI</td><td>Documented baseline, not run in CI</td></tr>
+            <tr><td>VMware and Parallels guests</td><td>Either</td><td>Detected by DMI string, software renderer forced</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>Physical machines are untested. If you boot the ISO on one, open an issue with the make and model, the firmware mode, the graphics adapter and the result. That report is how this table gets its first real rows.</p>
+
+      <aside class="note">
+        <p class="mono">Known issue: PCIe errors</p>
+        <p>On some machines the kernel floods the console with <code>PCIe Bus Error</code> messages and the boot loops. Add <code>pcie_aspm=off pci=noaer</code> to the kernel command line, and run <code>update-grub</code> after installing. See <a href="#troubleshooting">Troubleshooting</a>.</p>
       </aside>
     </section>
 
@@ -524,12 +550,34 @@ apt=git curl wget build-essential make cmake python3 python3-venv nodejs npm neo
       <p>During the copy, Calamares unpacks the squashfs with <code>unsquashfs</code> and <code>rsync</code>, purges live-only packages before generating the initramfs, removes the live NOPASSWD sudo rule and CI configuration, writes the bootloader, and enables <code>greetd</code> for the installed system.</p>
 
       <h3 id="install-first-boot">The installed system</h3>
-      <p>It boots through greetd and tuigreet into the same Sway session. The Install button and the live sudo rule are gone. Secure Boot is supported through Debian's signed shim and GRUB; the live image itself remains unsigned and needs Secure Boot disabled. There is no in-place theme upgrade path between releases: moving from 0.5.0 or earlier to 0.5.1 means installing the new image.</p>
+      <p>It boots through greetd and tuigreet into the same Sway session. The Install button and the live sudo rule are gone. Secure Boot is supported through Debian's signed shim and GRUB; the live image itself remains unsigned and needs Secure Boot disabled. There is no in-place upgrade between releases: see <a href="#upgrade">Upgrading from an older release</a>.</p>
 
       <aside class="note">
         <p class="mono">The CI test</p>
         <p>The install test creates a 12 GB sparse disk, drives the pages with synthetic Sway clicks and <code>wtype</code>, powers off, then boots the installed disk without the ISO. It fails unless <code>KAADZOS_MODE installed</code>, <code>KAADZOS_FIRSTBOOT_DONE</code>, <code>KAADZOS_LIVE_SUDOERS_ABSENT</code> and <code>KAADZOS_CALAMARES_ABSENT</code> all appear, and the session has no <code>swaynag</code> warning.</p>
       </aside>
+    </section>
+
+    <section id="upgrade" aria-labelledby="upgrade-title">
+      <h2 id="upgrade-title">Upgrading from an older release</h2>
+      <p>There is no in-place upgrade yet. Every release is installed fresh, and an existing installation stays on its release until you reinstall. Back up your home directory before you do.</p>
+
+      <h3 id="upgrade-what-updates">What does update without a reinstall</h3>
+      <p>The signed APT archive at <code>https://iso.kaadzos.pages.dev/apt</code> carries the pack definitions, so <code>sudo apt update &amp;&amp; sudo apt upgrade</code> gives an installed system the current <code>kaadzos</code> packs. Debian security updates arrive the same way; <code>unattended-upgrades</code> applies them on their own. See <a href="#apt">APT archive</a>.</p>
+
+      <h3 id="upgrade-what-does-not">What does not</h3>
+      <p>The base image, the generated theme, the installer and the kernel. The installer copies the live squashfs to the target instead of debootstrapping, and the live-only package purge is tied to the image it came from. A partial upgrade path would leave live packages behind, so a supported in-place upgrade is not planned for this release.</p>
+
+      <div class="table-wrap">
+        <table class="docs-table">
+          <thead><tr><th>Change</th><th>How to get it</th></tr></thead>
+          <tbody>
+            <tr><td>Pack definitions</td><td><code>sudo apt update &amp;&amp; sudo apt upgrade</code></td></tr>
+            <tr><td>Debian security updates</td><td>Applied automatically by <code>unattended-upgrades</code></td></tr>
+            <tr><td>Base image, theme, installer, kernel</td><td>Download the new ISO and install it</td></tr>
+          </tbody>
+        </table>
+      </div>
     </section>
 
     <section id="bluetooth" aria-labelledby="bluetooth-title">

@@ -4,12 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
-  <title>KaadzOS — An operating system that proves itself</title>
-  <meta name="description" content="A minimal Debian 13 (trixie) live image with a hand-built Sway/Wayland desktop, a pure-black AMOLED theme, an on-demand pack system, and an installer. Built, booted on BIOS and UEFI, and installed unattended in CI before every release.">
+  <title>KaadzOS — a Debian 13 Sway desktop, tested by CI</title>
+  <meta name="description" content="A Debian 13 (trixie) live and installable image with a hand-built Sway/Wayland desktop, a pure-black AMOLED theme, an on-demand pack system, and an installer. 1.4 GB ISO. Built, booted on BIOS and UEFI, and installed unattended in CI before every release.">
   <meta name="theme-color" content="#000000">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="KaadzOS — An operating system that proves itself">
-  <meta property="og:description" content="A minimal Debian 13 live image with a Sway/Wayland desktop. Built, booted on both firmwares and installed unattended in CI before anything ships.">
+  <meta property="og:title" content="KaadzOS — a Debian 13 Sway desktop, tested by CI">
+  <meta property="og:description" content="A Debian 13 live and installable image with a Sway/Wayland desktop, 1.4 GB. Built, booted on both firmwares and installed unattended in CI before anything ships.">
   <meta property="og:image" content="https://kaadzos.pages.dev/shots/desktop.png">
   <meta property="og:image:alt" content="The KaadzOS live session: Sway, Waybar and a pure-black AMOLED desktop">
   <meta property="og:url" content="https://kaadzos.pages.dev/">
@@ -55,17 +55,18 @@
     <section class="hero" aria-labelledby="hero-title">
       <p class="mono kicker">Live · Installable · Verified</p>
       <h1 id="hero-title">
-        <span class="line">An operating</span>
-        <span class="line">system that</span>
-        <span class="line"><em class="serif">proves itself.</em></span>
+        <span class="line">A Debian 13</span>
+        <span class="line">desktop,</span>
+        <span class="line"><em class="serif">built by CI.</em></span>
       </h1>
 
       <div class="hero-foot">
         <p class="lede">
-          KaadzOS is a minimal Debian 13 image with a hand-built Sway
-          desktop, a pure-black AMOLED theme rendered from one palette, and an
-          on-demand pack system. Every push that changes the image is built,
-          booted on BIOS and UEFI, and installed to disk before anything ships.
+          KaadzOS is a Debian 13 live and installable image with a hand-built
+          Sway desktop, a pure-black AMOLED theme rendered from one palette, and
+          an on-demand pack system. The ISO is 1.4 GB and uses about 320 MiB of
+          RAM at idle in CI. Every push that changes the image is built, booted
+          on BIOS and UEFI, and installed to a disk before it ships.
         </p>
         <div class="actions">
           <a class="btn" href="https://github.com/kaadzos/kaadzos/releases/latest">Download the ISO</a>
@@ -242,9 +243,9 @@
 
         <div class="stats">
           <div class="stat">
-            <b>07</b>
-            <span class="mono">Jobs per push</span>
-            <p class="stat-note">Build · pack · repo · boot · install · release</p>
+            <b>09</b>
+            <span class="mono">Jobs per tag</span>
+            <p class="stat-note">Build · pack · repo · boot ×2 · install ×2 · archive · release</p>
           </div>
           <div class="stat">
             <b>02</b>
