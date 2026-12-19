@@ -79,7 +79,7 @@ Every check in this repository runs in a virtual machine. The project has no com
 
 Physical machines are untested. If you boot the ISO on one, please open an issue with the make and model, the firmware mode, the graphics adapter and the result. That report is how this table gets its first real rows.
 
-Known issue: on some machines the kernel floods the console with `PCIe Bus Error` messages and the boot loops. Add `pcie_aspm=off pci=noaer` to the kernel command line, and run `update-grub` after installing.
+Known issue: on some machines the kernel floods the console with `PCIe Bus Error` messages and the boot loops. Both live boot menus have a **Live system (safe boot)** entry for this. Pick it instead of the default entry; it adds `pcie_aspm=off pci=noaer`. After installing, add both flags to `GRUB_CMDLINE_LINUX_DEFAULT` and run `update-grub`.
 
 ## The pack system
 

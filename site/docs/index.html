@@ -239,7 +239,7 @@
 
       <aside class="note">
         <p class="mono">Known issue: PCIe errors</p>
-        <p>On some machines the kernel floods the console with <code>PCIe Bus Error</code> messages and the boot loops. Add <code>pcie_aspm=off pci=noaer</code> to the kernel command line, and run <code>update-grub</code> after installing. See <a href="#troubleshooting">Troubleshooting</a>.</p>
+        <p>On some machines the kernel floods the console with <code>PCIe Bus Error</code> messages and the boot loops. Both live boot menus have a <strong>Live system (safe boot)</strong> entry for this. Pick it instead of the default entry; it adds <code>pcie_aspm=off pci=noaer</code>. After installing, add both flags to <code>GRUB_CMDLINE_LINUX_DEFAULT</code> and run <code>update-grub</code>. See <a href="#troubleshooting">Troubleshooting</a>.</p>
       </aside>
     </section>
 
@@ -884,12 +884,12 @@ sh theme/generate.sh</code></pre>
             <tr><td>The build stops at “Qt6Gui development files are missing”</td><td>Install <code>g++ qt6-base-dev pkg-config</code> before <code>sh ci/build-map-filter.sh</code>, or skip the filter and keep the stock locale map.</td></tr>
             <tr><td>The build fails in <code>0510-calamares-amoled</code></td><td>Calamares changed its hardcoded Breeze partition palette. Update the string map in <code>config/hooks/live/0510-calamares-amoled.hook.chroot</code>; the hook fails on purpose rather than shipping coloured partition bars.</td></tr>
             <tr><td>The install test seems stuck</td><td>Under TCG a full unpackfs plus initramfs run is slow; the job allows 40 minutes. Synthetic clicks are used because the <kbd>Alt</kbd>+<kbd>N</kbd> mnemonic is unreliable when a combo box has focus.</td></tr>
-            <tr><td>Boot loops on <code>PCIe Bus Error</code> / AER messages</td><td>At the boot menu append <code>pcie_aspm=off pci=noaer</code> to the kernel line (GRUB: <kbd>e</kbd>; Syslinux: <kbd>Tab</kbd>). If it boots, add both to <code>GRUB_CMDLINE_LINUX_DEFAULT</code> and run <code>sudo update-grub</code>. Update firmware and check PCIe ASPM/power settings if it persists.</td></tr>
+            <tr><td>Boot loops on <code>PCIe Bus Error</code> / AER messages</td><td>Choose <strong>Live system (safe boot, no PCIe ASPM/AER)</strong> in the boot menu. It is the entry below the default one in both menus and adds <code>pcie_aspm=off pci=noaer</code>. If it boots, add both to <code>GRUB_CMDLINE_LINUX_DEFAULT</code> and run <code>sudo update-grub</code> so the installed system keeps the flags. Update firmware and check PCIe ASPM/power settings if it persists.</td></tr>
           </tbody>
         </table>
       </div>
 
-      <p><strong>PCIe AER.</strong> A <code>severity=Corrected</code> error means the link recovered but keeps logging; <code>pci=noaer</code> disables that reporting and <code>pcie_aspm=off</code> removes the common ASPM trigger. An <code>Uncorrected</code> error is a hardware or firmware fault: update the BIOS, disable PCIe power saving, or remove the failing device. Include the exact error line and <code>lspci -nn</code> in a report.</p>
+      <p><strong>PCIe AER.</strong> The safe-boot entry only changes the kernel command line, so the hardware still reports the fault in <code>dmesg</code> and the recovery path stays visible. A <code>severity=Corrected</code> error means the link recovered but keeps logging; <code>pci=noaer</code> disables that reporting and <code>pcie_aspm=off</code> removes the common ASPM trigger. An <code>Uncorrected</code> error is a hardware or firmware fault: update the BIOS, disable PCIe power saving, or remove the failing device. Include the exact error line and <code>lspci -nn</code> in a report.</p>
     </section>
 
     <section id="build" aria-labelledby="build-title">

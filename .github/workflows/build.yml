@@ -159,6 +159,14 @@ jobs:
           sha256sum KaadzOS-trixie-amd64.iso > KaadzOS-trixie-amd64.iso.sha256
           ls -lh KaadzOS-trixie-amd64.iso KaadzOS-trixie-amd64.iso.sha256
 
+      - name: Verify boot menus
+        # The safe-boot entry is hand-authored in config/bootloaders. Check the
+        # built image rather than the sources, so a placeholder or include that
+        # live-build drops fails here instead of on affected hardware.
+        run: |
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends xorriso
+          bash ci/test-boot-menu.sh KaadzOS-trixie-amd64.iso
+
       - name: Upload ISO artifact
         uses: actions/upload-artifact@v7
         with:
