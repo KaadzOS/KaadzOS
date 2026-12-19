@@ -1,0 +1,400 @@
+11:43:33 [6]: virtual void Calamares::JobThread::run()
+    Starting job "Set partition information" ( 9 / 33 ) 
+11:43:33 [6]: QVariantList FillGlobalStorageJob::createPartitionList() const
+    Building partition information map 
+    .. partitions on "/dev/vda" 
+    ..  mapping for "" "unallocated" 
+     partlabel :   "" 
+     partition-uuid (partuuid) :   "PartUUID$45e0b991" 
+     parttype :   "" 
+     partattrs :   "0" 
+     mountPoint: :   "" 
+     fs: :   "unknown" 
+     fsName :   "unknown" 
+     filesystem-uuid (uuid) :   "FSUUID$2b17844" 
+     claimed :   "false" 
+    ..  mapping for "/dev/vda1" "/dev/vda1" 
+     partlabel :   "EFI" 
+     partition-uuid (partuuid) :   "PartUUID$1677babd" 
+     parttype :   "" 
+     partattrs :   "0" 
+     mountPoint: :   "/boot/efi" 
+     fs: :   "fat32" 
+     fsName :   "fat32" 
+     filesystem-uuid (uuid) :   "FSUUID$385c5dd0" 
+     claimed :   "true" 
+    ..  mapping for "/dev/vda2" "/dev/vda2" 
+     partlabel :   "root" 
+     partition-uuid (partuuid) :   "PartUUID$4415825c" 
+     parttype :   "" 
+     partattrs :   "0" 
+     mountPoint: :   "/" 
+     fs: :   "ext4" 
+     fsName :   "ext4" 
+     filesystem-uuid (uuid) :   "FSUUID$8247f2ac" 
+     claimed :   "true" 
+11:43:33 [6]: virtual Calamares::JobResult FillGlobalStorageJob::exec()
+    Saving partition information map to GlobalStorage["partitions"] 
+11:43:33 [6]: virtual Calamares::JobResult FillGlobalStorageJob::exec()
+    FillGlobalStorageJob writing empty bootLoader value 
+11:43:33 [6]: virtual void Calamares::JobThread::run()
+    Starting job "Managing auto-mount settings…" ( 10 / 33 ) 
+11:43:33 [6]: virtual Calamares::JobResult AutoMountManagementJob::exec()
+    Restore automount settings 
+11:43:33 [6]: virtual void Calamares::JobThread::run()
+    Starting job "mount" ( 11 / 33 ) 
+[PYTHON JOB]: Found gettext "en_US" in "/usr/share/locale/en_US" 
+chcon: failed to get security context of '/': No data available
+    .. Running QList("mount", "-t", "ext4", "-o", "defaults,noatime", "/dev/vda2", "/tmp/calamares-root-yc_3w8dt/") 
+    .. Running QList("udevadm", "settle") 
+    .. Running QList("sync") 
+chcon: failed to get security context of '/boot/efi': No such file or directory
+    .. Running QList("mount", "-t", "vfat", "-o", "defaults,umask=0077", "/dev/vda1", "/tmp/calamares-root-yc_3w8dt/boot/efi") 
+    .. Running QList("udevadm", "settle") 
+    .. Running QList("sync") 
+chcon: failed to get security context of '/dev': No data available
+    .. Running QList("mount", "-o", "bind", "/dev", "/tmp/calamares-root-yc_3w8dt/dev") 
+    .. Running QList("udevadm", "settle") 
+    .. Running QList("sync") 
+chcon: failed to get security context of '/dev/pts': Operation not supported
+    .. Running QList("mount", "-o", "bind", "/dev/pts", "/tmp/calamares-root-yc_3w8dt/dev/pts") 
+    .. Running QList("udevadm", "settle") 
+    .. Running QList("sync") 
+chcon: failed to get security context of '/proc': Operation not supported
+    .. Running QList("mount", "-t", "proc", "-o", "defaults,noatime", "proc", "/tmp/calamares-root-yc_3w8dt/proc") 
+    .. Running QList("udevadm", "settle") 
+    .. Running QList("sync") 
+chcon: failed to get security context of '/run': No data available
+    .. Running QList("mount", "-t", "tmpfs", "-o", "defaults,noatime", "tmpfs", "/tmp/calamares-root-yc_3w8dt/run") 
+    .. Running QList("udevadm", "settle") 
+    .. Running QList("sync") 
+chcon: failed to get security context of '/run/udev': No data available
+    .. Running QList("mount", "-o", "bind", "/run/udev", "/tmp/calamares-root-yc_3w8dt/run/udev") 
+    .. Running QList("udevadm", "settle") 
+    .. Running QList("sync") 
+chcon: failed to get security context of '/sys': No data available
+    .. Running QList("mount", "-t", "sysfs", "-o", "defaults,noatime", "sys", "/tmp/calamares-root-yc_3w8dt/sys") 
+    .. Running QList("udevadm", "settle") 
+    .. Running QList("sync") 
+chcon: failed to get security context of '/sys/firmware/efi/efivars': Operation not supported
+    .. Running QList("mount", "-t", "efivarfs", "-o", "defaults,noatime", "efivarfs", "/tmp/calamares-root-yc_3w8dt/sys/firmware/efi/efivars") 
+    .. Running QList("udevadm", "settle") 
+    .. Running QList("sync") 
+11:43:39 [6]: virtual void Calamares::JobThread::run()
+    Starting job "unpackfs" ( 12 / 33 ) 
+[PYTHON JOB]: Found gettext "en_US" in "/usr/share/locale/en_US" 
+    .. Running QList("mount", "-t", "squashfs", "-o", "loop", "/run/live/medium/live/filesystem.squashfs", "/tmp/tmp6mt4mzd7/filesystem") 
+    .. Running QList("udevadm", "settle") 
+    .. Running QList("sync") 
+    .. Running QList("unsquashfs", "-l", "/run/live/medium/live/filesystem.squashfs") 
+    .. Running QList("rsync", "-aHAXSr", "--filter=-x trusted.overlay.*", "--exclude", "/proc/", "--exclude", "/sys/", "--exclude", "/dev/", "--exclude", "/run/", "--exclude", "/run/udev/", "--exclude", "/sys/firmware/efi/efivars/", "--exclude", "/dev/pts/", "--progress", "/tmp/tmp6mt4mzd7/filesystem/", "/tmp/calamares-root-yc_3w8dt") 
+11:47:05 [6]: virtual void Calamares::JobThread::run()
+    Starting job "Running shell processes…" ( 13 / 33 ) 
+    .. Running QList("/bin/sh", "-c", "/usr/local/bin/kaadzos-install-live-cleanup") 
+11:47:07 [6]: Calamares::CommandList::run()::<lambda(QString)>
+    "KAADZOS_INSTALL_STEP begin name=cleanup since=0s\n" 
+11:47:07 [6]: Calamares::CommandList::run()::<lambda(QString)>
+    "KAADZOS_INSTALL_STEP begin name=cleanup.detect since=0s\n" 
+11:47:08 [6]: Calamares::CommandList::run()::<lambda(QString)>
+    "KAADZOS_INSTALL_STEP end name=cleanup.detect elapsed=1s since=1s\n" 
+11:47:09 [6]: Calamares::CommandList::run()::<lambda(QString)>
+    "KAADZOS_INSTALL_STEP begin name=cleanup.purge since=2s\n" 
+11:47:09 [6]: Calamares::CommandList::run()::<lambda(QString)>
+    "(Reading database ... 52858 files and directories currently installed.)\n" 
+11:47:09 [6]: Calamares::CommandList::run()::<lambda(QString)>
+    "Removing live-config (11.0.5) ...\n" 
+11:47:09 [6]: Calamares::CommandList::run()::<lambda(QString)>
+    "Purging configuration files for live-config (11.0.5) ...\n" 
+11:47:10 [6]: Calamares::CommandList::run()::<lambda(QString)>
+    "Removing live-boot (1:20250815~deb13u1) ...\n" 
+11:47:10 [6]: Calamares::CommandList::run()::<lambda(QString)>
+    "Purging configuration files for live-boot (1:20250815~deb13u1) ...\n" 
+11:47:11 [6]: Calamares::CommandList::run()::<lambda(QString)>
+    "Removing live-config-systemd (11.0.5) ...\n" 
+11:47:11 [6]: Calamares::CommandList::run()::<lambda(QString)>
+    "Purging configuration files for live-config-systemd (11.0.5) ...\n" 
+11:47:12 [6]: Calamares::CommandList::run()::<lambda(QString)>
+    "Removing live-boot-initramfs-tools (1:20250815~deb13u1) ...\n" 
+11:47:12 [6]: Calamares::CommandList::run()::<lambda(QString)>
+    "update-initramfs: deferring update (trigger activated)\n" 
+11:47:12 [6]: Calamares::CommandList::run()::<lambda(QString)>
+    "Purging configuration files for live-boot-initramfs-tools (1:20250815~deb13u1) ...\n" 
+11:47:12 [6]: Calamares::CommandList::run()::<lambda(QString)>
+    "Processing triggers for initramfs-tools (0.148.4) ...\n" 
+11:47:13 [6]: Calamares::CommandList::run()::<lambda(QString)>
+    "update-initramfs: Generating /boot/initrd.img-6.12.122+deb13-amd64\n" 
+11:52:09 [6]: Calamares::CommandList::run()::<lambda(QString)>
+    "Terminated\n" 
+11:52:09 [6]: Calamares::CommandList::run()::<lambda(QString)>
+    "kaadzos-install-live-cleanup: dpkg purge failed, retrying with apt offline\n" 
+11:52:09 [6]: Calamares::CommandList::run()::<lambda(QString)>
+    "E:" 
+11:52:09 [6]: Calamares::CommandList::run()::<lambda(QString)>
+    " " 
+11:52:09 [6]: Calamares::CommandList::run()::<lambda(QString)>
+    "dpkg was interrupted, you must manually run 'sudo dpkg --configure -a' to correct the problem. \n" 
+11:52:09 [6]: Calamares::CommandList::run()::<lambda(QString)>
+    "kaadzos-install-live-cleanup: apt purge also failed\n" 
+11:52:10 [6]: Calamares::CommandList::run()::<lambda(QString)>
+    "KAADZOS_INSTALL_STEP end name=cleanup.purge elapsed=301s since=303s\n" 
+11:52:10 [6]: Calamares::CommandList::run()::<lambda(QString)>
+    "KAADZOS_INSTALL_STEP begin name=cleanup.files since=303s\n" 
+11:52:10 [6]: Calamares::CommandList::run()::<lambda(QString)>
+    "KAADZOS_INSTALL_STEP end name=cleanup.files elapsed=0s since=303s\n" 
+11:52:11 [6]: Calamares::CommandList::run()::<lambda(QString)>
+    "KAADZOS_INSTALL_STEP begin name=cleanup.initramfs since=304s\n" 
+11:52:11 [6]: Calamares::CommandList::run()::<lambda(QString)>
+    "KAADZOS_INSTALL_STEP end name=cleanup.initramfs elapsed=0s since=304s\n" 
+11:52:12 [6]: Calamares::CommandList::run()::<lambda(QString)>
+    "KAADZOS_INSTALL_STEP end name=cleanup elapsed=305s since=305s\n" 
+11:52:12 [6]: Calamares::CommandList::run()::<lambda(QString)>
+    "kaadzos-install-live-cleanup: live packages and configuration removed\n" 
+11:52:12 [6]: virtual void Calamares::JobThread::run()
+    Starting job "Generate machine-id." ( 14 / 33 ) 
+    .. Running QList("systemd-machine-id-setup", "--root=/tmp/calamares-root-yc_3w8dt") 
+    .. Running QList("ln", "-sf", "/etc/machine-id", "/var/lib/dbus/machine-id") 
+11:52:12 [6]: virtual void Calamares::JobThread::run()
+    Starting job "fstab" ( 15 / 33 ) 
+[PYTHON JOB]: Found gettext "en_US" in "/usr/share/locale/en_US" 
+11:52:12 [6]: virtual void Calamares::JobThread::run()
+    Starting job "Setting timezone to America/New_York…" ( 16 / 33 ) 
+    .. Running QList("rm", "-f", "/etc/localtime") 
+    .. Running QList("ln", "-s", "/usr/share/zoneinfo/America/New_York", "/etc/localtime") 
+11:52:12 [6]: virtual void Calamares::JobThread::run()
+    Starting job "Setting keyboard model to pc105, layout as us-…" ( 17 / 33 ) 
+11:52:12 [6]: virtual Calamares::JobResult SetKeyboardLayoutJob::exec()
+    Executing SetKeyboardLayoutJob 
+11:52:12 [6]: bool SetKeyboardLayoutJob::writeVConsoleData(const QString&, const QString&) const
+    Writing vconsole data to "/tmp/calamares-root-yc_3w8dt/etc/vconsole.conf" 
+11:52:12 [6]: QString SetKeyboardLayoutJob::findConvertedKeymap(const QString&) const
+    Looking for converted keymap in "/tmp/calamares-root-yc_3w8dt/lib/kbd/keymaps/xkb" 
+11:52:12 [6]: QString findLegacyKeymap(const QString&, const QString&, const QString&)
+    Looking for legacy keymap "us" "pc105" "" in QRC 
+    .. Found legacy keymap "us" with score 11 
+    .. Found legacy keymap "us-acentos" with score 11 
+    .. Found legacy keymap "dvorak" with score 11 
+    .. Found legacy keymap "dvorak" with score 11 
+    .. Written KEYMAP= "us" to vconsole.conf 0 
+11:52:12 [6]: bool SetKeyboardLayoutJob::writeX11Data(const QString&) const
+    Writing X11 configuration to "/tmp/calamares-root-yc_3w8dt/etc/X11/xorg.conf.d/00-keyboard.conf" 
+    .. Written XkbLayout "us" ; XkbModel "pc105" ; XkbVariant "" to X.org file "/tmp/calamares-root-yc_3w8dt/etc/X11/xorg.conf.d/00-keyboard.conf" 0 
+11:52:12 [6]: bool SetKeyboardLayoutJob::writeDefaultKeyboardData(const QString&) const
+    Writing default keyboard data to "/tmp/calamares-root-yc_3w8dt/etc/default/keyboard" 
+    .. Written XKBMODEL "pc105" ; XKBLAYOUT "us" ; XKBVARIANT "" to /etc/default/keyboard file "/tmp/calamares-root-yc_3w8dt/etc/default/keyboard" 0 
+11:52:12 [6]: virtual void Calamares::JobThread::run()
+    Starting job "localecfg" ( 18 / 33 ) 
+[PYTHON JOB]: Found gettext "en_US" in "/usr/share/locale/en_US" 
+    .. Running QList("locale-gen") 
+[PYTHON JOB]: "/tmp/calamares-root-yc_3w8dt/etc/locale.gen done" 
+[PYTHON JOB]: "/tmp/calamares-root-yc_3w8dt/etc/locale.conf done" 
+[PYTHON JOB]: "/tmp/calamares-root-yc_3w8dt/etc/default done" 
+11:52:22 [6]: virtual void Calamares::JobThread::run()
+    Starting job "Configuring <pre>sudo</pre> users…" ( 19 / 33 ) 
+11:52:22 [6]: virtual void Calamares::JobThread::run()
+    Starting job "Preparing groups…" ( 20 / 33 ) 
+    .. Running QList("groupadd", "lpadmin") 
+    .. Running QList("groupadd", "scanner") 
+11:52:23 [6]: virtual void Calamares::JobThread::run()
+    Starting job "Create user kaadzos" ( 21 / 33 ) 
+11:52:23 [6]: virtual Calamares::JobResult CreateUserJob::exec()
+    [CREATEUSER]: creating user 
+    .. Running QList("useradd", "-m", "-U", "-s", "/bin/bash", "-c", "KaadzOS", "-K", "UMASK=077", "kaadzos") 
+    .. Running "usermod" "-aG" "cdrom,floppy,sudo,audio,dip,video,plugdev,netdev,lpadmin,scanner,bluetooth,dialout" "kaadzos" 
+    .. Running QList("chown", "-R", "kaadzos:kaadzos", "/home/kaadzos") 
+11:52:23 [6]: virtual void Calamares::JobThread::run()
+    Starting job "Set password for user kaadzos" ( 22 / 33 ) 
+    .. Running "usermod" "-p" "$y$j9T$GMT5GcG/b1MnIFxyTdP3x0$OWlpP.GLc5TgzgzXx8QvrJA.d6m6LFd8TEQXKj.J1SC" "kaadzos" 
+11:52:24 [6]: virtual void Calamares::JobThread::run()
+    Starting job "Set password for user root" ( 23 / 33 ) 
+    .. Running "usermod" "-p" "!" "root" 
+11:52:24 [6]: virtual void Calamares::JobThread::run()
+    Starting job "Set hostname kaadzos-kaadzos" ( 24 / 33 ) 
+11:52:24 [6]: virtual void Calamares::JobThread::run()
+    Starting job "displaymanager" ( 25 / 33 ) 
+[PYTHON JOB]: Found gettext "en_US" in "/usr/share/locale/en_US" 
+[PYTHON JOB]: "Setting up autologin for user kaadzos." 
+11:52:25 [6]: virtual void Calamares::JobThread::run()
+    Starting job "networkcfg" ( 26 / 33 ) 
+[PYTHON JOB]: Found gettext "en_US" in "/usr/share/locale/en_US" 
+11:52:25 [6]: virtual void Calamares::JobThread::run()
+    Starting job "hwclock" ( 27 / 33 ) 
+[PYTHON JOB]: Found gettext "en_US" in "/usr/share/locale/en_US" 
+    .. Running QList("hwclock", "--systohc", "--utc") 
+    .. Target cmd: QList("hwclock", "--systohc", "--utc") Exit code: 127 output:
+chroot: failed to run command 'hwclock': No such file or directory
+[PYTHON JOB]: "Hwclock returned error code 127" 
+[PYTHON JOB]: "  .. RTC method failed, trying ISA bus method." 
+    .. Running QList("hwclock", "--systohc", "--utc", "--directisa") 
+    .. Target cmd: QList("hwclock", "--systohc", "--utc", "--directisa") Exit code: 127 output:
+chroot: failed to run command 'hwclock': No such file or directory
+[PYTHON JOB]: "Hwclock returned error code 127" 
+[PYTHON JOB]: "  .. ISA bus method failed." 
+[PYTHON JOB]: "BIOS or Kernel BUG: Setting hwclock failed." 
+11:52:25 [6]: virtual void Calamares::JobThread::run()
+    Starting job "services-systemd" ( 28 / 33 ) 
+[PYTHON JOB]: Found gettext "en_US" in "/usr/share/locale/en_US" 
+    .. Running QList("systemctl", "enable", "NetworkManager.service") 
+    .. Running QList("systemctl", "enable", "greetd.service") 
+    .. Running QList("systemctl", "enable", "kaadzos-firstboot.service") 
+11:52:26 [6]: virtual void Calamares::JobThread::run()
+    Starting job "bootloader" ( 29 / 33 ) 
+/usr/lib/x86_64-linux-gnu/calamares/modules/bootloader/main.py:392: SyntaxWarning: invalid escape sequence '\$'
+  prefix, generator_name = re.match("(.*)\${([^}]*)}$", name).groups()
+[PYTHON JOB]: Found gettext "en_US" in "/usr/share/locale/en_US" 
+[PYTHON JOB]: "Bootloader: grub (efi)" 
+    .. Running QList("grub-install", "--target=x86_64-efi", "--efi-directory=/boot/efi", "--bootloader-id=KaadzOS", "--force") 
+[PYTHON JOB]: "UEFI Fallback: True" 
+[PYTHON JOB]: "  .. installing 'bootx64.efi' fallback firmware" 
+    .. Running QList("grub-mkconfig", "-o", "/boot/grub/grub.cfg") 
+11:52:39 [6]: virtual void Calamares::JobThread::run()
+    Starting job "grubcfg" ( 30 / 33 ) 
+[PYTHON JOB]: Found gettext "en_US" in "/usr/share/locale/en_US" 
+    .. Running QList("sh", "-c", "which dracut") 
+    .. Target cmd: QList("sh", "-c", "which dracut") Exit code: 1 (no output) 
+    .. Running QList("sh", "-c", "which plymouth") 
+    .. Running QList("sh", "-c", "grep -q \"^HOOKS.*systemd\" /etc/mkinitcpio.conf") 
+    .. Target cmd: QList("sh", "-c", "grep -q \"^HOOKS.*systemd\" /etc/mkinitcpio.conf") Exit code: 2 output:
+grep: /etc/mkinitcpio.conf: No such file or directory
+11:52:40 [6]: virtual void Calamares::JobThread::run()
+    Starting job "Creating initramfs…" ( 31 / 33 ) 
+11:52:40 [6]: virtual Calamares::JobResult InitramfsJob::exec()
+    Updating initramfs with kernel "all" 
+    .. Running QList("update-initramfs", "-k", "all", "-c", "-t") 
+11:58:09 [6]: virtual void Calamares::JobThread::run()
+    Starting job "Running shell processes…" ( 32 / 33 ) 
+    .. Running QList("/bin/sh", "-c", "/usr/local/bin/kaadzos-install-finalize") 
+11:58:10 [6]: Calamares::CommandList::run()::<lambda(QString)>
+    "KAADZOS_INSTALL_STEP begin name=finalize since=663s\n" 
+11:58:10 [6]: Calamares::CommandList::run()::<lambda(QString)>
+    "KAADZOS_INSTALL_STEP begin name=finalize.live-files since=663s\n" 
+11:58:10 [6]: Calamares::CommandList::run()::<lambda(QString)>
+    "ERROR: ld.so: object '/usr/local/lib/kaadzos-calamares-map.so' from LD_PRELOAD cannot be preloaded (cannot open shared object file): ignored.\n" 
+11:58:10 [6]: Calamares::CommandList::run()::<lambda(QString)>
+    "ERROR: ld.so: object '/usr/local/lib/kaadzos-calamares-map.so' from LD_PRELOAD cannot be preloaded (cannot open shared object file): ignored.\n" 
+11:58:10 [6]: Calamares::CommandList::run()::<lambda(QString)>
+    "ERROR: ld.so: object '/usr/local/lib/kaadzos-calamares-map.so' from LD_PRELOAD cannot be preloaded (cannot open shared object file): ignored.\n" 
+11:58:11 [6]: Calamares::CommandList::run()::<lambda(QString)>
+    "ERROR: ld.so: object '/usr/local/lib/kaadzos-calamares-map.so' from LD_PRELOAD cannot be preloaded (cannot open shared object file): ignored.\n" 
+11:58:11 [6]: Calamares::CommandList::run()::<lambda(QString)>
+    "KAADZOS_INSTALL_STEP end name=finalize.live-files elapsed=0s since=664s\n" 
+11:58:11 [6]: Calamares::CommandList::run()::<lambda(QString)>
+    "ERROR: ld.so: object '/usr/local/lib/kaadzos-calamares-map.so' from LD_PRELOAD cannot be preloaded (cannot open shared object file): ignored.\n" 
+11:58:11 [6]: Calamares::CommandList::run()::<lambda(QString)>
+    "ERROR: ld.so: object '/usr/local/lib/kaadzos-calamares-map.so' from LD_PRELOAD cannot be preloaded (cannot open shared object file): ignored.\n" 
+11:58:11 [6]: Calamares::CommandList::run()::<lambda(QString)>
+    "ERROR: ld.so: object '/usr/local/lib/kaadzos-calamares-map.so' from LD_PRELOAD cannot be preloaded (cannot open shared object file): ignored.\n" 
+11:58:11 [6]: Calamares::CommandList::run()::<lambda(QString)>
+    "KAADZOS_INSTALL_STEP begin name=finalize.greeter since=664s\n" 
+11:58:11 [6]: Calamares::CommandList::run()::<lambda(QString)>
+    "ERROR: ld.so: object '/usr/local/lib/kaadzos-calamares-map.so' from LD_PRELOAD cannot be preloaded (cannot open shared object file): ignored.\n" 
+11:58:12 [6]: Calamares::CommandList::run()::<lambda(QString)>
+    "ERROR: ld.so: object '/usr/local/lib/kaadzos-calamares-map.so' from LD_PRELOAD cannot be preloaded (cannot open shared object file): ignored.\n" 
+11:58:12 [6]: Calamares::CommandList::run()::<lambda(QString)>
+    "ERROR: ld.so: object '/usr/local/lib/kaadzos-calamares-map.so' from LD_PRELOAD cannot be preloaded (cannot open shared object file): ignored.\n" 
+11:58:12 [6]: Calamares::CommandList::run()::<lambda(QString)>
+    "ERROR: ld.so: object '/usr/local/lib/kaadzos-calamares-map.so' from LD_PRELOAD cannot be preloaded (cannot open shared object file): ignored.\n" 
+11:58:12 [6]: Calamares::CommandList::run()::<lambda(QString)>
+    "KAADZOS_INSTALL_STEP end name=finalize.greeter elapsed=1s since=665s\n" 
+11:58:12 [6]: Calamares::CommandList::run()::<lambda(QString)>
+    "ERROR: ld.so: object '/usr/local/lib/kaadzos-calamares-map.so' from LD_PRELOAD cannot be preloaded (cannot open shared object file): ignored.\n" 
+11:58:12 [6]: Calamares::CommandList::run()::<lambda(QString)>
+    "ERROR: ld.so: object '/usr/local/lib/kaadzos-calamares-map.so' from LD_PRELOAD cannot be preloaded (cannot open shared object file): ignored.\n" 
+11:58:12 [6]: Calamares::CommandList::run()::<lambda(QString)>
+    "ERROR: ld.so: object '/usr/local/lib/kaadzos-calamares-map.so' from LD_PRELOAD cannot be preloaded (cannot open shared object file): ignored.\n" 
+11:58:12 [6]: Calamares::CommandList::run()::<lambda(QString)>
+    "KAADZOS_INSTALL_STEP begin name=finalize.units since=665s\n" 
+11:58:12 [6]: Calamares::CommandList::run()::<lambda(QString)>
+    "ERROR: ld.so: object '/usr/local/lib/kaadzos-calamares-map.so' from LD_PRELOAD cannot be preloaded (cannot open shared object file): ignored.\n" 
+11:58:12 [6]: Calamares::CommandList::run()::<lambda(QString)>
+    "ERROR: ld.so: object '/usr/local/lib/kaadzos-calamares-map.so' from LD_PRELOAD cannot be preloaded (cannot open shared object file): ignored.\n" 
+11:58:12 [6]: Calamares::CommandList::run()::<lambda(QString)>
+    "ERROR: ld.so: object '/usr/local/lib/kaadzos-calamares-map.so' from LD_PRELOAD cannot be preloaded (cannot open shared object file): ignored.\n" 
+11:58:12 [6]: Calamares::CommandList::run()::<lambda(QString)>
+    "KAADZOS_INSTALL_STEP end name=finalize.units elapsed=0s since=665s\n" 
+11:58:12 [6]: Calamares::CommandList::run()::<lambda(QString)>
+    "ERROR: ld.so: object '/usr/local/lib/kaadzos-calamares-map.so' from LD_PRELOAD cannot be preloaded (cannot open shared object file): ignored.\n" 
+11:58:12 [6]: Calamares::CommandList::run()::<lambda(QString)>
+    "ERROR: ld.so: object '/usr/local/lib/kaadzos-calamares-map.so' from LD_PRELOAD cannot be preloaded (cannot open shared object file): ignored.\n" 
+11:58:12 [6]: Calamares::CommandList::run()::<lambda(QString)>
+    "ERROR: ld.so: object '/usr/local/lib/kaadzos-calamares-map.so' from LD_PRELOAD cannot be preloaded (cannot open shared object file): ignored.\n" 
+11:58:12 [6]: Calamares::CommandList::run()::<lambda(QString)>
+    "KAADZOS_INSTALL_STEP begin name=finalize.apt-sources since=665s\n" 
+11:58:12 [6]: Calamares::CommandList::run()::<lambda(QString)>
+    "ERROR: ld.so: object '/usr/local/lib/kaadzos-calamares-map.so' from LD_PRELOAD cannot be preloaded (cannot open shared object file): ignored.\n" 
+11:58:12 [6]: Calamares::CommandList::run()::<lambda(QString)>
+    "ERROR: ld.so: object '/usr/local/lib/kaadzos-calamares-map.so' from LD_PRELOAD cannot be preloaded (cannot open shared object file): ignored.\n" 
+11:58:12 [6]: Calamares::CommandList::run()::<lambda(QString)>
+    "ERROR: ld.so: object '/usr/local/lib/kaadzos-calamares-map.so' from LD_PRELOAD cannot be preloaded (cannot open shared object file): ignored.\n" 
+11:58:12 [6]: Calamares::CommandList::run()::<lambda(QString)>
+    "KAADZOS_INSTALL_STEP end name=finalize.apt-sources elapsed=0s since=665s\n" 
+11:58:12 [6]: Calamares::CommandList::run()::<lambda(QString)>
+    "ERROR: ld.so: object '/usr/local/lib/kaadzos-calamares-map.so' from LD_PRELOAD cannot be preloaded (cannot open shared object file): ignored.\n" 
+11:58:12 [6]: Calamares::CommandList::run()::<lambda(QString)>
+    "ERROR: ld.so: object '/usr/local/lib/kaadzos-calamares-map.so' from LD_PRELOAD cannot be preloaded (cannot open shared object file): ignored.\n" 
+11:58:12 [6]: Calamares::CommandList::run()::<lambda(QString)>
+    "ERROR: ld.so: object '/usr/local/lib/kaadzos-calamares-map.so' from LD_PRELOAD cannot be preloaded (cannot open shared object file): ignored.\n" 
+11:58:12 [6]: Calamares::CommandList::run()::<lambda(QString)>
+    "KAADZOS_INSTALL_STEP begin name=finalize.installed since=665s\n" 
+11:58:12 [6]: Calamares::CommandList::run()::<lambda(QString)>
+    "ERROR: ld.so: object '/usr/local/lib/kaadzos-calamares-map.so' from LD_PRELOAD cannot be preloaded (cannot open shared object file): ignored.\n" 
+11:58:12 [6]: Calamares::CommandList::run()::<lambda(QString)>
+    "ERROR: ld.so: object '/usr/local/lib/kaadzos-calamares-map.so' from LD_PRELOAD cannot be preloaded (cannot open shared object file): ignored.\n" 
+11:58:12 [6]: Calamares::CommandList::run()::<lambda(QString)>
+    "ERROR: ld.so: object '/usr/local/lib/kaadzos-calamares-map.so' from LD_PRELOAD cannot be preloaded (cannot open shared object file): ignored.\n" 
+11:58:13 [6]: Calamares::CommandList::run()::<lambda(QString)>
+    "ERROR: ld.so: object '/usr/local/lib/kaadzos-calamares-map.so' from LD_PRELOAD cannot be preloaded (cannot open shared object file): ignored.\n" 
+11:58:13 [6]: Calamares::CommandList::run()::<lambda(QString)>
+    "ERROR: ld.so: object '/usr/local/lib/kaadzos-calamares-map.so' from LD_PRELOAD cannot be preloaded (cannot open shared object file): ignored.\n" 
+11:58:13 [6]: Calamares::CommandList::run()::<lambda(QString)>
+    "KAADZOS_INSTALL_STEP end name=finalize.installed elapsed=1s since=666s\n" 
+11:58:13 [6]: Calamares::CommandList::run()::<lambda(QString)>
+    "ERROR: ld.so: object '/usr/local/lib/kaadzos-calamares-map.so' from LD_PRELOAD cannot be preloaded (cannot open shared object file): ignored.\n" 
+11:58:13 [6]: Calamares::CommandList::run()::<lambda(QString)>
+    "ERROR: ld.so: object '/usr/local/lib/kaadzos-calamares-map.so' from LD_PRELOAD cannot be preloaded (cannot open shared object file): ignored.\n" 
+11:58:13 [6]: Calamares::CommandList::run()::<lambda(QString)>
+    "ERROR: ld.so: object '/usr/local/lib/kaadzos-calamares-map.so' from LD_PRELOAD cannot be preloaded (cannot open shared object file): ignored.\n" 
+11:58:13 [6]: Calamares::CommandList::run()::<lambda(QString)>
+    "KAADZOS_INSTALL_STEP end name=finalize elapsed=3s since=666s\n" 
+11:58:13 [6]: Calamares::CommandList::run()::<lambda(QString)>
+    "ERROR: ld.so: object '/usr/local/lib/kaadzos-calamares-map.so' from LD_PRELOAD cannot be preloaded (cannot open shared object file): ignored.\n" 
+11:58:13 [6]: Calamares::CommandList::run()::<lambda(QString)>
+    "kaadzos-install-finalize: target marked as installed\n" 
+11:58:13 [6]: virtual void Calamares::JobThread::run()
+    Starting job "Unmounting file systems…" ( 33 / 33 ) 
+11:58:13 [6]: Calamares::JobResult unmountTargetMounts(const QString&)
+    Read 8 entries from "/tmp/calamares-root-yc_3w8dt/" 
+    .. Running QList("umount", "-lv", "/tmp/calamares-root-yc_3w8dt/sys/firmware/efi/efivars") 
+    .. Running QList("udevadm", "settle") 
+    .. Running QList("sync") 
+    .. Running QList("umount", "-lv", "/tmp/calamares-root-yc_3w8dt/sys") 
+    .. Running QList("udevadm", "settle") 
+    .. Running QList("sync") 
+    .. Running QList("umount", "-lv", "/tmp/calamares-root-yc_3w8dt/run/udev") 
+    .. Running QList("udevadm", "settle") 
+    .. Running QList("sync") 
+    .. Running QList("umount", "-lv", "/tmp/calamares-root-yc_3w8dt/run") 
+    .. Running QList("udevadm", "settle") 
+    .. Running QList("sync") 
+    .. Running QList("umount", "-lv", "/tmp/calamares-root-yc_3w8dt/proc") 
+    .. Running QList("udevadm", "settle") 
+    .. Running QList("sync") 
+    .. Running QList("umount", "-lv", "/tmp/calamares-root-yc_3w8dt/dev/pts") 
+    .. Running QList("udevadm", "settle") 
+    .. Running QList("sync") 
+    .. Running QList("umount", "-lv", "/tmp/calamares-root-yc_3w8dt/dev") 
+    .. Running QList("udevadm", "settle") 
+    .. Running QList("sync") 
+    .. Running QList("umount", "-lv", "/tmp/calamares-root-yc_3w8dt/boot/efi") 
+    .. Running QList("udevadm", "settle") 
+    .. Running QList("sync") 
+    .. Running QList("umount", "-lv", "/tmp/calamares-root-yc_3w8dt") 
+    .. Running QList("udevadm", "settle") 
+    .. Running QList("sync") 
+11:58:18 [6]: void Config::doNotify(bool, bool)
+    Notification not sent; completion: succeeded 
+11:58:18 [6]: void Config::doRestart(bool)
+    mode= "never"  user wants restart? false force restart? false 
+11:58:18 [6]: void {anonymous}::PowerManagementInterface::uninhibitSleep()
+    Sleep was never inhibited. 
+Shutting down Calamares... 
+Finished shutdown. 
