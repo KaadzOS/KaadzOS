@@ -214,6 +214,14 @@ verification steps are in
 
 ## Current state
 
+- Prepared release: `v0.5.2` is on `main` with the version bump,
+  `docs/release-notes/v0.5.2.md` and the site plate marked prepared with the
+  tag pending. Push tag `v0.5.2` from the tagged commit to run the matrix and
+  publish the ISO, its checksum and `kaadzos-pack-defs` 0.5.2. Then replace
+  the pending date and SHA-256 fields on the site plate and in
+  `site/docs/index.html` with the published values. `v0.5.1` remains the latest
+  published release until then.
+
 - Pages project `kaadzos` exists in the active account; the site is live at
   https://kaadzos.pages.dev, deployed from `main` by
   `.github/workflows/site.yml` using the configured `CLOUDFLARE_API_TOKEN` and

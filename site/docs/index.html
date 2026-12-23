@@ -47,7 +47,7 @@
       <span aria-hidden="true">/</span>
       <span aria-current="page">Documentation</span>
     </nav>
-    <p class="mono docs-bar-meta">Release 0.5.1 · Updated 6 Dec 2026</p>
+    <p class="mono docs-bar-meta">Release 0.5.2 · Updated 23 Dec 2026</p>
   </div>
 </div>
 
@@ -69,7 +69,7 @@
       </ul>
     </div>
     <ul class="ticker mono" aria-label="Documentation facts">
-      <li>Release 0.5.1</li>
+      <li>Release 0.5.2</li>
       <li>Debian 13 · trixie</li>
       <li>amd64</li>
       <li>MIT</li>
@@ -141,7 +141,7 @@
       </div>
     </nav>
 
-    <p class="mono docs-side-meta">KaadzOS 0.5.1<br>Updated 6 December 2026</p>
+    <p class="mono docs-side-meta">KaadzOS 0.5.2<br>Updated 23 December 2026</p>
   </aside>
 
   <article class="docs-article" id="docs-content">
@@ -554,7 +554,7 @@ apt=git curl wget build-essential make cmake python3 python3-venv nodejs npm neo
 
       <aside class="note">
         <p class="mono">The CI test</p>
-        <p>The install test creates a 12 GB sparse disk, drives the pages with synthetic Sway clicks and <code>wtype</code>, powers off, then boots the installed disk without the ISO. It fails unless <code>KAADZOS_MODE installed</code>, <code>KAADZOS_FIRSTBOOT_DONE</code>, <code>KAADZOS_LIVE_SUDOERS_ABSENT</code> and <code>KAADZOS_CALAMARES_ABSENT</code> all appear, and the session has no <code>swaynag</code> warning.</p>
+        <p>The install test creates a 12 GB sparse disk, drives the pages with synthetic Sway clicks and <code>wtype</code>, powers off, then boots the installed disk without the ISO. It fails unless <code>KAADZOS_MODE installed</code>, <code>KAADZOS_FIRSTBOOT_DONE</code>, <code>KAADZOS_LIVE_SUDOERS_ABSENT</code>, <code>KAADZOS_CALAMARES_ABSENT</code>, <code>KAADZOS_SWAY_READY</code> and <code>KAADZOS_DIAG_END</code> all appear, plus the <code>OK</code> markers for Bluetooth (<code>KAADZOS_BLUETOOTH_OK</code> and <code>KAADZOS_BLUETOOTH_MODULE_OK</code>), Waybar, control centre, settings, network, updates, file actions, polkit, greeter, portal and launcher; any failure marker, missing marker or <code>swaynag</code> warning fails the job.</p>
       </aside>
     </section>
 
@@ -563,7 +563,7 @@ apt=git curl wget build-essential make cmake python3 python3-venv nodejs npm neo
       <p>There is no in-place upgrade yet. Every release is installed fresh, and an existing installation stays on its release until you reinstall. Back up your home directory before you do.</p>
 
       <h3 id="upgrade-what-updates">What does update without a reinstall</h3>
-      <p>The signed APT archive at <code>https://iso.kaadzos.pages.dev/apt</code> carries the pack definitions, so <code>sudo apt update &amp;&amp; sudo apt upgrade</code> gives an installed system the current <code>kaadzos</code> packs. Debian security updates arrive the same way; <code>unattended-upgrades</code> applies them on their own. See <a href="#apt">APT archive</a>.</p>
+      <p>The signed APT archive at <code>https://iso.kaadzos.pages.dev/apt</code> carries the pack definitions, so <code>sudo apt update &amp;&amp; sudo apt upgrade</code> gives an installed system the current <code>kaadzos</code> packs. Debian security updates are separate. The 0.5.2 installer adds the <code>trixie-security</code> suite and arms <code>unattended-upgrades</code> for Debian security updates only, with no automatic reboot. The 0.5.1 ISO predates this and does not arm automatic updates. On an installed 0.5.1 system, run <code>sudo apt update &amp;&amp; sudo apt upgrade</code> yourself. See <a href="#apt">APT archive</a>.</p>
 
       <h3 id="upgrade-what-does-not">What does not</h3>
       <p>The base image, the generated theme, the installer and the kernel. The installer copies the live squashfs to the target instead of debootstrapping, and the live-only package purge is tied to the image it came from. A partial upgrade path would leave live packages behind, so a supported in-place upgrade is not planned for this release.</p>
@@ -573,7 +573,7 @@ apt=git curl wget build-essential make cmake python3 python3-venv nodejs npm neo
           <thead><tr><th>Change</th><th>How to get it</th></tr></thead>
           <tbody>
             <tr><td>Pack definitions</td><td><code>sudo apt update &amp;&amp; sudo apt upgrade</code></td></tr>
-            <tr><td>Debian security updates</td><td>Applied automatically by <code>unattended-upgrades</code></td></tr>
+            <tr><td>Debian security updates</td><td>Applied automatically by <code>unattended-upgrades</code> on 0.5.2 installs; on 0.5.1 and older, run <code>sudo apt update &amp;&amp; sudo apt upgrade</code></td></tr>
             <tr><td>Base image, theme, installer, kernel</td><td>Download the new ISO and install it</td></tr>
           </tbody>
         </table>
@@ -967,8 +967,8 @@ bash ci/test-install.sh uefi KaadzOS-trixie-amd64.iso install-results</code></pr
         <figcaption class="code-head"><span class="mono">shell</span><button class="code-copy mono" type="button">Copy</button></figcaption>
         <pre><code>git switch main
 git pull --ff-only
-git tag -a v0.5.1 -m "KaadzOS 0.5.1"
-git push origin v0.5.1</code></pre>
+git tag -a v0.5.2 -m "KaadzOS 0.5.2"
+git push origin v0.5.2</code></pre>
       </figure>
       <ul>
         <li>Tag pushes are never path-filtered, so a release re-runs the whole matrix.</li>
@@ -1016,7 +1016,8 @@ docs/                        release notes, hosting and archive notes</code></pr
         <table class="docs-table">
           <thead><tr><th>Release</th><th>Date</th><th>Highlights</th></tr></thead>
           <tbody>
-            <tr><td><a href="https://github.com/kaadzos/kaadzos/releases/tag/v0.5.1">0.5.1</a> (latest)</td><td>6 Dec 2026</td><td>Graphical Wi-Fi picker and NetworkManager advanced editor; <code>wdisplays</code> output management; VirtualBox/VMware/Parallels software-renderer fallback; installer network preflight; network gates and tests.</td></tr>
+            <tr><td><a href="https://github.com/kaadzos/kaadzos/blob/main/docs/release-notes/v0.5.2.md">0.5.2</a> (prepared · tag pending)</td><td>Pending tag</td><td>Automatic Debian security updates on installed systems through <code>unattended-upgrades</code>; PCIe/AER safe-boot entries in both live menus; corrected install-test marker docs; version bump to 0.5.2.</td></tr>
+            <tr><td><a href="https://github.com/kaadzos/kaadzos/releases/tag/v0.5.1">0.5.1</a> (latest published)</td><td>6 Dec 2026</td><td>Graphical Wi-Fi picker and NetworkManager advanced editor; <code>wdisplays</code> output management; VirtualBox/VMware/Parallels software-renderer fallback; installer network preflight; network gates and tests.</td></tr>
             <tr><td><a href="https://github.com/kaadzos/kaadzos/releases/tag/v0.5.0">0.5.0</a></td><td>3 Dec 2026</td><td>Search v2 content index and web fallback; AMOLED welcome terminal; editorial Calamares UI; flat installer mark; search and installer regression tests.</td></tr>
             <tr><td><a href="https://github.com/kaadzos/kaadzos/releases/tag/v0.4.0">0.4.0</a></td><td>21 Nov 2026</td><td>Daily-driver baseline, portals, Bluetooth, control centre, settings, search, package helpers, helper gates, OpenCode and the security/fonts/input packs.</td></tr>
             <tr><td><a href="https://github.com/kaadzos/kaadzos/releases/tag/v0.3.0">0.3.0</a></td><td>13 Nov 2026</td><td>Flat black-and-white AMOLED artwork and Inter Tight across desktop, boot and installer; baked progress slide; neutral locale map and partition bars; synthetic-click install test.</td></tr>
