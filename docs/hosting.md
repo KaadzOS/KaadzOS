@@ -214,14 +214,6 @@ verification steps are in
 
 ## Current state
 
-- Prepared release: `v0.5.2` is on `main` with the version bump,
-  `docs/release-notes/v0.5.2.md` and the site plate marked prepared with the
-  tag pending. Push tag `v0.5.2` from the tagged commit to run the matrix and
-  publish the ISO, its checksum and `kaadzos-pack-defs` 0.5.2. Then replace
-  the pending date and SHA-256 fields on the site plate and in
-  `site/docs/index.html` with the published values. `v0.5.1` remains the latest
-  published release until then.
-
 - Pages project `kaadzos` exists in the active account; the site is live at
   https://kaadzos.pages.dev, deployed from `main` by
   `.github/workflows/site.yml` using the configured `CLOUDFLARE_API_TOKEN` and
@@ -237,20 +229,24 @@ verification steps are in
   path from R2; object misses at a directory-style prefix return a generated
   index of the files and subdirectories beneath it. R2 Public Access is
   disabled.
-- GitHub Releases: `v0.5.1` (6 Dec 2026), the graphical network and display
-  release published by CI from tag `v0.5.1` after the full validation matrix.
-  The ISO is 1,473,511,424 bytes with SHA-256
-  `69121fa2ffd8b6b6779551dfe6481e986c3939be997537508796a49d666baa89`.
+- GitHub Releases: `v0.5.2` (23 Dec 2026), the automatic security updates
+  release published by CI from tag `v0.5.2` at commit `6f0548e` after the full
+  validation matrix (run
+  [51322257968](https://github.com/KaadzOS/KaadzOS/actions/runs/51322257968),
+  9/9 jobs). The ISO is 1,474,953,216 bytes with SHA-256
+  `71deb3cdb9065aebe0669c084573c55e483671c10705a2d04c70562de60072a4`.
   Exact run and asset evidence is recorded in `AGENTS.md`.
   Assets: the ISO, its checksum, a detached signature and the archive public
-  keyring; the ISO is mirrored under `releases/v0.5.1/`.
-  The `v0.5.0`, `v0.4.0`, `v0.3.0`, `v0.2.1`, `v0.2.0` and `v0.1.0` releases
-  remain available.
+  keyring; the ISO is mirrored under `releases/v0.5.2/`.
+  `v0.5.1` (6 Dec 2026, 1,473,511,424 bytes, SHA-256
+  `69121fa2ffd8b6b6779551dfe6481e986c3939be997537508796a49d666baa89`), `v0.5.0`,
+  `v0.4.0`, `v0.3.0`, `v0.2.1`, `v0.2.0` and `v0.1.0` remain available.
 - The optional APT archive is live at https://iso.kaadzos.pages.dev/apt for
-  `trixie main amd64`. The current package is `kaadzos-pack-defs` 0.5.1
-  (SHA-256 `c4b7daea02de4ef66457378614b08a3df2e4e125f51fb1d24b8c702f311876f3`);
-  its `Packages` index SHA-256 and publication evidence are recorded in
-  `AGENTS.md`. The `InRelease` signature verifies against the archive key
+  `trixie main amd64`. The current package is `kaadzos-pack-defs` 0.5.2
+  (SHA-256 `b893398c913efa38d9e2e9a51461ed55d066ef567f44ad5df97cdec8f526fd09`);
+  its `Packages` index SHA-256 is
+  `6fae08cb08b78809d0c86b687ed554f03d6c9726f7f6e6f2424452e5016bb05f`, and the
+  publication evidence is recorded in `AGENTS.md`. The `InRelease` signature verifies against the archive key
   (fingerprint `7FC3 1B27 E931 570B 2D8C 3E42 9A4F 8D9E 9D5B 0C7A`). The
   keyring, source stanza, and package are all served by the Worker; no user
   action remains for publishing.
