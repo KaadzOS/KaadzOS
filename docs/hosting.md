@@ -196,8 +196,10 @@ releases/<tag>/KaadzOS-trixie-amd64.iso.sha256.asc   # when signing is enabled
 releases/<tag>/kaadzos-archive-keyring.asc           # when signing is enabled
 ```
 
-The tag-only `apt-repo` job writes the signed archive to `apt/` in the same
-bucket. It also needs a dedicated GPG signing key:
+The `apt-repo` job writes the signed archive to `apt/` in the same bucket for
+`v*` tags; a manual `workflow_dispatch` of `build.yml` on `main` can refresh it
+between releases, while the `release` job stays tag-only. It also needs a
+dedicated GPG signing key:
 
 ```sh
 gh secret set APT_GPG_PRIVATE_KEY < kaadzos-archive-private.asc
@@ -246,7 +248,11 @@ verification steps are in
   (SHA-256 `b893398c913efa38d9e2e9a51461ed55d066ef567f44ad5df97cdec8f526fd09`);
   its `Packages` index SHA-256 is
   `6fae08cb08b78809d0c86b687ed554f03d6c9726f7f6e6f2424452e5016bb05f`, and the
-  publication evidence is recorded in `AGENTS.md`. The `InRelease` signature verifies against the archive key
+  publication evidence is recorded in `AGENTS.md`. The archive build also
+  produces `kaadzos-security-updates`, which arms automatic security updates
+  on existing 0.5.0 and 0.5.1 installs; it reaches the live archive with the
+  next tag or a manual `workflow_dispatch` of `build.yml` on `main`. The
+  `InRelease` signature verifies against the archive key
   (fingerprint `7FC3 1B27 E931 570B 2D8C 3E42 9A4F 8D9E 9D5B 0C7A`). The
   keyring, source stanza, and package are all served by the Worker; no user
   action remains for publishing.

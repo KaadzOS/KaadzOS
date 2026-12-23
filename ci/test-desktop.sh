@@ -381,6 +381,12 @@ grep -q '#clear Unattended-Upgrade::Origins-Pattern' \
   || fail "the update policy must clear the stock origins"
 grep -q 'label=Debian-Security' "$updates_conf/52kaadzos-unattended-upgrades" \
   || fail "the update policy must be security-only"
+grep -q 'APT::Periodic::Update-Package-Lists "1"' \
+  "$updates_conf/52kaadzos-unattended-upgrades" \
+  || fail "the update policy must arm the periodic jobs for the archive package"
+grep -q 'APT::Periodic::Unattended-Upgrade "1"' \
+  "$updates_conf/52kaadzos-unattended-upgrades" \
+  || fail "the update policy must arm unattended upgrades for the archive package"
 for unit in apt-daily apt-daily-upgrade unattended-upgrades; do
   grep -qx 'ConditionPathExists=/etc/kaadzos/installed' \
     "$updates_units/$unit.service.d/kaadzos-installed-only.conf" \

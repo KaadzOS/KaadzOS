@@ -228,6 +228,9 @@ jobs:
       - name: Build and consume a signed test repository
         run: bash ci/test-apt-repo.sh
 
+      - name: Build and test kaadzos-security-updates
+        run: bash ci/test-security-updates.sh
+
   boot-test:
     needs: build
     runs-on: ubuntu-latest
@@ -362,16 +365,18 @@ jobs:
             "HEAD:refs/heads/ci-artifacts/install-${{ matrix.firmware }}"
 
   apt-repo:
-    # Optional signed APT archive. It publishes only for version tags and only
-    # when R2 + signing credentials exist; without them the job is a green
-    # no-op. The archive is built from the tagged commit's pack definitions.
+    # Optional signed APT archive. It publishes for version tags and can be
+    # refreshed by a manual workflow_dispatch on main, and only when R2 +
+    # signing credentials exist; without them the job is a green no-op. The
+    # archive is built from the checked out commit: the release tag, or the
+    # VERSION_ID in os-release for a dispatch. The release job stays tag-only.
     needs:
       - build
       - pack-test
       - repo-test
       - boot-test
       - install-test
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
 
     steps:
@@ -417,11 +422,28 @@ jobs:
           echo "GNUPGHOME=$GNUPGHOME" >> "$GITHUB_ENV"
           echo "GPG_KEY_ID=$key_id" >> "$GITHUB_ENV"
 
+      - name: Resolve archive version
+        id: version
+        run: |
+          case "$GITHUB_REF" in
+            refs/tags/v*) version="${GITHUB_REF_NAME#v}" ;;
+            *)
+              version=$(sed -n 's/^VERSION_ID="\(.*\)"$/\1/p' \
+                config/includes.chroot/usr/lib/os-release)
+              ;;
+          esac
+          test -n "$version"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
       - name: Build kaadzos-pack-defs
         if: steps.gate.outputs.enabled == '1'
         run: |
-          version="${GITHUB_REF_NAME#v}"
-          bash ci/build-pack-defs.sh "$version" build/debs
+          bash ci/build-pack-defs.sh "${{ steps.version.outputs.version }}" build/debs
+
+      - name: Build kaadzos-security-updates
+        if: steps.gate.outputs.enabled == '1'
+        run: |
+          bash ci/build-security-updates.sh "${{ steps.version.outputs.version }}" build/debs
 
       - name: Build signed APT repository
         if: steps.gate.outputs.enabled == '1'

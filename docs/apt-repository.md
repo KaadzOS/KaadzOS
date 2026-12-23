@@ -3,8 +3,9 @@
 KaadzOS has no servers. The optional package archive is a signed APT
 repository built by GitHub Actions and published to Cloudflare R2 under
 `apt/`. It carries KaadzOS-specific packages that should not require a new
-ISO; the first one is `kaadzos-pack-defs`, the canonical pack definitions and
-their hooks.
+ISO: `kaadzos-pack-defs`, the canonical pack definitions and their hooks, and
+`kaadzos-security-updates`, which arms automatic Debian security updates on
+existing 0.5.0 and 0.5.1 installs.
 
 The base image does not need the archive. The archive is live at
 https://iso.kaadzos.pages.dev/apt. Publishing is credential-gated: without the
@@ -121,9 +122,13 @@ with Public Access disabled.
 
 ## Publishing
 
-The archive is published only for `v*` tags, after the full validation matrix
+The archive is published for `v*` tags, after the full validation matrix
 (build, pack test, repository test, both boots, both installs) passes. A tag
-therefore publishes an ISO and an archive from the same commit.
+therefore publishes an ISO and an archive from the same commit. A manual
+`workflow_dispatch` run of `build.yml` on `main` publishes the archive the same
+way after the same matrix, with the version from `VERSION_ID` in `os-release`;
+the `release` job stays tag-only. Use the dispatch to ship an archive-only
+change between releases (for example `kaadzos-security-updates`).
 
 ```sh
 git tag -a v0.5.2 -m "KaadzOS v0.5.2"
@@ -133,11 +138,13 @@ git push origin v0.5.2
 The `apt-repo` job:
 
 1. Imports `APT_GPG_PRIVATE_KEY` into a temporary `GNUPGHOME`.
-2. Builds `kaadzos-pack-defs_<version>_all.deb` from the tagged `packs/` tree.
-3. Runs `ci/build-apt-repo.sh`, which creates the pool, indexes, `Release`,
+2. Builds `kaadzos-pack-defs_<version>_all.deb` from the `packs/` tree.
+3. Builds `kaadzos-security-updates_<version>_all.deb` with
+   `ci/build-security-updates.sh`.
+4. Runs `ci/build-apt-repo.sh`, which creates the pool, indexes, `Release`,
    `InRelease`, `Release.gpg` and both keyring formats.
-4. Uploads the tree to `s3://$R2_BUCKET/apt/` through the R2 S3 endpoint.
-5. Uploads the repository as an `apt-repository` Actions artifact for
+5. Uploads the tree to `s3://$R2_BUCKET/apt/` through the R2 S3 endpoint.
+6. Uploads the repository as an `apt-repository` Actions artifact for
    inspection.
 
 If any of `CLOUDFLARE_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`,
@@ -173,6 +180,26 @@ echo 'deb [signed-by=/usr/share/keyrings/kaadzos-archive-keyring.gpg] https://is
 
 The archive is optional; removing the source file and keyring restores the
 stock Debian-only setup.
+
+### Existing 0.5.0 and 0.5.1 installs
+
+Those ISOs predate automatic security updates. On an existing install that
+already uses the signed archive, one package brings the v0.5.2 setup in:
+
+```sh
+sudo apt update
+sudo apt install kaadzos-security-updates
+```
+
+`kaadzos-security-updates` depends on `unattended-upgrades` from Debian. It
+installs the shared policy file `/etc/apt/apt.conf.d/52kaadzos-unattended-upgrades`
+(security-only origins, automatic reboot off, and the periodic apt jobs armed,
+so it also overrides a stock Debian `20auto-upgrades`), the
+`ConditionPathExists=/etc/kaadzos/installed` drop-ins for `apt-daily`,
+`apt-daily-upgrade` and `unattended-upgrades`, and adds
+`/etc/apt/sources.list.d/kaadzos-security.list` with the `trixie-security`
+suite when no APT source has it yet. Removing the package removes that suite
+file it added; the policy and drop-ins are conffiles and follow dpkg rules.
 
 When the image is built with `APT_GPG_PRIVATE_KEY`, the R2 credentials and
 `R2_PUBLIC_URL` set and the archive is already published, the ISO ships the
@@ -218,8 +245,10 @@ sha256sum --check KaadzOS-trixie-amd64.iso.sha256
 `ci/test-apt-repo.sh` generates an ephemeral signing key, builds a throwaway
 `kaadzos-hello` package and a signed repository, then makes apt install from
 it inside the `debian:trixie` container. It also checks that `gpgv` rejects a
-tampered `Release` file. The `repo-test` CI job runs this on every push that
-touches the build inputs.
+tampered `Release` file. `ci/test-security-updates.sh` builds the real
+`kaadzos-security-updates` package and checks its metadata, conffiles and
+postinst/postrm behaviour in a fake root. The `repo-test` CI job runs both on
+every push that touches the build inputs.
 
 To run it locally in a container:
 
@@ -227,7 +256,7 @@ To run it locally in a container:
 docker run --rm -v "$PWD:/src" -w /src debian:trixie sh -c '
   apt-get update &&
   apt-get install -y --no-install-recommends dpkg-dev apt-utils gnupg gpgv gzip xz-utils &&
-  bash ci/test-apt-repo.sh
+  bash ci/test-apt-repo.sh && bash ci/test-security-updates.sh
 '
 ```
 

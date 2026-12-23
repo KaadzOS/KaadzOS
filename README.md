@@ -185,6 +185,8 @@ What does not: the base image, the theme generator output, the installer and the
 
 Installed systems apply Debian security updates automatically. `unattended-upgrades` is part of the base image, the periodic apt jobs are armed in `/etc/apt/apt.conf.d/20auto-upgrades`, and the policy in `52kaadzos-unattended-upgrades` is security-only (the stock Debian policy also matches plain stable point releases) with automatic reboot off, and the installer ensures the `trixie-security` suite is in the installed system's APT sources. The apt-daily units carry `ConditionPathExists=/etc/kaadzos/installed`, so the live session never upgrades itself in RAM. The live and installed gates require `KAADZOS_UPDATES_OK`, and `ci/test-desktop.sh` validates the policy and the drop-ins.
 
+Installed 0.5.0 and 0.5.1 systems can get the same automatic updates without a reinstall. From the signed archive, `sudo apt update && sudo apt install kaadzos-security-updates` pulls in `unattended-upgrades`, installs the security-only policy and the installed-only unit drop-ins, and adds the `trixie-security` suite when it is missing. The package is built by `ci/build-security-updates.sh` and tested by `ci/test-security-updates.sh` in `repo-test`.
+
 ## OpenCode
 
 OpenCode is optional and never in the base image. `kaadzos add opencode` downloads a pinned v2.3.2 archive from upstream GitHub releases, checks its SHA-256 against the value committed in `packs/hooks/opencode.sh`, then installs the CLI under `/usr/local/bin/opencode` and a desktop entry that is absent until the pack is added. amd64 and arm64 are supported; any other architecture fails before the download. Updating is an explicit pack change, never a silent background upgrade, and no apt repo or signing key is added.
@@ -214,9 +216,13 @@ The installer is verified end to end in CI on both BIOS and UEFI.
 ## The optional archive
 
 Phase 8 adds a signed APT repository on Cloudflare R2, published by CI for
-`v*` tags. It carries `kaadzos-pack-defs`, the canonical pack definitions and
-their hooks, so an installed system can receive new packs with `apt upgrade`
-instead of a new ISO. The archive is live at https://iso.kaadzos.pages.dev/apt.
+`v*` tags (a manual `workflow_dispatch` of `build.yml` on `main` can refresh
+it between releases). It carries `kaadzos-pack-defs`, the canonical pack
+definitions and their hooks, so an installed system can receive new packs with
+`apt upgrade` instead of a new ISO; since v0.5.2 it also carries
+`kaadzos-security-updates`, which arms automatic Debian security updates on
+existing 0.5.0 and 0.5.1 installs. The archive is live at
+https://iso.kaadzos.pages.dev/apt.
 The base image does not need it: publishing is credential-gated, and the ISO
 only enables the archive when the R2 credentials and signing key exist at build
 time.
@@ -305,7 +311,7 @@ ci/test-apt-repo.sh          apt consumes a throwaway signed repository
 | 13 — graphical network and display (v0.5.1) | done |
 | 14 — automatic security updates (v0.5.2) | done |
 
-The current release, [v0.5.2](https://github.com/kaadzos/kaadzos/releases/tag/v0.5.2), is the automatic security updates release. Installed systems now apply Debian security updates on their own through `unattended-upgrades`: the package joins the base image, the policy keeps only Debian security origins and disables automatic reboot, and the systemd units run only on an installed system. The 0.5.2 installer adds the `trixie-security` suite; the 0.5.1 ISO predates this and does not arm automatic updates. v0.5.2 also adds PCIe/AER safe-boot entries to both live menus and bumps the image version strings to 0.5.2. It ships the ISO, its checksum, a signed checksum and the archive keyring as GitHub release assets, and mirrors them to Cloudflare R2 under `releases/v0.5.2/`. The signed APT archive is live at https://iso.kaadzos.pages.dev/apt and carries `kaadzos-pack-defs` 0.5.2; earlier releases remain available. Releases are cut by pushing a `v*` tag; see [`docs/hosting.md`](docs/hosting.md) for the tag flow and the Cloudflare setup, and [`docs/apt-repository.md`](docs/apt-repository.md) for the optional signed package archive.
+The current release, [v0.5.2](https://github.com/kaadzos/kaadzos/releases/tag/v0.5.2), is the automatic security updates release. Installed systems now apply Debian security updates on their own through `unattended-upgrades`: the package joins the base image, the policy keeps only Debian security origins and disables automatic reboot, and the systemd units run only on an installed system. The 0.5.2 installer adds the `trixie-security` suite; the 0.5.1 ISO predates this and does not arm automatic updates, but the archive's `kaadzos-security-updates` package brings the same setup to existing 0.5.0 and 0.5.1 installs. v0.5.2 also adds PCIe/AER safe-boot entries to both live menus and bumps the image version strings to 0.5.2. It ships the ISO, its checksum, a signed checksum and the archive keyring as GitHub release assets, and mirrors them to Cloudflare R2 under `releases/v0.5.2/`. The signed APT archive is live at https://iso.kaadzos.pages.dev/apt and carries `kaadzos-pack-defs` 0.5.2 and `kaadzos-security-updates`; earlier releases remain available. Releases are cut by pushing a `v*` tag; see [`docs/hosting.md`](docs/hosting.md) for the tag flow and the Cloudflare setup, and [`docs/apt-repository.md`](docs/apt-repository.md) for the optional signed package archive.
 
 ## Community
 

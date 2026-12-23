@@ -563,7 +563,7 @@ apt=git curl wget build-essential make cmake python3 python3-venv nodejs npm neo
       <p>There is no in-place upgrade yet. Every release is installed fresh, and an existing installation stays on its release until you reinstall. Back up your home directory before you do.</p>
 
       <h3 id="upgrade-what-updates">What does update without a reinstall</h3>
-      <p>The signed APT archive at <code>https://iso.kaadzos.pages.dev/apt</code> carries the pack definitions, so <code>sudo apt update &amp;&amp; sudo apt upgrade</code> gives an installed system the current <code>kaadzos</code> packs. Debian security updates are separate. The 0.5.2 installer adds the <code>trixie-security</code> suite and arms <code>unattended-upgrades</code> for Debian security updates only, with no automatic reboot. The 0.5.1 ISO predates this and does not arm automatic updates. On an installed 0.5.1 system, run <code>sudo apt update &amp;&amp; sudo apt upgrade</code> yourself. See <a href="#apt">APT archive</a>.</p>
+      <p>The signed APT archive at <code>https://iso.kaadzos.pages.dev/apt</code> carries the pack definitions, so <code>sudo apt update &amp;&amp; sudo apt upgrade</code> gives an installed system the current <code>kaadzos</code> packs. Debian security updates are separate. The 0.5.2 installer adds the <code>trixie-security</code> suite and arms <code>unattended-upgrades</code> for Debian security updates only, with no automatic reboot. The 0.5.0 and 0.5.1 ISOs predate this and do not arm automatic updates, but an existing install can get the same setup from the archive: <code>sudo apt update &amp;&amp; sudo apt install kaadzos-security-updates</code> pulls in <code>unattended-upgrades</code>, installs the same security-only policy and installed-only unit drop-ins, and adds the <code>trixie-security</code> suite when it is missing. See <a href="#apt">APT archive</a>.</p>
 
       <h3 id="upgrade-what-does-not">What does not</h3>
       <p>The base image, the generated theme, the installer and the kernel. The installer copies the live squashfs to the target instead of debootstrapping, and the live-only package purge is tied to the image it came from. A partial upgrade path would leave live packages behind, so a supported in-place upgrade is not planned for this release.</p>
@@ -573,7 +573,7 @@ apt=git curl wget build-essential make cmake python3 python3-venv nodejs npm neo
           <thead><tr><th>Change</th><th>How to get it</th></tr></thead>
           <tbody>
             <tr><td>Pack definitions</td><td><code>sudo apt update &amp;&amp; sudo apt upgrade</code></td></tr>
-            <tr><td>Debian security updates</td><td>Applied automatically by <code>unattended-upgrades</code> on 0.5.2 installs; on 0.5.1 and older, run <code>sudo apt update &amp;&amp; sudo apt upgrade</code></td></tr>
+            <tr><td>Debian security updates</td><td>Applied automatically by <code>unattended-upgrades</code> on 0.5.2 installs, or on 0.5.0 and 0.5.1 installs after <code>sudo apt install kaadzos-security-updates</code>; otherwise run <code>sudo apt update &amp;&amp; sudo apt upgrade</code></td></tr>
             <tr><td>Base image, theme, installer, kernel</td><td>Download the new ISO and install it</td></tr>
           </tbody>
         </table>
@@ -766,7 +766,7 @@ XMODIFIERS=@im=fcitx</code></pre>
 
     <section id="apt" aria-labelledby="apt-title">
       <h2 id="apt-title">APT archive</h2>
-      <p>The optional signed archive lives at <code>https://iso.kaadzos.pages.dev/apt</code> for suite <code>trixie</code>, component <code>main</code>, architecture <code>amd64</code>. It carries <code>kaadzos-pack-defs</code>, the canonical pack definitions and hooks, so an installed system can receive new packs through <code>apt upgrade</code> instead of a new ISO. It is not a replacement for the Debian archive.</p>
+      <p>The optional signed archive lives at <code>https://iso.kaadzos.pages.dev/apt</code> for suite <code>trixie</code>, component <code>main</code>, architecture <code>amd64</code>. It carries <code>kaadzos-pack-defs</code>, the canonical pack definitions and hooks, so an installed system can receive new packs through <code>apt upgrade</code> instead of a new ISO. It also carries <code>kaadzos-security-updates</code>, which arms automatic Debian security updates on existing 0.5.0 and 0.5.1 installs. It is not a replacement for the Debian archive.</p>
 
       <div class="table-wrap">
         <table class="docs-table">
@@ -795,6 +795,17 @@ sudo curl -fsSL https://iso.kaadzos.pages.dev/apt/kaadzos.sources \
 sudo apt update
 sudo apt install kaadzos-pack-defs</code></pre>
       </figure>
+
+      <h3 id="apt-security-updates">Security updates on existing installs</h3>
+      <p>Install <code>kaadzos-security-updates</code> on an installed 0.5.0 or 0.5.1 system to get the v0.5.2 automatic-update setup without a reinstall:</p>
+
+      <figure class="code">
+        <figcaption class="code-head"><span class="mono">shell</span><button class="code-copy mono" type="button">Copy</button></figcaption>
+        <pre><code>sudo apt update
+sudo apt install kaadzos-security-updates</code></pre>
+      </figure>
+
+      <p>The package depends on <code>unattended-upgrades</code>. It installs the security-only policy that also arms the periodic apt jobs, the <code>ConditionPathExists=/etc/kaadzos/installed</code> drop-ins for the apt-daily and unattended-upgrades units, and adds the <code>trixie-security</code> suite to the APT sources when the system does not have it. Removing the package deletes the suite file it added.</p>
 
       <h3 id="apt-verify">Verify the archive</h3>
       <figure class="code">
@@ -948,7 +959,7 @@ bash ci/test-install.sh uefi KaadzOS-trixie-amd64.iso install-results</code></pr
             <tr><td><code>boot-test (uefi)</code></td><td>Image-affecting push</td><td>The exact ISO boots to a working Sway session under GRUB/OVMF.</td></tr>
             <tr><td><code>install-test (bios)</code></td><td>Image-affecting push</td><td>Calamares installs unattended and the installed disk boots without the ISO.</td></tr>
             <tr><td><code>install-test (uefi)</code></td><td>Image-affecting push</td><td>The same, under UEFI, with the live-only state removed.</td></tr>
-            <tr><td><code>apt-repo</code></td><td><code>v*</code> tags</td><td>Builds and publishes the signed archive and <code>kaadzos-pack-defs</code> to R2.</td></tr>
+            <tr><td><code>apt-repo</code></td><td><code>v*</code> tags, manual dispatch</td><td>Builds and publishes the signed archive (<code>kaadzos-pack-defs</code> and <code>kaadzos-security-updates</code>) to R2.</td></tr>
             <tr><td><code>release</code></td><td><code>v*</code> tags</td><td>Re-verifies the checksum, signs it, publishes the release assets and mirrors them to R2.</td></tr>
           </tbody>
         </table>
@@ -1032,7 +1043,7 @@ docs/                        release notes, hosting and archive notes</code></pr
       <ul>
         <li>No persistence in the live session; install to disk for a durable system.</li>
         <li>No dock: the Wayland dock candidates are not in trixie, so Waybar is the supported bar.</li>
-        <li>The APT archive currently carries only <code>kaadzos-pack-defs</code>, not a replacement Debian archive.</li>
+        <li>The APT archive carries <code>kaadzos-pack-defs</code> and <code>kaadzos-security-updates</code>, not a replacement Debian archive.</li>
         <li>The live image is unsigned and requires Secure Boot to be off. The installed system supports Secure Boot.</li>
         <li>AMD64 only.</li>
         <li>A full CI run takes roughly 30–50 minutes. The ISO build alone takes about five minutes and needs about 10 GB of disk.</li>
