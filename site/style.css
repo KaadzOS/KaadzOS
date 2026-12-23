@@ -65,7 +65,8 @@ html {
 
 /* A hairline scrollbar: a 4px visible rule inside a 10px draggable strip,
    black track, white on hover. The WebKit pseudo-elements carry Blink and
-   WebKit; Firefox gets the standard properties below. */
+   WebKit; Firefox gets the standard properties below. The landing page swaps
+   this for the waypoint rail further down; the docs page keeps it. */
 ::-webkit-scrollbar {
   width: 10px;
   height: 10px;
@@ -94,6 +95,159 @@ pre::-webkit-scrollbar-thumb { border-width: 1px; }
     scrollbar-width: thin;
     scrollbar-color: #5c5c5c var(--black);
   }
+}
+
+/* The landing page's right edge is a waypoint rail instead of the native
+   scrollbar: one hairline route from the masthead to the footer, a white
+   trail and waypoint dot that follow the scroll position, five chapter marks
+   that jump to their chapter and light up as you pass them, and a small
+   scroll percentage readout. The dot drags like a scrollbar thumb. Everything
+   is mounted by setupScrollRail in src/motion.js; without JavaScript the rail
+   stays hidden (html.has-rail is absent) and the native scrollbar above is
+   used. Narrow screens keep the native scrollbar. */
+.scroll-rail {
+  display: none;
+  position: fixed;
+  top: 92px;
+  bottom: 40px;
+  right: clamp(6px, 1vw, 16px);
+  width: 48px;
+  z-index: 12;
+  pointer-events: none;
+  --rail-pos: 0;
+}
+
+.rail__route {
+  position: absolute;
+  top: 0;
+  right: 10px;
+  bottom: 0;
+  width: 1px;
+  background: rgba(255, 255, 255, 0.18);
+  pointer-events: auto;
+  cursor: pointer;
+  touch-action: none;
+}
+
+/* Wider invisible grab area around the 1px route. */
+.rail__route::before {
+  content: "";
+  position: absolute;
+  inset: -6px -14px -6px -12px;
+}
+
+.rail__trail {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1px;
+  height: calc(var(--rail-pos, 0) * 100%);
+  background: var(--white);
+}
+
+.rail__dot {
+  position: absolute;
+  left: 50%;
+  top: calc(var(--rail-pos, 0) * 100%);
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--white);
+  box-shadow: 0 0 0 2px var(--black);
+  transform: translate(-50%, -50%);
+  transition: transform var(--motion-fast) var(--ease-out);
+}
+
+.scroll-rail:hover .rail__dot,
+.scroll-rail.is-scrubbing .rail__dot {
+  transform: translate(-50%, -50%) scale(1.4);
+}
+
+.rail__mark {
+  position: absolute;
+  right: 10px;
+  top: calc(var(--rail-pos, 0) * 100%);
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 20px;
+  padding-left: 10px;
+  pointer-events: auto;
+}
+
+.rail__index {
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  color: var(--grey-dim);
+  font-variant-numeric: tabular-nums;
+  transition: color var(--motion-fast) var(--ease-out);
+}
+
+.rail__tick {
+  width: 6px;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.32);
+  transition: width var(--motion-fast) var(--ease-out),
+    background var(--motion-fast) var(--ease-out);
+}
+
+.rail__name {
+  position: absolute;
+  right: calc(100% + 6px);
+  top: 50%;
+  transform: translate(4px, -50%);
+  padding: 2px 7px;
+  border: 1px solid var(--line);
+  background: var(--black);
+  color: var(--white);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--motion-fast) var(--ease-out),
+    transform var(--motion-fast) var(--ease-out);
+}
+
+.scroll-rail:hover .rail__tick { background: rgba(255, 255, 255, 0.5); }
+
+.rail__mark:hover .rail__name,
+.rail__mark:focus-visible .rail__name,
+.scroll-rail:hover .rail__mark[aria-current="location"] .rail__name {
+  opacity: 1;
+  transform: translate(0, -50%);
+}
+
+.rail__mark[aria-current="location"] .rail__index { color: var(--white); }
+
+.rail__mark[aria-current="location"] .rail__tick {
+  width: 11px;
+  background: var(--white);
+}
+
+.rail__readout {
+  position: absolute;
+  right: 4px;
+  bottom: -24px;
+  margin: 0;
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  color: var(--grey-dim);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (min-width: 961px) {
+  html.has-rail { scrollbar-width: none; }
+
+  html.has-rail::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+
+  html.has-rail .scroll-rail { display: block; }
 }
 
 body {
@@ -1375,6 +1529,7 @@ pre code {
   .ascii-wordmark { display: none; }
   .footer-tech { height: 120px; }
   .masthead::after { display: none; }
+  .scroll-rail { display: none !important; }
   .kicker, h1 .line, .lede, .hero-foot .actions, .ticker, .reveal {
     animation: none !important;
     opacity: 1 !important;
