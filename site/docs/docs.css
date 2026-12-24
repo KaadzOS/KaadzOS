@@ -681,6 +681,20 @@ kbd {
 .docs-toc a:focus-visible,
 .docs-toc a[aria-current="location"] { color: var(--white); }
 
+/* Same waypoint rail as the landing page (styles in style.css; markup here and
+   behaviour in docs.js). The fixed rail sits in the right margin, so reserve
+   its strip on wide screens to keep it clear of hero copy, article text, the
+   "On this page" column and the footer. Without html.has-rail (no JavaScript)
+   the native hairline scrollbar stays and no space is reserved; below 961 px
+   style.css hides the rail and the layout is untouched. */
+@media (min-width: 961px) {
+  html.has-rail .docs-hero .shell,
+  html.has-rail .docs-layout,
+  html.has-rail .docs-footer .shell {
+    padding-right: calc(var(--pad) + 68px);
+  }
+}
+
 /* ---------------------------------------------------------------- footer */
 .docs-footer { padding-top: clamp(38px, 6vw, 76px); }
 

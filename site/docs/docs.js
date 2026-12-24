@@ -240,6 +240,118 @@ if (sections.length > 0) {
   updateActive();
 }
 
+/* ------------------------------------------------------------ scroll rail */
+// Same waypoint rail as the landing page (markup at the end of this page,
+// styles in /style.css). The five marks map to the manual's five nav chapters
+// and jump to the first section of each. The trail and dot follow the scroll
+// position, the dot drags like a scrollbar thumb, and the readout shows the
+// scroll percentage. Without JavaScript the rail stays hidden and the native
+// scrollbar is used; below 961 px style.css hides it.
+function setupScrollRail() {
+  const rail = document.getElementById('scroll-rail');
+  if (!rail) return;
+  const route = $('.rail__route', rail);
+  const readout = $('.rail__readout', rail);
+  const marks = $$('.rail__mark', rail);
+  const railSections = marks
+    .map((mark) => document.getElementById(mark.dataset.railSection))
+    .filter(Boolean);
+  if (!route || marks.length === 0 || railSections.length !== marks.length) return;
+
+  document.documentElement.classList.add('has-rail');
+
+  const viewportMarker = () => window.innerHeight * 0.24;
+  const maxScroll = () => Math.max(document.documentElement.scrollHeight - window.innerHeight, 1);
+
+  const measure = () => {
+    const scrollTop = window.scrollY;
+    const max = maxScroll();
+    marks.forEach((mark) => {
+      const section = railSections.find((item) => item.id === mark.dataset.railSection);
+      if (!section) return;
+      const top = section.getBoundingClientRect().top + scrollTop;
+      const pos = Math.min(1, Math.max(0, (top - viewportMarker()) / max));
+      mark.style.setProperty('--rail-pos', pos.toFixed(4));
+    });
+  };
+
+  let ticking = false;
+  let readoutText = '';
+  const update = () => {
+    ticking = false;
+    const ratio = Math.min(1, Math.max(0, window.scrollY / maxScroll()));
+    rail.style.setProperty('--rail-pos', ratio.toFixed(4));
+    const marker = window.scrollY + viewportMarker();
+    let active = null;
+    if (window.scrollY >= 40) {
+      railSections.forEach((section) => {
+        if (section.getBoundingClientRect().top + window.scrollY <= marker) active = section.id;
+      });
+    }
+    marks.forEach((mark) => {
+      if (mark.dataset.railSection === active) mark.setAttribute('aria-current', 'location');
+      else mark.removeAttribute('aria-current');
+    });
+    if (readout) {
+      const text = `${String(Math.round(ratio * 100)).padStart(3, '0')}%`;
+      if (text !== readoutText) {
+        readoutText = text;
+        readout.textContent = text;
+      }
+    }
+  };
+  const requestRailUpdate = () => {
+    if (ticking) return;
+    ticking = true;
+    window.requestAnimationFrame(update);
+  };
+
+  // Scrub: click or drag anywhere on the route to set the scroll position.
+  let scrubbing = false;
+  const scrubTo = (event) => {
+    const rect = route.getBoundingClientRect();
+    if (rect.height <= 0) return;
+    const ratio = Math.min(1, Math.max(0, (event.clientY - rect.top) / rect.height));
+    window.scrollTo({ top: ratio * maxScroll(), behavior: 'instant' });
+    update();
+  };
+  route.addEventListener('pointerdown', (event) => {
+    if (event.pointerType === 'mouse' && event.button !== 0) return;
+    scrubbing = true;
+    rail.classList.add('is-scrubbing');
+    route.setPointerCapture?.(event.pointerId);
+    scrubTo(event);
+    event.preventDefault();
+  });
+  route.addEventListener('pointermove', (event) => {
+    if (scrubbing) scrubTo(event);
+  });
+  const stopScrub = (event) => {
+    if (!scrubbing) return;
+    scrubbing = false;
+    rail.classList.remove('is-scrubbing');
+    if (route.hasPointerCapture?.(event.pointerId)) route.releasePointerCapture(event.pointerId);
+  };
+  route.addEventListener('pointerup', stopScrub);
+  route.addEventListener('pointercancel', stopScrub);
+
+  const remeasure = () => {
+    measure();
+    requestRailUpdate();
+  };
+  window.addEventListener('scroll', requestRailUpdate, { passive: true });
+  window.addEventListener('resize', remeasure, { passive: true });
+  window.addEventListener('load', remeasure);
+  if ('ResizeObserver' in window) {
+    const observer = new ResizeObserver(remeasure);
+    observer.observe(document.body);
+  }
+  measure();
+  update();
+}
+
+setupScrollRail();
+
 /* ------------------------------------------------------------- copy code */
 function copyText(text) {
   if (navigator.clipboard?.writeText) return navigator.clipboard.writeText(text);

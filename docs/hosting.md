@@ -112,7 +112,12 @@ static fallback markup, so the page still reads with JavaScript disabled.
 The manual lives at `/docs/` in `site/docs/` and is built as a second Vite
 page. It reuses the landing page's tokens, masthead and footer, then adds the
 three-column docs layout, search, scrollspy and copy buttons in `docs.css` and
-`docs.js`. Both pages ship their own static HTML; the build is plain React 19 +
+`docs.js`. It also carries the landing page's waypoint scroll rail with five
+marks for the manual's chapters (Start, Use, Daily driver, Reference, Build)
+and the same 961 px and no-JavaScript fallback; `docs.css` reserves the rail
+strip so it does not cover text. `ci/test-site-rail.sh` statically checks the
+rail markup, anchors, fallbacks and script wiring for both pages in the site
+workflow. Both pages ship their own static HTML; the build is plain React 19 +
 Vite with a multi-page input:
 
 ```sh
