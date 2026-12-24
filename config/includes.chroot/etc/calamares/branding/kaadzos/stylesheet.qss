@@ -23,6 +23,13 @@ QMainWindow, QDialog, QMessageBox {
    larger screen. */
 #image { background-color: #000000; }
 
+/* Calamares' manual partition page paints its bar and legend widgets itself.
+   Keep a true-black field behind the white selection and the grey fills. */
+#partitionBarView, #partitionLabel {
+    background-color: #000000;
+    border: none;
+}
+
 /* The sidebar reads like the website masthead: black field, muted step labels,
    white current step and one hairline divider. */
 #sidebarApp {
@@ -69,6 +76,12 @@ QPushButton:focus, QToolButton:focus {
     border: 2px solid #ffffff;
 }
 
+QPushButton:pressed, QToolButton:pressed {
+    background-color: #161616;
+    border-color: #ffffff;
+    color: #ffffff;
+}
+
 QPushButton:disabled, QToolButton:disabled {
     background-color: #000000;
     border-color: #161616;
@@ -85,9 +98,20 @@ QLineEdit, QSpinBox, QDoubleSpinBox, QComboBox, QTextEdit, QPlainTextEdit {
     selection-color: #000000;
 }
 
+QLineEdit:hover, QSpinBox:hover, QDoubleSpinBox:hover, QComboBox:hover,
+QTextEdit:hover, QPlainTextEdit:hover {
+    border-color: #ffffff;
+}
+
 QLineEdit:focus, QSpinBox:focus, QDoubleSpinBox:focus, QComboBox:focus,
 QTextEdit:focus, QPlainTextEdit:focus {
     border: 2px solid #ffffff;
+}
+
+QLineEdit:disabled, QSpinBox:disabled, QDoubleSpinBox:disabled, QComboBox:disabled,
+QTextEdit:disabled, QPlainTextEdit:disabled {
+    border-color: #161616;
+    color: #8a8a8a;
 }
 
 QComboBox QAbstractItemView, QAbstractItemView {
@@ -99,12 +123,53 @@ QComboBox QAbstractItemView, QAbstractItemView {
     selection-color: #000000;
 }
 
-QCheckBox, QRadioButton, QLabel {
+/* Choices use the same white-on-black selection as list rows: a checked
+   radio/checkbox row is a white band with black text, and its indicator flips
+   to a black square on that band. Hover and focus stay readable without
+   changing the layout. */
+QCheckBox, QRadioButton {
+    background-color: transparent;
+    color: #ffffff;
+    border: 1px solid transparent;
+    border-radius: 0;
+    padding: 4px 6px;
+}
+
+QLabel {
     background-color: transparent;
     color: #ffffff;
 }
 
+QCheckBox:hover, QRadioButton:hover {
+    background-color: #0a0a0a;
+    border-color: #292929;
+    color: #ffffff;
+}
+
+QCheckBox:focus, QRadioButton:focus {
+    border: 1px solid #ffffff;
+}
+
+QCheckBox:checked, QRadioButton:checked {
+    background-color: #ffffff;
+    border: 1px solid #ffffff;
+    color: #000000;
+    font-weight: 600;
+}
+
+QCheckBox:checked:hover, QRadioButton:checked:hover {
+    background-color: #ffffff;
+    border-color: #ffffff;
+    color: #000000;
+}
+
 QLabel:disabled, QCheckBox:disabled, QRadioButton:disabled {
+    color: #8a8a8a;
+}
+
+QCheckBox:checked:disabled, QRadioButton:checked:disabled {
+    background-color: #292929;
+    border-color: #292929;
     color: #8a8a8a;
 }
 
@@ -116,12 +181,16 @@ QCheckBox::indicator, QRadioButton::indicator {
 
 QCheckBox::indicator:unchecked, QRadioButton::indicator:unchecked {
     background-color: #000000;
-    border: 1px solid #292929;
+    border: 1px solid #8a8a8a;
+}
+
+QCheckBox::indicator:unchecked:hover, QRadioButton::indicator:unchecked:hover {
+    border: 1px solid #ffffff;
 }
 
 QCheckBox::indicator:checked, QRadioButton::indicator:checked {
-    background-color: #ffffff;
-    border: 1px solid #ffffff;
+    background-color: #000000;
+    border: 1px solid #000000;
 }
 
 QCheckBox::indicator:disabled, QRadioButton::indicator:disabled {
@@ -172,6 +241,43 @@ QListWidget, QListView, QTreeView, QTableView {
     alternate-background-color: #050505;
     selection-background-color: #ffffff;
     selection-color: #000000;
+}
+
+QListView:focus, QTreeView:focus, QTableView:focus {
+    border: 1px solid #ffffff;
+}
+
+QTreeView::item, QTableView::item {
+    padding: 4px 6px;
+}
+
+QComboBox QAbstractItemView::item {
+    padding: 6px 8px;
+}
+
+/* Row states on every page: hover is a quiet surface step, and the selected
+   row (active or not) is the white accent with black text, so the partition
+   table never shows a grey row on a grey field. */
+QListView::item:hover, QTreeView::item:hover, QTableView::item:hover,
+QComboBox QAbstractItemView::item:hover {
+    background-color: #0a0a0a;
+    color: #ffffff;
+}
+
+QListView::item:selected, QTreeView::item:selected, QTableView::item:selected,
+QComboBox QAbstractItemView::item:selected,
+QListView::item:selected:!active, QTreeView::item:selected:!active,
+QTableView::item:selected:!active,
+QComboBox QAbstractItemView::item:selected:!active {
+    background-color: #ffffff;
+    color: #000000;
+}
+
+QListView::item:selected:hover, QTreeView::item:selected:hover,
+QTableView::item:selected:hover,
+QComboBox QAbstractItemView::item:selected:hover {
+    background-color: #ffffff;
+    color: #000000;
 }
 
 QHeaderView::section {

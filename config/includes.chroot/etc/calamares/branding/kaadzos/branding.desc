@@ -36,8 +36,8 @@ slideshow:
 style:
     SidebarBackground:        "#000000"
     SidebarText:              "#8a8a8a"
-    SidebarTextCurrent:       "#ffffff"
-    SidebarBackgroundCurrent: "#0a0a0a"
+    SidebarTextCurrent:       "#000000"
+    SidebarBackgroundCurrent: "#ffffff"
 
 uploadServer:
     type: "none"

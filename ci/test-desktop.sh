@@ -422,6 +422,8 @@ if printf '%s\n' "$qss_source" | grep -Eq 'border-radius:[[:space:]]*[1-9]'; the
   fail "theme/generate.sh must keep the Calamares QSS square"
 fi
 for needle in 'border-radius: 0;' 'QPushButton:default {' \
+              'QCheckBox:checked, QRadioButton:checked {' \
+              'QTreeView::item:selected, QTableView::item:selected,' \
               'QScrollBar::handle:vertical, QScrollBar::handle:horizontal {' \
               'QAbstractItemView' 'QHeaderView::section' 'QMenu {'; do
   grep -Fq -- "$needle" "$qss" || fail "the Calamares QSS is missing: $needle"
@@ -431,18 +433,30 @@ done
 for pair in \
   'SidebarBackground:[[:space:]]+"#000000"' \
   'SidebarText:[[:space:]]+"#8a8a8a"' \
-  'SidebarTextCurrent:[[:space:]]+"#ffffff"' \
-  'SidebarBackgroundCurrent:[[:space:]]+"#0a0a0a"'; do
+  'SidebarTextCurrent:[[:space:]]+"#000000"' \
+  'SidebarBackgroundCurrent:[[:space:]]+"#ffffff"'; do
   grep -Eq "^[[:space:]]*$pair\$" "$branding" \
     || fail "the Calamares sidebar style is missing: $pair"
 done
 for pair in \
   'SidebarBackground:        "${KAADZ_BG}"' \
   'SidebarText:              "${KAADZ_FG_MUTED}"' \
-  'SidebarTextCurrent:       "${KAADZ_FG}"' \
-  'SidebarBackgroundCurrent: "${KAADZ_SURFACE}"'; do
+  'SidebarTextCurrent:       "${KAADZ_URGENT_FG}"' \
+  'SidebarBackgroundCurrent: "${KAADZ_ACCENT}"'; do
   grep -Fq -- "$pair" "$root/theme/generate.sh" \
     || fail "theme/generate.sh does not generate the sidebar style: $pair"
+done
+amoled_hook="$root/config/hooks/live/0510-calamares-amoled.hook.chroot"
+sh -n "$amoled_hook" || fail "the Calamares AMOLED hook has a syntax error"
+for needle in '#2980b9' '#505050' '#777777' '#2e2e2e' \
+              'be 02 00 00 00 41 56 4d 89 c6' \
+              'be 03 00 00 00 41 56 4d 89 c6' \
+              'be 05 00 00 00 48 89 df' \
+              'be 06 00 00 00 48 89 df' \
+              'be 78 00 00 00 4c 89 ef' \
+              'be ff 00 00 00 4c 89 ef'; do
+  grep -Fq -- "$needle" "$amoled_hook" \
+    || fail "the Calamares AMOLED hook is missing: $needle"
 done
 grep -qx 'Icon=/etc/calamares/branding/kaadzos/logo.png' "$install_desktop" \
   || fail "the installer launcher does not use the KaadzOS mark"

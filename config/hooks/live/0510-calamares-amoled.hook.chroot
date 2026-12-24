@@ -1,14 +1,29 @@
 #!/bin/sh
-# Calamares' partition module hardcodes a Breeze palette for its partition
-# bars: blue/green/yellow/purple for existing partitions, red/orange/salmon
-# for new ones and a purple-grey for an unknown disklabel. There is no
-# configuration option, and on the AMOLED Summary page those bars were the
-# only coloured surface left in the installer.
+# Calamares' partition module paints its bars and labels itself, so the QSS
+# cannot style them:
+#   - ColorUtils hardcodes a Breeze palette (blue/green/yellow/purple for
+#     existing partitions, red/orange/salmon/orange for new ones, #777777 for
+#     free space and a purple-grey for an unknown disklabel). There is no
+#     configuration option for those fills.
+#   - PartitionLabelsView::drawLabel sets the first label line to Qt::black and
+#     the rest to Qt::gray. On the AMOLED black field the first line is
+#     invisible and the second line is a low-contrast grey.
+#   - PartitionBarsView::drawSection and PartitionLabelsView's selection square
+#     paint the selected partition as the palette highlight at alpha 120, which
+#     is almost indistinguishable from the grey bars.
 #
-# Rewrite the seven-character colour literals inside the module to neutral
-# greys of the same length, so the ELF layout is untouched and the bars stay
-# readable on true black. The patch is build-time and live-only: the
-# installer removes Calamares from the target system.
+# This build-time hook (live only; the installer removes Calamares from the
+# target system):
+#   1. rewrites the hardcoded colour strings to a clearly separated grey ramp
+#      (same-length literals keep the ELF layout intact),
+#   2. patches the drawLabel pen selectors from black/gray to white/lightGray,
+#   3. raises the selection overlay alpha from 120 to 255 so the selected
+#      partition and its legend square are solid white, matching the white
+#      selection colour used by the QSS list rows.
+#
+# Every literal and byte pattern is verified before and after the rewrite. If
+# Calamares changes its palette or drawing code, the build fails instead of
+# shipping an unreadable partition page.
 set -eu
 
 module=$(find /usr/lib -type f \
@@ -19,26 +34,89 @@ if [ -z "$module" ]; then
   exit 1
 fi
 
-perl -pi -e '
-  s/#2980b9/#333333/g;  # Dark Plasma Blue
-  s/#27ae60/#3a3a3a/g;  # Dark Icon Green
-  s/#c9ce3b/#414141/g;  # Dirty Yellow
-  s/#3daee9/#484848/g;  # Plasma Blue
-  s/#9b59b6/#4f4f4f/g;  # Purple
-  s/#c0392b/#565656/g;  # Dark Icon Red
-  s/#f39c1f/#5d5d5d/g;  # Dark Icon Yellow
-  s/#f1b7bc/#646464/g;  # Light Salmon
-  s/#fed999/#6b6b6b/g;  # Light Orange
-  s/#4d4151/#292929/g;  # Unknown disklabel
-' "$module"
-chmod 0644 "$module"
+python3 - "$module" <<'PY'
+import sys
 
-# A survivor means Calamares changed its palette or the patch did not apply:
-# fail the build instead of publishing coloured bars in the release
-# screenshots.
-for colour in 2980b9 27ae60 c9ce3b 3daee9 9b59b6 c0392b f39c1f f1b7bc fed999 4d4151; do
-  if grep -q "#$colour" "$module"; then
-    echo "calamares-amoled: #$colour survived the patch in $module" >&2
-    exit 1
-  fi
-done
+path = sys.argv[1]
+data = open(path, "rb").read()
+
+# Hardcoded Breeze partition fills -> readable greys. Existing partitions use
+# #505050..#909090, new partitions #a0a0a0..#d0d0d0, and free space drops to a
+# dark #2e2e2e so it never blends into an adjacent partition. The unknown
+# disklabel fill moves off the near-black #4d4151.
+colours = {
+    b"#2980b9": b"#505050",  # Dark Plasma Blue -> existing 1
+    b"#27ae60": b"#606060",  # Dark Icon Green  -> existing 2
+    b"#c9ce3b": b"#707070",  # Dirty Yellow     -> existing 3
+    b"#3daee9": b"#808080",  # Plasma Blue      -> existing 4
+    b"#9b59b6": b"#909090",  # Purple           -> existing 5
+    b"#c0392b": b"#a0a0a0",  # Dark Icon Red    -> new 1
+    b"#f39c1f": b"#b0b0b0",  # Dark Icon Yellow -> new 2
+    b"#f1b7bc": b"#c0c0c0",  # Light Salmon     -> new 3
+    b"#fed999": b"#d0d0d0",  # Light Orange     -> new 4
+    b"#777777": b"#2e2e2e",  # Free space
+    b"#4d4151": b"#6a6a6a",  # Unknown disklabel
+}
+
+for old, new in colours.items():
+    count = data.count(old)
+    if count != 1:
+        sys.exit(
+            f"calamares-amoled: expected one {old.decode()} literal, found {count}"
+        )
+    data = data.replace(old, new, 1)
+
+# PartitionLabelsView::drawLabel text pens. Qt::GlobalColor values:
+#   black (2) -> white (3) for the first label line
+#   gray (5)  -> lightGray (6) for the following lines
+# Anchored on the surrounding instructions so an unrelated mov $2,%esi is
+# never touched.
+pens = [
+    (
+        bytes.fromhex("41 57 49 89 f7 be 02 00 00 00 41 56 4d 89 c6"),
+        bytes.fromhex("41 57 49 89 f7 be 03 00 00 00 41 56 4d 89 c6"),
+        "drawLabel first-line pen",
+    ),
+    (
+        bytes.fromhex("48 8b 5c 24 10 be 05 00 00 00 48 89 df"),
+        bytes.fromhex("48 8b 5c 24 10 be 06 00 00 00 48 89 df"),
+        "drawLabel following-line pen",
+    ),
+    (
+        bytes.fromhex("48 8b 5c 24 10 be 02 00 00 00 48 89 df"),
+        bytes.fromhex("48 8b 5c 24 10 be 03 00 00 00 48 89 df"),
+        "drawLabel trailing pen",
+    ),
+]
+
+# The selected partition overlay uses highlightColor.setAlpha(120) in both
+# PartitionBarsView::drawSection and PartitionLabelsView's selection square.
+# Alpha 255 makes the selection solid white, matching the QSS list selection.
+selections = [
+    (
+        bytes.fromhex("be 78 00 00 00 4c 89 ef"),
+        bytes.fromhex("be ff 00 00 00 4c 89 ef"),
+        2,
+        "selected-partition overlay alpha",
+    ),
+]
+
+patches = [(old, new, 1, label) for old, new, label in pens] + selections
+for old, new, expected, label in patches:
+    count = data.count(old)
+    if count != expected:
+        sys.exit(
+            f"calamares-amoled: expected {expected} match(es) for {label}, found {count}"
+        )
+    data = data.replace(old, new)
+
+with open(path, "wb") as module:
+    module.write(data)
+
+# A survivor means Calamares changed its palette or code and the patch did not
+# apply: fail the build instead of publishing an unreadable partition page.
+for old in colours:
+    if old in data:
+        sys.exit(f"calamares-amoled: {old.decode()} survived the patch in {path}")
+PY
+chmod 0644 "$module"

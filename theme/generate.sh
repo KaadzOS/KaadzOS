@@ -664,8 +664,8 @@ slideshow:
 style:
     SidebarBackground:        "${KAADZ_BG}"
     SidebarText:              "${KAADZ_FG_MUTED}"
-    SidebarTextCurrent:       "${KAADZ_FG}"
-    SidebarBackgroundCurrent: "${KAADZ_SURFACE}"
+    SidebarTextCurrent:       "${KAADZ_URGENT_FG}"
+    SidebarBackgroundCurrent: "${KAADZ_ACCENT}"
 
 uploadServer:
     type: "none"
@@ -696,6 +696,13 @@ QMainWindow, QDialog, QMessageBox {
    covers the label, and this background keeps any letterbox area AMOLED on a
    larger screen. */
 #image { background-color: ${KAADZ_BG}; }
+
+/* Calamares' manual partition page paints its bar and legend widgets itself.
+   Keep a true-black field behind the white selection and the grey fills. */
+#partitionBarView, #partitionLabel {
+    background-color: ${KAADZ_BG};
+    border: none;
+}
 
 /* The sidebar reads like the website masthead: black field, muted step labels,
    white current step and one hairline divider. */
@@ -743,6 +750,12 @@ QPushButton:focus, QToolButton:focus {
     border: 2px solid ${KAADZ_ACCENT};
 }
 
+QPushButton:pressed, QToolButton:pressed {
+    background-color: ${KAADZ_OVERLAY};
+    border-color: ${KAADZ_ACCENT};
+    color: ${KAADZ_FG};
+}
+
 QPushButton:disabled, QToolButton:disabled {
     background-color: ${KAADZ_BG};
     border-color: ${KAADZ_OVERLAY};
@@ -759,9 +772,20 @@ QLineEdit, QSpinBox, QDoubleSpinBox, QComboBox, QTextEdit, QPlainTextEdit {
     selection-color: ${KAADZ_URGENT_FG};
 }
 
+QLineEdit:hover, QSpinBox:hover, QDoubleSpinBox:hover, QComboBox:hover,
+QTextEdit:hover, QPlainTextEdit:hover {
+    border-color: ${KAADZ_ACCENT};
+}
+
 QLineEdit:focus, QSpinBox:focus, QDoubleSpinBox:focus, QComboBox:focus,
 QTextEdit:focus, QPlainTextEdit:focus {
     border: 2px solid ${KAADZ_ACCENT};
+}
+
+QLineEdit:disabled, QSpinBox:disabled, QDoubleSpinBox:disabled, QComboBox:disabled,
+QTextEdit:disabled, QPlainTextEdit:disabled {
+    border-color: ${KAADZ_OVERLAY};
+    color: ${KAADZ_FG_MUTED};
 }
 
 QComboBox QAbstractItemView, QAbstractItemView {
@@ -773,12 +797,53 @@ QComboBox QAbstractItemView, QAbstractItemView {
     selection-color: ${KAADZ_URGENT_FG};
 }
 
-QCheckBox, QRadioButton, QLabel {
+/* Choices use the same white-on-black selection as list rows: a checked
+   radio/checkbox row is a white band with black text, and its indicator flips
+   to a black square on that band. Hover and focus stay readable without
+   changing the layout. */
+QCheckBox, QRadioButton {
+    background-color: transparent;
+    color: ${KAADZ_FG};
+    border: 1px solid transparent;
+    border-radius: 0;
+    padding: 4px 6px;
+}
+
+QLabel {
     background-color: transparent;
     color: ${KAADZ_FG};
 }
 
+QCheckBox:hover, QRadioButton:hover {
+    background-color: ${KAADZ_SURFACE};
+    border-color: ${KAADZ_BORDER};
+    color: ${KAADZ_FG};
+}
+
+QCheckBox:focus, QRadioButton:focus {
+    border: 1px solid ${KAADZ_ACCENT};
+}
+
+QCheckBox:checked, QRadioButton:checked {
+    background-color: ${KAADZ_ACCENT};
+    border: 1px solid ${KAADZ_ACCENT};
+    color: ${KAADZ_URGENT_FG};
+    font-weight: 600;
+}
+
+QCheckBox:checked:hover, QRadioButton:checked:hover {
+    background-color: ${KAADZ_ACCENT};
+    border-color: ${KAADZ_ACCENT};
+    color: ${KAADZ_URGENT_FG};
+}
+
 QLabel:disabled, QCheckBox:disabled, QRadioButton:disabled {
+    color: ${KAADZ_FG_MUTED};
+}
+
+QCheckBox:checked:disabled, QRadioButton:checked:disabled {
+    background-color: ${KAADZ_BORDER};
+    border-color: ${KAADZ_BORDER};
     color: ${KAADZ_FG_MUTED};
 }
 
@@ -790,12 +855,16 @@ QCheckBox::indicator, QRadioButton::indicator {
 
 QCheckBox::indicator:unchecked, QRadioButton::indicator:unchecked {
     background-color: ${KAADZ_BG};
-    border: 1px solid ${KAADZ_BORDER};
+    border: 1px solid ${KAADZ_FG_MUTED};
+}
+
+QCheckBox::indicator:unchecked:hover, QRadioButton::indicator:unchecked:hover {
+    border: 1px solid ${KAADZ_ACCENT};
 }
 
 QCheckBox::indicator:checked, QRadioButton::indicator:checked {
-    background-color: ${KAADZ_ACCENT};
-    border: 1px solid ${KAADZ_ACCENT};
+    background-color: ${KAADZ_URGENT_FG};
+    border: 1px solid ${KAADZ_URGENT_FG};
 }
 
 QCheckBox::indicator:disabled, QRadioButton::indicator:disabled {
@@ -846,6 +915,43 @@ QListWidget, QListView, QTreeView, QTableView {
     alternate-background-color: ${KAADZ_BG_ALT};
     selection-background-color: ${KAADZ_ACCENT};
     selection-color: ${KAADZ_URGENT_FG};
+}
+
+QListView:focus, QTreeView:focus, QTableView:focus {
+    border: 1px solid ${KAADZ_ACCENT};
+}
+
+QTreeView::item, QTableView::item {
+    padding: 4px 6px;
+}
+
+QComboBox QAbstractItemView::item {
+    padding: 6px 8px;
+}
+
+/* Row states on every page: hover is a quiet surface step, and the selected
+   row (active or not) is the white accent with black text, so the partition
+   table never shows a grey row on a grey field. */
+QListView::item:hover, QTreeView::item:hover, QTableView::item:hover,
+QComboBox QAbstractItemView::item:hover {
+    background-color: ${KAADZ_SURFACE};
+    color: ${KAADZ_FG};
+}
+
+QListView::item:selected, QTreeView::item:selected, QTableView::item:selected,
+QComboBox QAbstractItemView::item:selected,
+QListView::item:selected:!active, QTreeView::item:selected:!active,
+QTableView::item:selected:!active,
+QComboBox QAbstractItemView::item:selected:!active {
+    background-color: ${KAADZ_ACCENT};
+    color: ${KAADZ_URGENT_FG};
+}
+
+QListView::item:selected:hover, QTreeView::item:selected:hover,
+QTableView::item:selected:hover,
+QComboBox QAbstractItemView::item:selected:hover {
+    background-color: ${KAADZ_ACCENT};
+    color: ${KAADZ_URGENT_FG};
 }
 
 QHeaderView::section {
