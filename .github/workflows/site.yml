@@ -4,9 +4,13 @@ on:
   push:
     branches:
       - main
+    # Website, docs, ISO host and the site-only rail check run this workflow
+    # and never the ISO build.
     paths:
       - 'site/**'
       - 'iso-site/**'
+      - 'docs/**'
+      - 'ci/test-site-rail.sh'
       - '.github/workflows/site.yml'
   workflow_dispatch:
 

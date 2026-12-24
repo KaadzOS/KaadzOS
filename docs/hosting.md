@@ -152,8 +152,8 @@ when the credentials are absent, so a broken build fails CI. With credentials
 present it creates the Pages project if it is missing, then runs
 `wrangler pages deploy site/dist --project-name kaadzos --branch main` and
 `wrangler pages deploy iso-site --project-name kaadzos --branch iso`. Pushes
-that touch `site/` or `iso-site/` redeploy automatically; `workflow_dispatch`
-deploys both on demand.
+that touch `site/`, `iso-site/`, `docs/` or `ci/test-site-rail.sh` redeploy
+automatically; `workflow_dispatch` deploys both on demand.
 
 ---
 
@@ -221,13 +221,6 @@ verification steps are in
 
 ## Current state
 
-- Prepared release: `v0.5.3` is on `main` with the version bump,
-  `docs/release-notes/v0.5.3.md` and the site plate marked prepared with the
-  tag pending. Push tag `v0.5.3` from the tagged commit to run the matrix and
-  publish the ISO, its checksum, `kaadzos-pack-defs` 0.5.3 and
-  `kaadzos-security-updates` 0.5.3. Then replace the pending date and SHA-256
-  fields on the site plate and in `site/docs/index.html` with the published
-  values. `v0.5.2` remains the latest published release until then.
 
 - Pages project `kaadzos` exists in the active account; the site is live at
   https://kaadzos.pages.dev, deployed from `main` by
@@ -244,34 +237,37 @@ verification steps are in
   path from R2; object misses at a directory-style prefix return a generated
   index of the files and subdirectories beneath it. R2 Public Access is
   disabled.
-- GitHub Releases: `v0.5.2` (23 Dec 2026), the automatic security updates
-  release published by CI from tag `v0.5.2` at commit `6f0548e` after the full
+- GitHub Releases: `v0.5.3` (24 Dec 2026), the installer clarity release
+  published by CI from tag `v0.5.3` at commit `a2f3a6c` after the full
   validation matrix (run
-  [51322257968](https://github.com/KaadzOS/KaadzOS/actions/runs/51322257968),
+  [51524718448](https://github.com/KaadzOS/KaadzOS/actions/runs/51524718448),
   9/9 jobs). The ISO is 1,474,953,216 bytes with SHA-256
-  `71deb3cdb9065aebe0669c084573c55e483671c10705a2d04c70562de60072a4`.
+  `0515c0ebafc364479015a13a7878c22214c18e4142aaf4907afa77538ccee50a`.
   Exact run and asset evidence is recorded in `AGENTS.md`.
   Assets: the ISO, its checksum, a detached signature and the archive public
-  keyring; the ISO is mirrored under `releases/v0.5.2/`.
-  `v0.5.1` (6 Dec 2026, 1,473,511,424 bytes, SHA-256
+  keyring; the ISO is mirrored under `releases/v0.5.3/`.
+  `v0.5.2` (23 Dec 2026, 1,474,953,216 bytes, SHA-256
+  `71deb3cdb9065aebe0669c084573c55e483671c10705a2d04c70562de60072a4`), `v0.5.1`
+  (6 Dec 2026, 1,473,511,424 bytes, SHA-256
   `69121fa2ffd8b6b6779551dfe6481e986c3939be997537508796a49d666baa89`), `v0.5.0`,
   `v0.4.0`, `v0.3.0`, `v0.2.1`, `v0.2.0` and `v0.1.0` remain available.
 - The optional APT archive is live at https://iso.kaadzos.pages.dev/apt for
-  `trixie main amd64`. The current package is `kaadzos-pack-defs` 0.5.2
-  (SHA-256 `b893398c913efa38d9e2e9a51461ed55d066ef567f44ad5df97cdec8f526fd09`);
-  its `Packages` index SHA-256 is
-  `6fae08cb08b78809d0c86b687ed554f03d6c9726f7f6e6f2424452e5016bb05f`, and the
-  publication evidence is recorded in `AGENTS.md`. The archive build also
-  produces `kaadzos-security-updates`, which arms automatic security updates
-  on existing 0.5.0 and 0.5.1 installs; it reaches the live archive with the
-  next tag or a manual `workflow_dispatch` of `build.yml` on `main`. The
+  `trixie main amd64`. It carries `kaadzos-pack-defs` 0.5.3 (`.deb` SHA-256
+  `a36cd6aebb2e09854e9d7af24056b28b4c6759c68746992a2457d370cefd089a`) and
+  `kaadzos-security-updates` 0.5.3 (`.deb` SHA-256
+  `9a10c273f11af93e6b8ae2c162744ec5b9f241712ec1000bd060afc568e85a0b`); the
+  `Packages` index SHA-256 is
+  `1591f0b6871355f2a54d34fddda97a5b35b4c1d71460665633b9cc95dbaa9d87`, and the
+  publication evidence is recorded in `AGENTS.md`. `kaadzos-security-updates`
+  arms automatic security updates on existing 0.5.0 and 0.5.1 installs. The
   `InRelease` signature verifies against the archive key
   (fingerprint `7FC3 1B27 E931 570B 2D8C 3E42 9A4F 8D9E 9D5B 0C7A`). The
   keyring, source stanza, and package are all served by the Worker; no user
   action remains for publishing.
 - The site builds with React 19 + Vite: `site.yml` runs `npm ci` and
-  `npm run build` in `site/` on pushes that touch `site/**`, `iso-site/**` or
-  the workflow file, and deploys `site/dist/`. The editorial landing page keeps
+  `npm run build` in `site/` on pushes that touch `site/**`, `iso-site/**`,
+  `docs/**`, `ci/test-site-rail.sh` or the workflow file, and deploys
+  `site/dist/`. The editorial landing page keeps
   its hand-authored design; `site/src/main.jsx` mounts vendored React Bits
   accents (`GradientASCII` below the masthead, `ScrollExpand` for the live
   screenshot, `FlowingMenu` for the sixteen packs, `TechText` above the footer

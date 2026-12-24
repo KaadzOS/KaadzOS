@@ -8,15 +8,19 @@ on:
       # Version tags publish a GitHub release after the full validation matrix
       # (build, pack-test, boot-test, install-test) passes for that commit.
       - 'v*'
-    # Website, ISO-host and documentation edits cannot change the ISO. Path
-    # filters are not evaluated for tag pushes, so releases still run every job.
-    paths-ignore:
-      - 'LICENSE'
-      - 'site/**'
-      - 'iso-site/**'
-      - '.github/workflows/site.yml'
-      - 'docs/**'
-      - '**/*.md'
+    # Only image inputs trigger the ISO matrix on branch pushes: OS and
+    # installer configuration, packages, artwork, CI build/test scripts and
+    # this workflow. Website, documentation and the site-only rail check
+    # cannot change the ISO. Path filters are not evaluated for tag pushes, so
+    # releases still run every job.
+    paths:
+      - 'auto/**'
+      - 'config/**'
+      - 'packs/**'
+      - 'theme/**'
+      - 'ci/**'
+      - '!ci/test-site-rail.sh'
+      - '.github/workflows/build.yml'
   workflow_dispatch:
 
 permissions:
