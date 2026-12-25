@@ -20,11 +20,12 @@
   <a href="https://iso.kaadzos.pages.dev">ISO mirror</a>
 </p>
 
----
 
 <p align="center">
   <a href="https://github.com/KaadzOS/KaadzOS/actions/workflows/build.yml"><img src="https://github.com/kaadzos/kaadzos/actions/workflows/build.yml/badge.svg" alt="Build ISO"></a>
 </p>
+
+---
 
 <p align="center">
   <a href="https://github.com/KaadzOS">Organization</a> &nbsp;·&nbsp;
