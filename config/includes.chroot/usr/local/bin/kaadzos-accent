@@ -66,11 +66,14 @@ write_theme() {
   wt_tmp=$theme_file.tmp.$$
   trap 'rm -f "$wt_tmp"' 0 1 2 15
   if [ -r "$theme_file" ]; then
-    grep -v '^accent=' "$theme_file" > "$wt_tmp" || true
+    grep -v -e '^accent=' -e '^accent_hex=' "$theme_file" > "$wt_tmp" || true
   else
     : > "$wt_tmp"
   fi
   printf 'accent=%s\n' "$1" >> "$wt_tmp"
+  # The hex value is what the GTK desktop elements (dock, clock, shortcuts)
+  # read, so they do not need a second copy of the colour table.
+  printf 'accent_hex=%s\n' "$2" >> "$wt_tmp"
   mv -f "$wt_tmp" "$theme_file" \
     || error "Accent colour" "Could not update $theme_file"
   trap - 0 1 2 15
@@ -109,6 +112,10 @@ accent_css() {
 }
 #idle_inhibitor.activated { color: $1; }
 #bluetooth.discovering { border-bottom: 2px solid $1; }
+#custom-apps:hover {
+    color: $1;
+    border-bottom: 2px solid $1;
+}
 /* kaadzos-accent-end */
 CSS
 }
@@ -185,12 +192,16 @@ apply_live() {
       nohup waybar >/dev/null 2>&1 &
     fi
   fi
+  # The dock, clock and shortcuts read the accent once, when they start.
+  if have kaadzos-desktop-app; then
+    kaadzos-desktop-app restart >/dev/null 2>&1 || true
+  fi
 }
 
 apply() {
   ap_hex=$(hex_for "$1") \
     || error "Accent colour" "Unknown colour: $1"
-  write_theme "$1"
+  write_theme "$1" "$ap_hex"
   write_sway "$ap_hex"
   write_waybar "$ap_hex"
   write_fuzzel "$ap_hex"

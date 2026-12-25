@@ -43,7 +43,7 @@ EOF
   chmod +x "$bin/$name"
 }
 
-for command in swaymsg pkill waybar notify-send fuzzel; do
+for command in swaymsg pkill waybar notify-send fuzzel kaadzos-desktop-app; do
   write_logger "$command"
 done
 
@@ -91,11 +91,14 @@ gtk3="$config/gtk-3.0/gtk.css"
 "$helper" green >/dev/null 2>&1 || fail "kaadzos-accent green exited nonzero"
 
 grep -Fqx 'accent=green' "$theme" || fail "the accent choice was not persisted"
+grep -Fqx 'accent_hex=#22c55e' "$theme" \
+  || fail "the accent hex was not persisted for the desktop elements"
 grep -Fqx 'client.focused #22c55e #0a0a0a #ffffff #22c55e #22c55e' "$borders" \
   || fail "the Sway window border override was not written"
 expect 'swaymsg [client.focused #22c55e #0a0a0a #ffffff #22c55e #22c55e]'
 expect 'pkill [-x] [waybar]'
 expect 'swaymsg [exec waybar]'
+expect 'kaadzos-desktop-app [restart]'
 
 if [ "$(grep -c 'kaadzos-accent-begin' "$style")" -ne 1 ] \
    || [ "$(grep -c 'kaadzos-accent-end' "$style")" -ne 1 ]; then
@@ -105,6 +108,8 @@ grep -Fq '    background: #22c55e;' "$style" \
   || fail "the Waybar accent block did not take the new colour"
 grep -Fq '    color: #000000;' "$style" \
   || fail "the Waybar accent block must keep black text on the accent"
+grep -Fq '#custom-apps:hover' "$style" \
+  || fail "the Waybar accent block must carry the app button hover"
 if grep -Fq 'kaadzos-accent-begin' "$skel/waybar/style.css" \
    && ! grep -Fq '#custom-install' "$style"; then
   fail "the Waybar accent block dropped #custom-install"
@@ -127,6 +132,9 @@ grep -Fqx '@define-color theme_selected_fg_color #000000;' "$gtk3" \
 "$helper" green >/dev/null 2>&1 || fail "kaadzos-accent green is not idempotent"
 if [ "$(grep -c '^accent=' "$theme")" -ne 1 ]; then
   fail "a repeated choice duplicated the stored accent"
+fi
+if [ "$(grep -c '^accent_hex=' "$theme")" -ne 1 ]; then
+  fail "a repeated choice duplicated the stored accent hex"
 fi
 if [ "$(grep -c 'kaadzos-accent-begin' "$style")" -ne 1 ]; then
   fail "a repeated choice duplicated the Waybar accent block"

@@ -635,6 +635,12 @@ kaadzos-bluetooth status</code></pre>
       <h3 id="settings-accent">Accent colour</h3>
       <p><strong>Appearance → Accent colour</strong> — also a Control Centre row and the <code>kaadzos-accent</code> command — offers five highlights: white, green, yellow, orange and blue. White is the default. One choice repaints the Sway window borders, the Waybar accent rules, the fuzzel prompt, match and selection colours, and the zenity widgets behind Settings and the Control Centre. The choice is stored per user in <code>~/.config/kaadzos/theme.conf</code>; the borders, the bar and the menus change at once, and text on the accent stays black.</p>
 
+      <h3 id="desktop-elements">Dock, clock and shortcuts</h3>
+      <p>An empty workspace is not a blank screen. One small GTK layer-shell helper (<code>kaadzos-desktop-app</code>) draws a dock on the bottom edge with terminal, files, browser, Settings and the Control Centre, a clock and date in the bottom-right corner, and terminal/files/browser shortcuts on the left. Only those widgets take clicks: the rest of the wallpaper still opens the app menu on a left click, and a left click on the clock opens the same menu. The dock reserves its own strip, so it never covers a window, and it sits on the opposite edge from the bar. The first item in the bar is an <strong>Apps</strong> button with the same menu. Everything is true black with the chosen accent on hover, and the clock and shortcuts sit under windows, so a maximised window hides them.</p>
+
+      <h3 id="welcome">First login</h3>
+      <p>On the first login of an installed system, one small window greets you with the KaadzOS wordmark, the main shortcuts (menu, terminal, settings, control centre, packages) and a <strong>Start using KaadzOS</strong> button. Closing it stores <code>welcome_seen=1</code> in <code>~/.config/kaadzos/welcome-seen.conf</code>, so it never appears again. The live ISO skips it.</p>
+
       <h3 id="settings-desktop-click">Desktop click</h3>
       <p>A left click on an empty desktop opens the app menu (<code>fuzzel</code>). The pointer binding is installed only while the focused workspace holds no window, so a click, drag or selection inside an application behaves as usual. Right click stays unused, and a half-pressed drag that starts on the desktop is ignored.</p>
 
@@ -1049,7 +1055,7 @@ docs/                        release notes, hosting and archive notes</code></pr
       <h3 id="releases-limits">Known limitations</h3>
       <ul>
         <li>No persistence in the live session; install to disk for a durable system.</li>
-        <li>No dock: the Wayland dock candidates are not in trixie, so Waybar is the supported bar.</li>
+        <li>No third-party dock: the Wayland dock candidates are not in trixie, so the base ships its own small GTK layer-shell dock, clock and shortcuts and Waybar stays the supported bar.</li>
         <li>The APT archive carries <code>kaadzos-pack-defs</code> and <code>kaadzos-security-updates</code>, not a replacement Debian archive.</li>
         <li>The live image is unsigned and requires Secure Boot to be off. The installed system supports Secure Boot.</li>
         <li>AMD64 only.</li>

@@ -518,5 +518,95 @@ cmp -s "$cal_brand/welcome.png" "$installer_shots/installer-welcome.png" \
 cmp -s "$cal_brand/slide-install.png" "$installer_shots/installer-slide.png" \
   || fail "the website installer slide preview is stale"
 
+# Desktop elements and the first-login welcome. One GTK layer-shell helper
+# draws the dock, the clock and the three shortcuts; it lives in libexec so the
+# shell helper checks stay on shell, and kaadzos-desktop-app is its only sh
+# entry point. The bar gains an app button that opens the same fuzzel menu.
+desktop_app="$root/config/includes.chroot/usr/local/libexec/kaadzos/desktop-app.py"
+desktop_wrapper="$root/config/includes.chroot/usr/local/bin/kaadzos-desktop-app"
+welcome="$root/config/includes.chroot/usr/local/bin/kaadzos-welcome"
+[ -f "$desktop_app" ] || fail "the desktop elements helper is missing"
+for script in "$desktop_wrapper" "$welcome"; do
+  [ -x "$script" ] || fail "$script is not executable"
+  dash -n "$script" || fail "$(basename "$script") does not parse as POSIX sh"
+done
+python3 -m py_compile "$desktop_app" || fail "desktop-app.py does not compile"
+
+# Bar app button: first on the left, opens the app menu, accent on hover only.
+grep -Fq '"modules-left": ["custom/apps", "sway/workspaces", "sway/mode"]' "$waybar" \
+  || fail "the bar app button must sit first on the left"
+grep -Fq '"modules-left": ["custom/apps", "sway/workspaces", "sway/mode"]' \
+  "$root/theme/generate.sh" \
+  || fail "theme/generate.sh does not generate the bar app button first"
+for needle in '"custom/apps"' '"on-click": "kaadzos-desktop menu"'; do
+  grep -Fq -- "$needle" "$waybar" || fail "Waybar config is missing: $needle"
+  grep -Fq -- "$needle" "$root/theme/generate.sh" \
+    || fail "theme/generate.sh does not generate: $needle"
+done
+grep -Fq '#custom-apps' "$style" || fail "Waybar style is missing #custom-apps"
+grep -Fq '#custom-apps:hover' "$style" \
+  || fail "the app button must take the accent on hover"
+grep -Fq '#custom-apps:hover' "$root/theme/generate.sh" \
+  || fail "theme/generate.sh does not generate the app button hover"
+grep -Fq '#custom-apps:hover' "$accent" \
+  || fail "kaadzos-accent must rewrite the app button hover"
+grep -q 'accent_hex=' "$accent" \
+  || fail "kaadzos-accent must store the accent hex for the GTK elements"
+grep -q 'kaadzos-desktop-app restart' "$accent" \
+  || fail "kaadzos-accent must restart the desktop elements"
+
+# The elements themselves: bottom dock with an exclusive zone, clock and date,
+# three shortcuts, no keyboard grab and no focus stealing.
+for needle in 'GtkLayerShell' 'auto_exclusive_zone_enable' 'kaadzos-desktop' \
+              'accent_hex' 'kaadzos-desktop", "menu' 'SHORTCUT_COUNT'; do
+  grep -Fq -- "$needle" "$desktop_app" \
+    || fail "desktop-app.py is missing: $needle"
+done
+for needle in 'Edge.BOTTOM' 'Edge.RIGHT' 'Edge.LEFT' 'Layer.TOP' 'Layer.BOTTOM'; do
+  grep -Fq -- "$needle" "$desktop_app" || fail "desktop-app.py is missing: $needle"
+done
+grep -Fq 'KeyboardMode.NONE' "$desktop_app" \
+  || fail "the desktop elements must never take the keyboard"
+
+# Sway starts both helpers, and the welcome window floats instead of tiling.
+grep -Fqx 'exec /usr/local/bin/kaadzos-desktop-app' "$sway" \
+  || fail "the Sway config must start the desktop elements"
+grep -Fqx 'exec /usr/local/bin/kaadzos-welcome' "$sway" \
+  || fail "the Sway config must start the welcome helper"
+for needle in 'exec /usr/local/bin/kaadzos-desktop-app' \
+              'exec /usr/local/bin/kaadzos-welcome'; do
+  grep -Fq -- "$needle" "$root/theme/generate.sh" \
+    || fail "theme/generate.sh does not generate: $needle"
+done
+count=$(grep -c 'for_window \[title="Welcome to KaadzOS"\] floating enable' "$sway" || true)
+[ "$count" -eq 1 ] \
+  || fail "the Sway config needs exactly one welcome window rule"
+grep -Fq 'for_window [title="Welcome to KaadzOS"] floating enable' \
+  "$root/theme/generate.sh" \
+  || fail "theme/generate.sh does not generate the welcome window rule"
+grep -q 'Welcome to KaadzOS' "$welcome" || fail "the welcome title is missing"
+grep -q 'welcome-seen.conf' "$welcome" || fail "the welcome seen marker is missing"
+grep -q '/etc/kaadzos/installed' "$welcome" \
+  || fail "the welcome must be limited to an installed system"
+
+# Both helpers are part of the launcher probe, and the desktop elements emit
+# their own session marker for the live and installed gates.
+for bin in kaadzos-desktop-app kaadzos-welcome; do
+  grep -q "$bin" "$session_ready" \
+    || fail "kaadzos-session-ready must check $bin"
+done
+for marker in KAADZOS_DESKTOP_APP_OK KAADZOS_DESKTOP_APP_MISSING; do
+  grep -q "$marker" "$session_ready" \
+    || fail "kaadzos-session-ready must emit $marker"
+  grep -q "$marker" "$root/ci/test-boot.sh" \
+    || fail "the live boot gate must handle $marker"
+  grep -q "$marker" "$root/ci/test-install.sh" \
+    || fail "the installed boot gate must handle $marker"
+done
+for package in python3-gi gir1.2-gtk-3.0 gir1.2-gtklayershell-0.1; do
+  grep -qx -- "$package" "$packages" \
+    || fail "base.list.chroot is missing: $package"
+done
+
 [ "$failed" -eq 0 ] || exit 1
 echo "desktop configuration is valid"

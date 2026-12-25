@@ -3,7 +3,7 @@
     "position": "top",
     "height": 34,
     "spacing": 0,
-    "modules-left": ["sway/workspaces", "sway/mode"],
+    "modules-left": ["custom/apps", "sway/workspaces", "sway/mode"],
     "modules-center": ["clock"],
     "modules-right": ["custom/install", "custom/packages", "custom/control", "network", "bluetooth", "backlight", "power-profiles-daemon", "pulseaudio", "idle_inhibitor", "battery", "tray"],
     "sway/workspaces": {
@@ -12,6 +12,13 @@
         "persistent-workspaces": { "1": [], "2": [], "3": [], "4": [], "5": [] }
     },
     "sway/mode": { "format": " {} " },
+    "custom/apps": {
+        "format": "{}",
+        "exec": "printf 'Apps'",
+        "tooltip": true,
+        "tooltip-format": "App menu\nTerminal, files, settings and every application",
+        "on-click": "kaadzos-desktop menu"
+    },
     "custom/install": {
         "format": "{}",
         "exec": "test -e /etc/kaadzos/installed || printf ' Install '",

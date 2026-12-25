@@ -62,6 +62,13 @@ upower
 power-profiles-daemon
 wlsunset
 zenity
+# Desktop elements: the dock, the clock and the three shortcuts are one GTK 3
+# layer-shell helper (python3 is already in the base for Calamares).
+# gtk-layer-shell is the Wayland protocol Sway implements; without its typelib
+# the helper has no window and exits, so all three packages are explicit.
+python3-gi
+gir1.2-gtk-3.0
+gir1.2-gtklayershell-0.1
 user-setup
 live-config-systemd
 sudo

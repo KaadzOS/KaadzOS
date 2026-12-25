@@ -34,6 +34,11 @@ window#waybar {
     color: #9c9c9c;
 }
 #clock { color: #ffffff; font-weight: 600; }
+#custom-apps {
+    padding: 0 14px;
+    color: #ffffff;
+    font-weight: 600;
+}
 #custom-packages, #custom-control { color: #ffffff; }
 #power-profiles-daemon.performance { color: #d6c08a; }
 #power-profiles-daemon.power-saver { color: #8a8a8a; }
@@ -60,4 +65,8 @@ window#waybar {
 }
 #idle_inhibitor.activated { color: #ffffff; }
 #bluetooth.discovering { border-bottom: 2px solid #ffffff; }
+#custom-apps:hover {
+    color: #ffffff;
+    border-bottom: 2px solid #ffffff;
+}
 /* kaadzos-accent-end */

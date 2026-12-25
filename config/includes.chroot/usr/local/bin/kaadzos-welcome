@@ -1,0 +1,44 @@
+#!/bin/sh
+# KaadzOS first-login welcome. It appears once for each user on an installed
+# system, lists the main shortcuts and records that it was shown, so later
+# logins stay quiet. The live session skips it: the live image already opens
+# its own welcome terminal and the Install button, and a second window before
+# an install would only add noise.
+set -eu
+
+have() {
+  command -v "$1" >/dev/null 2>&1
+}
+
+config_home=${XDG_CONFIG_HOME:-${HOME:-/tmp}/.config}
+state_dir=$config_home/kaadzos
+seen_file=$state_dir/welcome-seen.conf
+installed=${KAADZOS_INSTALLED_MARKER:-/etc/kaadzos/installed}
+
+[ -e "$installed" ] || exit 0
+if [ -r "$seen_file" ] && grep -qx 'welcome_seen=1' "$seen_file"; then
+  exit 0
+fi
+have zenity || exit 0
+
+# Record the visit before the window opens: a crash or a logout must never turn
+# the welcome into a loop.
+mkdir -p "$state_dir" || exit 1
+welcome_tmp=$seen_file.tmp.$$
+trap 'rm -f "$welcome_tmp"' 0 1 2 15
+printf 'welcome_seen=1\n' > "$welcome_tmp" || exit 1
+mv -f "$welcome_tmp" "$seen_file" || exit 1
+trap - 0 1 2 15
+
+text='<span size="xx-large" weight="bold">KAADZOS</span>
+
+<b>Getting around</b>
+Left click on the desktop, or <b>Apps</b> in the bar, opens the app menu.
+<b>Super + Enter</b> opens a terminal, <b>Super + comma</b> opens Settings,
+<b>Super + Shift + S</b> opens the Control Centre.
+<b>Super + Shift + P</b> opens Packages and the optional packs.
+The dock at the bottom keeps the terminal, files and browser one click away.
+<b>Settings &gt; Appearance</b> changes the accent colour.'
+
+exec zenity --info --title="Welcome to KaadzOS" \
+  --ok-label="Start using KaadzOS" --text="$text"

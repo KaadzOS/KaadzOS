@@ -220,6 +220,21 @@ else
   printf 'KAADZOS_POLKIT_AGENT_MISSING\n' > "$serial"
 fi
 
+# The dock, the clock and the desktop shortcuts are one GTK layer-shell
+# process. It needs a moment to map its surfaces, so poll it briefly before
+# recording a result; a missing process means the desktop is empty again.
+desktop_attempt=0
+while [ "$desktop_attempt" -lt 8 ] \
+      && ! pgrep -f 'kaadzos/desktop-app\.py' >/dev/null 2>&1; do
+  desktop_attempt=$((desktop_attempt + 1))
+  sleep 1
+done
+if pgrep -f 'kaadzos/desktop-app\.py' >/dev/null 2>&1; then
+  printf 'KAADZOS_DESKTOP_APP_OK\n' > "$serial"
+else
+  printf 'KAADZOS_DESKTOP_APP_MISSING\n' > "$serial"
+fi
+
 # The portal service is D-Bus activated. Ping the well-known name so the check
 # proves both the service files and the activation environment (Wayland plus
 # the desktop name), not just that the packages are installed. Bound it so a
@@ -237,9 +252,9 @@ fi
 launcher_home=${HOME:-/root}
 launcher_missing=''
 for launcher_bin in kaadzos kaadzos-accent kaadzos-control kaadzos-desktop \
-                    kaadzos-file-action kaadzos-network kaadzos-opencode \
-                    kaadzos-packages kaadzos-search kaadzos-settings \
-                    kaadzos-sway-session; do
+                    kaadzos-desktop-app kaadzos-file-action kaadzos-network \
+                    kaadzos-opencode kaadzos-packages kaadzos-search \
+                    kaadzos-settings kaadzos-sway-session kaadzos-welcome; do
   command -v "$launcher_bin" >/dev/null 2>&1 \
     || launcher_missing="$launcher_missing $launcher_bin"
 done

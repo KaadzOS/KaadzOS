@@ -1,0 +1,65 @@
+#!/bin/sh
+# KaadzOS desktop elements: the dock, the clock and the shortcuts. The drawing
+# lives in a GTK 3 + gtk-layer-shell helper (usr/local/libexec/kaadzos) because
+# Sway provides no dock and no desktop icons. This wrapper starts, stops and
+# restarts that process, and reports a missing dependency instead of failing in
+# the Sway config.
+set -eu
+
+have() {
+  command -v "$1" >/dev/null 2>&1
+}
+
+app=${KAADZOS_DESKTOP_APP:-/usr/local/libexec/kaadzos/desktop-app.py}
+log=${TMPDIR:-/tmp}/kaadzos-desktop-app.log
+
+ready() {
+  [ -r "$app" ] || return 1
+  have python3 || return 1
+  python3 -c 'import gi; gi.require_version("Gtk", "3.0"); gi.require_version("GtkLayerShell", "0.1")' \
+    >/dev/null 2>&1
+}
+
+running() {
+  have pgrep || return 1
+  pgrep -f 'kaadzos/desktop-app\.py' >/dev/null 2>&1
+}
+
+start() {
+  if running; then
+    return 0
+  fi
+  if ! ready; then
+    printf 'kaadzos-desktop-app: python3 with GTK 3 and gtk-layer-shell is not available.\n' >&2
+    return 1
+  fi
+  if [ -z "${WAYLAND_DISPLAY:-}" ]; then
+    printf 'kaadzos-desktop-app: no Wayland display, nothing to draw.\n' >&2
+    return 0
+  fi
+  nohup python3 "$app" > "$log" 2>&1 &
+}
+
+stop() {
+  if ! have pkill; then
+    return 0
+  fi
+  pkill -f 'kaadzos/desktop-app\.py' >/dev/null 2>&1 || true
+}
+
+usage() {
+  cat >&2 <<'EOF'
+usage: kaadzos-desktop-app [start|stop|restart|status]
+EOF
+  exit 2
+}
+
+case ${1:-start} in
+  start) start ;;
+  stop) stop ;;
+  restart) stop; sleep 0.3; start ;;
+  status)
+    if running; then printf 'running\n'; else printf 'stopped\n'; fi
+    ;;
+  *) usage ;;
+esac

@@ -78,6 +78,9 @@ smart_gaps on
 # The welcome terminal floats centred so the wallpaper stays visible. It is a
 # live-session affordance only; installed systems boot straight to Waybar.
 for_window [app_id="foot" title="KaadzOS Terminal"] floating enable, resize set 1100 690, move position center
+# The first-login welcome is a plain floating dialog: centred, dismissable and
+# never fullscreen.
+for_window [title="Welcome to KaadzOS"] floating enable, resize set 640 480, move position center
 # Calamares runs on Wayland (app_id, sometimes reverse-DNS) or under XWayland
 # (class only), so match both. Sway criteria are regex, so a bare "calamares"
 # also matches io.calamares.calamares.
@@ -108,6 +111,11 @@ exec sh -c 'if [ ! -e /etc/kaadzos/installed ]; then sleep 8; notify-send -a Kaa
 # and removes it again as soon as one appears, so a click, drag or selection
 # inside an application is never intercepted.
 exec /usr/local/bin/kaadzos-desktop watch
+# Dock, clock and desktop shortcuts: one GTK layer-shell helper. Only its own
+# widgets take clicks, so the wallpaper keeps the app-menu click above.
+exec /usr/local/bin/kaadzos-desktop-app
+# Welcome window: once per user, on an installed system only.
+exec /usr/local/bin/kaadzos-welcome
 exec /usr/local/bin/kaadzos-sway-keyboard
 exec sh /usr/local/bin/kaadzos-session-ready
 # Unattended install driver: only fires in the CI VM with the CI Calamares
@@ -225,7 +233,7 @@ cat > "$cfg/waybar/config" <<WBAR
     "position": "top",
     "height": 34,
     "spacing": 0,
-    "modules-left": ["sway/workspaces", "sway/mode"],
+    "modules-left": ["custom/apps", "sway/workspaces", "sway/mode"],
     "modules-center": ["clock"],
     "modules-right": ["custom/install", "custom/packages", "custom/control", "network", "bluetooth", "backlight", "power-profiles-daemon", "pulseaudio", "idle_inhibitor", "battery", "tray"],
     "sway/workspaces": {
@@ -234,6 +242,13 @@ cat > "$cfg/waybar/config" <<WBAR
         "persistent-workspaces": { "1": [], "2": [], "3": [], "4": [], "5": [] }
     },
     "sway/mode": { "format": " {} " },
+    "custom/apps": {
+        "format": "{}",
+        "exec": "printf 'Apps'",
+        "tooltip": true,
+        "tooltip-format": "App menu\\nTerminal, files, settings and every application",
+        "on-click": "kaadzos-desktop menu"
+    },
     "custom/install": {
         "format": "{}",
         "exec": "test -e /etc/kaadzos/installed || printf ' Install '",
@@ -378,6 +393,11 @@ window#waybar {
     color: ${KAADZ_FG_ALT};
 }
 #clock { color: ${KAADZ_FG}; font-weight: 600; }
+#custom-apps {
+    padding: 0 14px;
+    color: ${KAADZ_FG};
+    font-weight: 600;
+}
 #custom-packages, #custom-control { color: ${KAADZ_FG}; }
 #power-profiles-daemon.performance { color: ${KAADZ_WARNING}; }
 #power-profiles-daemon.power-saver { color: ${KAADZ_FG_MUTED}; }
@@ -404,6 +424,10 @@ window#waybar {
 }
 #idle_inhibitor.activated { color: ${KAADZ_ACCENT}; }
 #bluetooth.discovering { border-bottom: 2px solid ${KAADZ_ACCENT}; }
+#custom-apps:hover {
+    color: ${KAADZ_ACCENT};
+    border-bottom: 2px solid ${KAADZ_ACCENT};
+}
 /* kaadzos-accent-end */
 WCSS
 
