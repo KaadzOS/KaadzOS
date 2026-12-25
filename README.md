@@ -34,7 +34,7 @@
 
 ---
 
-![KaadzOS live session, captured by CI](https://raw.githubusercontent.com/kaadipranav/kaadipranav/refs/heads/main/assets/ef03fa6f-fbc5-43c7-9399-244c25839fb6.png)
+![KaadzOS live session, captured by CI](https://raw.githubusercontent.com/kaadipranav/kaadipranav/refs/heads/main/assets/52c5aab1-765c-4f74-a3de-967dc7acbd71.png)
 
 *This screenshot is not staged. It is captured from the QEMU framebuffer by the boot test on every push to `main` that changes the image, and the run fails if the desktop shows a configuration warning.*
 
