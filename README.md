@@ -2,6 +2,8 @@
   <img src="https://raw.githubusercontent.com/KaadzOS/.github/main/assets/kaadzoslogo.png" alt="KaadzOS" width="100%">
 </div>
 
+---
+
 <p align="center">
   <sub>DEBIAN 13 &nbsp;·&nbsp; SWAY / WAYLAND &nbsp;·&nbsp; AMD64</sub>
 </p>
@@ -17,6 +19,8 @@
   <a href="https://github.com/KaadzOS/KaadzOS/releases/latest">Download</a> &nbsp;·&nbsp;
   <a href="https://iso.kaadzos.pages.dev">ISO mirror</a>
 </p>
+
+---
 
 <p align="center">
   <a href="https://github.com/KaadzOS/KaadzOS/actions/workflows/build.yml"><img src="https://github.com/kaadzos/kaadzos/actions/workflows/build.yml/badge.svg" alt="Build ISO"></a>
