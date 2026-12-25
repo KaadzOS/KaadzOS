@@ -28,7 +28,7 @@
   <a href="https://github.com/KaadzOS/kaadzos-archive-keyring">Archive keyring</a>
 </p>
 
-![KaadzOS live session, captured by CI](https://raw.githubusercontent.com/kaadzos/kaadzos/ci-artifacts/bios/bios.png)
+![KaadzOS live session, captured by CI](https://raw.githubusercontent.com/kaadipranav/kaadipranav/refs/heads/main/assets/ef03fa6f-fbc5-43c7-9399-244c25839fb6.png)
 
 *This screenshot is not staged. It is captured from the QEMU framebuffer by the boot test on every push to `main` that changes the image, and the run fails if the desktop shows a configuration warning.*
 
