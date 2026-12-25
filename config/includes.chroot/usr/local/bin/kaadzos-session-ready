@@ -306,6 +306,9 @@ set +e
   swaymsg -t get_tree 2>&1
   echo '=== processes ==='
   pgrep -a -f '[w]aybar|[m]ako|[f]oot|[s]way|[g]reetd|[t]uigreet' 2>&1 || true
+  echo '=== desktop elements ==='
+  pgrep -a -f '[k]aadzos/desktop-app.py' 2>&1 || true
+  cat /tmp/kaadzos-desktop-app.log 2>&1 || true
   echo '=== bluetooth ==='
   systemctl is-enabled bluetooth.service 2>&1
   systemctl is-failed bluetooth.service 2>&1

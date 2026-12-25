@@ -77,7 +77,32 @@ cleanup() {
   wait "$qemu_pid" 2>/dev/null || true
   rm -f "$monitor"
 }
-trap cleanup EXIT
+
+# The job log needs a token to read, but the check-run annotations are public.
+# Mirror the guest markers there, so a failed boot is diagnosable from the run
+# page without downloading the artifact.
+annotate_guest_markers() { # <serial log>
+  local file=$1 line
+  [[ -s "$file" ]] || return 0
+  grep -E 'KAADZOS_[A-Z_]+' "$file" 2>/dev/null | tail -n 30 | \
+    while IFS= read -r line; do
+      printf '::error::%s\n' "$line" >&2
+    done
+  sed -n '/=== desktop elements ===/,/^=== /p' "$file" 2>/dev/null | head -n 20 | \
+    while IFS= read -r line; do
+      printf '::error::%s\n' "$line" >&2
+    done
+}
+
+annotate_failure() {
+  local rc=$?
+  if (( rc != 0 )); then
+    echo "::error::the $firmware boot test failed (exit $rc)" >&2
+    annotate_guest_markers "$serial_log"
+  fi
+  return "$rc"
+}
+trap 'annotate_failure; cleanup' EXIT
 
 # Debian Live boot menus wait for input, so select their default live entry.
 for _ in {1..3}; do

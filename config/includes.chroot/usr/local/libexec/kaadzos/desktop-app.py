@@ -133,6 +133,18 @@ def main():
               file=sys.stderr)
         return 0
 
+    # GTK 3 does not always initialise itself on the first widget under
+    # PyGObject, and gtk-layer-shell refuses a window on an unopened display.
+    # init_check returns (ok, argv) on some PyGObject versions and a plain bool
+    # on others, so accept both.
+    initialised = Gtk.init_check()
+    if isinstance(initialised, tuple):
+        initialised = initialised[0]
+    if not initialised:
+        print("kaadzos desktop: the Wayland display could not be opened.",
+              file=sys.stderr)
+        return 1
+
     accent = accent_hex()
 
     provider = Gtk.CssProvider()
@@ -253,4 +265,10 @@ def main():
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    try:
+        status = main()
+    except Exception:  # noqa: BLE001 - any failure must reach the log file
+        import traceback
+        traceback.print_exc()
+        status = 1
+    sys.exit(status)

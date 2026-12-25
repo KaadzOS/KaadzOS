@@ -127,7 +127,33 @@ cleanup() {
   fi
   rm -f "$install_monitor" "$installed_monitor"
 }
-trap cleanup EXIT
+
+# The job log needs a token to read, but the check-run annotations are public.
+# Mirror the guest markers there, so a failed install is diagnosable from the
+# run page without downloading the artifact.
+annotate_guest_markers() { # <serial log>
+  local file=$1 line
+  [[ -s "$file" ]] || return 0
+  grep -E 'KAADZOS_[A-Z_]+' "$file" 2>/dev/null | tail -n 30 | \
+    while IFS= read -r line; do
+      printf '::error::%s\n' "$line" >&2
+    done
+  sed -n '/=== desktop elements ===/,/^=== /p' "$file" 2>/dev/null | head -n 20 | \
+    while IFS= read -r line; do
+      printf '::error::%s\n' "$line" >&2
+    done
+}
+
+annotate_failure() {
+  local rc=$?
+  if (( rc != 0 )); then
+    echo "::error::the $firmware install test failed (exit $rc)" >&2
+    annotate_guest_markers "$install_serial"
+    annotate_guest_markers "$installed_serial"
+  fi
+  return "$rc"
+}
+trap 'annotate_failure; cleanup' EXIT
 
 echo "Runner disk space before the install:"
 df -h "$output_dir" | sed -n '1,2p'
