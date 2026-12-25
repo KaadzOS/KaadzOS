@@ -26,6 +26,8 @@ export KAADZOS_TEST_LOG="$log"
 # Seed the files a first login copies from skel.
 mkdir -p "$config/waybar" "$config/fuzzel" "$config/gtk-3.0" "$config/gtk-4.0"
 cp "$skel/waybar/style.css" "$config/waybar/style.css"
+cp "$skel/waybar/dock.json" "$config/waybar/dock.json"
+cp "$skel/waybar/dock.css" "$config/waybar/dock.css"
 cp "$skel/fuzzel/fuzzel.ini" "$config/fuzzel/fuzzel.ini"
 cp "$skel/gtk-3.0/gtk.css" "$config/gtk-3.0/gtk.css"
 cp "$skel/gtk-4.0/gtk.css" "$config/gtk-4.0/gtk.css"
@@ -43,7 +45,7 @@ EOF
   chmod +x "$bin/$name"
 }
 
-for command in swaymsg pkill waybar notify-send fuzzel kaadzos-desktop-app; do
+for command in swaymsg pkill waybar notify-send fuzzel; do
   write_logger "$command"
 done
 
@@ -91,14 +93,14 @@ gtk3="$config/gtk-3.0/gtk.css"
 "$helper" green >/dev/null 2>&1 || fail "kaadzos-accent green exited nonzero"
 
 grep -Fqx 'accent=green' "$theme" || fail "the accent choice was not persisted"
-grep -Fqx 'accent_hex=#22c55e' "$theme" \
-  || fail "the accent hex was not persisted for the desktop elements"
+
 grep -Fqx 'client.focused #22c55e #0a0a0a #ffffff #22c55e #22c55e' "$borders" \
   || fail "the Sway window border override was not written"
 expect 'swaymsg [client.focused #22c55e #0a0a0a #ffffff #22c55e #22c55e]'
 expect 'pkill [-x] [waybar]'
 expect 'swaymsg [exec waybar]'
-expect 'kaadzos-desktop-app [restart]'
+expect 'swaymsg [exec waybar -c'
+expect 'waybar-dock.log'
 
 if [ "$(grep -c 'kaadzos-accent-begin' "$style")" -ne 1 ] \
    || [ "$(grep -c 'kaadzos-accent-end' "$style")" -ne 1 ]; then
@@ -114,6 +116,18 @@ if grep -Fq 'kaadzos-accent-begin' "$skel/waybar/style.css" \
    && ! grep -Fq '#custom-install' "$style"; then
   fail "the Waybar accent block dropped #custom-install"
 fi
+
+# The dock is a second Waybar instance with its own stylesheet, so the same
+# choice has to reach dock.css through its own marker block.
+dockstyle="$config/waybar/dock.css"
+if [ "$(grep -c 'kaadzos-accent-begin' "$dockstyle")" -ne 1 ] \
+   || [ "$(grep -c 'kaadzos-accent-end' "$dockstyle")" -ne 1 ]; then
+  fail "the dock stylesheet must hold exactly one accent block"
+fi
+grep -Fq '#custom-terminal:hover' "$dockstyle" \
+  || fail "the dock accent block is missing the terminal hover"
+grep -Fq '    color: #22c55e;' "$dockstyle" \
+  || fail "the dock accent block did not take the new colour"
 
 grep -Fqx 'match=22c55eff' "$fuzzel" || fail "fuzzel match did not take the accent"
 grep -Fqx 'prompt=22c55eff' "$fuzzel" || fail "fuzzel prompt did not take the accent"
@@ -133,9 +147,7 @@ grep -Fqx '@define-color theme_selected_fg_color #000000;' "$gtk3" \
 if [ "$(grep -c '^accent=' "$theme")" -ne 1 ]; then
   fail "a repeated choice duplicated the stored accent"
 fi
-if [ "$(grep -c '^accent_hex=' "$theme")" -ne 1 ]; then
-  fail "a repeated choice duplicated the stored accent hex"
-fi
+
 if [ "$(grep -c 'kaadzos-accent-begin' "$style")" -ne 1 ]; then
   fail "a repeated choice duplicated the Waybar accent block"
 fi

@@ -1,0 +1,38 @@
+/* KaadzOS dock (generated from theme/palette). */
+* {
+    border: none;
+    border-radius: 0;
+    font-family: "Inter Tight", "FontAwesome", "DejaVu Sans";
+    font-size: 11px;
+    min-height: 0;
+}
+window#waybar {
+    background: #050505;
+    color: #ffffff;
+    border-top: 2px solid #292929;
+}
+#custom-terminal, #custom-files, #custom-browser, #custom-settings,
+#custom-control {
+    padding: 0 16px;
+    margin: 6px 4px;
+    border-radius: 6px;
+    color: #ffffff;
+}
+#clock {
+    padding: 0 16px;
+    color: #ffffff;
+    font-weight: 600;
+}
+/* The accent rules sit last, inside a marker block that kaadzos-accent
+   rewrites in the user's copy. */
+/* kaadzos-accent-begin: rewritten by kaadzos-accent */
+#custom-terminal:hover,
+#custom-files:hover,
+#custom-browser:hover,
+#custom-settings:hover,
+#custom-control:hover,
+#clock:hover {
+    color: #ffffff;
+    border-bottom: 2px solid #ffffff;
+}
+/* kaadzos-accent-end */

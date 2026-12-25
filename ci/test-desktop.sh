@@ -518,19 +518,19 @@ cmp -s "$cal_brand/welcome.png" "$installer_shots/installer-welcome.png" \
 cmp -s "$cal_brand/slide-install.png" "$installer_shots/installer-slide.png" \
   || fail "the website installer slide preview is stale"
 
-# Desktop elements and the first-login welcome. One GTK layer-shell helper
-# draws the dock, the clock and the three shortcuts; it lives in libexec so the
-# shell helper checks stay on shell, and kaadzos-desktop-app is its only sh
-# entry point. The bar gains an app button that opens the same fuzzel menu.
-desktop_app="$root/config/includes.chroot/usr/local/libexec/kaadzos/desktop-app.py"
-desktop_wrapper="$root/config/includes.chroot/usr/local/bin/kaadzos-desktop-app"
+# Desktop elements and the first-login welcome. The dock and the desktop clock
+# are a second Waybar instance with its own config and stylesheet, so they add
+# no package and reuse the bar's exclusive zone. The bar gains an app button
+# that opens the same fuzzel menu.
+dock_json="$root/config/includes.chroot/etc/skel/.config/waybar/dock.json"
+dock_css="$root/config/includes.chroot/etc/skel/.config/waybar/dock.css"
 welcome="$root/config/includes.chroot/usr/local/bin/kaadzos-welcome"
-[ -f "$desktop_app" ] || fail "the desktop elements helper is missing"
-for script in "$desktop_wrapper" "$welcome"; do
-  [ -x "$script" ] || fail "$script is not executable"
-  dash -n "$script" || fail "$(basename "$script") does not parse as POSIX sh"
-done
-python3 -m py_compile "$desktop_app" || fail "desktop-app.py does not compile"
+[ -x "$welcome" ] || fail "$welcome is not executable"
+dash -n "$welcome" || fail "kaadzos-welcome does not parse as POSIX sh"
+[ -f "$dock_json" ] || fail "the dock config is missing"
+[ -f "$dock_css" ] || fail "the dock stylesheet is missing"
+python3 -m json.tool "$dock_json" >/dev/null \
+  || fail "the dock config does not parse as JSON"
 
 # Bar app button: first on the left, opens the app menu, accent on hover only.
 grep -Fq '"modules-left": ["custom/apps", "sway/workspaces", "sway/mode"]' "$waybar" \
@@ -550,30 +550,42 @@ grep -Fq '#custom-apps:hover' "$root/theme/generate.sh" \
   || fail "theme/generate.sh does not generate the app button hover"
 grep -Fq '#custom-apps:hover' "$accent" \
   || fail "kaadzos-accent must rewrite the app button hover"
-grep -q 'accent_hex=' "$accent" \
-  || fail "kaadzos-accent must store the accent hex for the GTK elements"
-grep -q 'kaadzos-desktop-app restart' "$accent" \
-  || fail "kaadzos-accent must restart the desktop elements"
+grep -q 'write_dock "\$ap_hex"' "$accent" \
+  || fail "kaadzos-accent must update the dock stylesheet"
+grep -q 'waybar -c' "$accent" \
+  || fail "kaadzos-accent must restart the dock bar"
 
-# The elements themselves: bottom dock with an exclusive zone, clock and date,
-# three shortcuts, no keyboard grab and no focus stealing.
-for needle in 'GtkLayerShell' 'auto_exclusive_zone_enable' 'kaadzos-desktop' \
-              'accent_hex' 'kaadzos-desktop", "menu' 'SHORTCUT_COUNT'; do
-  grep -Fq -- "$needle" "$desktop_app" \
-    || fail "desktop-app.py is missing: $needle"
+# The dock itself: bottom edge, five applications, and the desktop clock in
+# the same bar. Waybar owns the exclusive zone, so the dock reserves its strip.
+for needle in '"position": "bottom"' '"height": 44' '"custom/terminal"' \
+              '"custom/files"' '"custom/browser"' '"custom/settings"' \
+              '"custom/control"' '"clock"'; do
+  grep -Fq -- "$needle" "$dock_json" || fail "the dock config is missing: $needle"
+  grep -Fq -- "$needle" "$root/theme/generate.sh" \
+    || fail "theme/generate.sh does not generate: $needle"
 done
-for needle in 'Edge.BOTTOM' 'Edge.RIGHT' 'Edge.LEFT' 'Layer.TOP' 'Layer.BOTTOM'; do
-  grep -Fq -- "$needle" "$desktop_app" || fail "desktop-app.py is missing: $needle"
+for command in foot thunar epiphany kaadzos-settings kaadzos-control; do
+  grep -Fq "\"on-click\": \"$command\"" "$dock_json" \
+    || fail "the dock does not launch: $command"
 done
-grep -Fq 'KeyboardMode.NONE' "$desktop_app" \
-  || fail "the desktop elements must never take the keyboard"
+grep -Fq '"on-click": "kaadzos-desktop menu"' "$dock_json" \
+  || fail "the dock clock must open the app menu"
+grep -Fq 'kaadzos-accent-begin' "$dock_css" \
+  || fail "the dock stylesheet is missing the accent block"
+grep -Fq '#custom-terminal:hover' "$dock_css" \
+  || fail "the dock must take the accent on hover"
+grep -Fq '#custom-terminal:hover' "$accent" \
+  || fail "kaadzos-accent must rewrite the dock accent block"
+grep -Fq 'write_dock' "$accent" \
+  || fail "kaadzos-accent must write the dock stylesheet"
 
-# Sway starts both helpers, and the welcome window floats instead of tiling.
-grep -Fqx 'exec /usr/local/bin/kaadzos-desktop-app' "$sway" \
-  || fail "the Sway config must start the desktop elements"
+# Sway starts the dock bar and the welcome helper, and the welcome window
+# floats instead of tiling.
+grep -Fq 'waybar -c "$HOME/.config/waybar/dock.json"' "$sway" \
+  || fail "the Sway config must start the dock bar"
 grep -Fqx 'exec /usr/local/bin/kaadzos-welcome' "$sway" \
   || fail "the Sway config must start the welcome helper"
-for needle in 'exec /usr/local/bin/kaadzos-desktop-app' \
+for needle in 'waybar -c "\$HOME/.config/waybar/dock.json"' \
               'exec /usr/local/bin/kaadzos-welcome'; do
   grep -Fq -- "$needle" "$root/theme/generate.sh" \
     || fail "theme/generate.sh does not generate: $needle"
@@ -591,11 +603,11 @@ grep -q '/etc/kaadzos/installed' "$welcome" \
 
 # Both helpers are part of the launcher probe, and the desktop elements emit
 # their own session marker for the live and installed gates.
-for bin in kaadzos-desktop-app kaadzos-welcome; do
-  grep -q "$bin" "$session_ready" \
-    || fail "kaadzos-session-ready must check $bin"
-done
-for marker in KAADZOS_DESKTOP_APP_OK KAADZOS_DESKTOP_APP_MISSING; do
+grep -q 'kaadzos-welcome' "$session_ready" \
+  || fail "kaadzos-session-ready must check kaadzos-welcome"
+grep -q 'pgrep -c -x waybar' "$session_ready" \
+  || fail "kaadzos-session-ready must count the two bars"
+for marker in KAADZOS_DESKTOP_DOCK_OK KAADZOS_DESKTOP_DOCK_MISSING; do
   grep -q "$marker" "$session_ready" \
     || fail "kaadzos-session-ready must emit $marker"
   grep -q "$marker" "$root/ci/test-boot.sh" \
@@ -603,10 +615,9 @@ for marker in KAADZOS_DESKTOP_APP_OK KAADZOS_DESKTOP_APP_MISSING; do
   grep -q "$marker" "$root/ci/test-install.sh" \
     || fail "the installed boot gate must handle $marker"
 done
-for package in python3-gi gir1.2-gtk-3.0 gir1.2-gtklayershell-0.1; do
-  grep -qx -- "$package" "$packages" \
-    || fail "base.list.chroot is missing: $package"
-done
+if grep -q 'gtklayershell' "$packages"; then
+  fail "the dock needs no GTK layer-shell package"
+fi
 
 [ "$failed" -eq 0 ] || exit 1
 echo "desktop configuration is valid"

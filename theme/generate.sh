@@ -111,9 +111,10 @@ exec sh -c 'if [ ! -e /etc/kaadzos/installed ]; then sleep 8; notify-send -a Kaa
 # and removes it again as soon as one appears, so a click, drag or selection
 # inside an application is never intercepted.
 exec /usr/local/bin/kaadzos-desktop watch
-# Dock, clock and desktop shortcuts: one GTK layer-shell helper. Only its own
-# widgets take clicks, so the wallpaper keeps the app-menu click above.
-exec /usr/local/bin/kaadzos-desktop-app
+# Bottom dock plus the desktop clock: a second Waybar instance with its own
+# config and stylesheet. Waybar owns the exclusive zone, so the dock reserves
+# its strip and covers no window.
+exec sh -c 'waybar -c "\$HOME/.config/waybar/dock.json" -s "\$HOME/.config/waybar/dock.css" >/tmp/waybar-dock.log 2>&1'
 # Welcome window: once per user, on an installed system only.
 exec /usr/local/bin/kaadzos-welcome
 exec /usr/local/bin/kaadzos-sway-keyboard
@@ -430,6 +431,106 @@ window#waybar {
 }
 /* kaadzos-accent-end */
 WCSS
+
+# ------------------------------------------------------------------------ dock
+# A second Waybar instance is the bottom dock. It reuses the bar's theming and
+# its exclusive zone, so the dock reserves its own strip: it cannot overlap the
+# top bar (the opposite edge) and it never covers a window. The clock on the
+# right is the desktop clock; a left click opens the same app menu as the
+# wallpaper.
+cat > "$cfg/waybar/dock.json" <<DOCK
+{
+    "layer": "top",
+    "position": "bottom",
+    "height": 44,
+    "spacing": 0,
+    "modules-left": [],
+    "modules-center": ["custom/terminal", "custom/files", "custom/browser", "custom/settings", "custom/control"],
+    "modules-right": ["clock"],
+    "custom/terminal": {
+        "format": "\\uf120  {}",
+        "exec": "printf 'Terminal'",
+        "tooltip": true,
+        "tooltip-format": "Terminal\\nSuper + Enter",
+        "on-click": "foot"
+    },
+    "custom/files": {
+        "format": "\\uf07b  {}",
+        "exec": "printf 'Files'",
+        "tooltip": true,
+        "tooltip-format": "Files\\nHome folder in Thunar",
+        "on-click": "thunar"
+    },
+    "custom/browser": {
+        "format": "\\uf0ac  {}",
+        "exec": "printf 'Browser'",
+        "tooltip": true,
+        "tooltip-format": "Browser\\nGNOME Web",
+        "on-click": "epiphany"
+    },
+    "custom/settings": {
+        "format": "\\uf013  {}",
+        "exec": "printf 'Settings'",
+        "tooltip": true,
+        "tooltip-format": "Settings\\nSuper + comma",
+        "on-click": "kaadzos-settings"
+    },
+    "custom/control": {
+        "format": "\\uf1de  {}",
+        "exec": "printf 'Control'",
+        "tooltip": true,
+        "tooltip-format": "Control Centre\\nSuper + Shift + S",
+        "on-click": "kaadzos-control"
+    },
+    "clock": {
+        "format": "{:%a %d %b  %H:%M}",
+        "tooltip": true,
+        "tooltip-format": "App menu\\nClick to open Applications",
+        "on-click": "kaadzos-desktop menu"
+    }
+}
+DOCK
+
+cat > "$cfg/waybar/dock.css" <<DOCKCSS
+/* KaadzOS dock (generated from theme/palette). */
+* {
+    border: none;
+    border-radius: 0;
+    font-family: "${KAADZ_FONT_UI}", "FontAwesome", "${KAADZ_FONT_FALLBACK}";
+    font-size: ${KAADZ_FONT_SIZE}px;
+    min-height: 0;
+}
+window#waybar {
+    background: ${KAADZ_BG_ALT};
+    color: ${KAADZ_FG};
+    border-top: 2px solid ${KAADZ_BORDER};
+}
+#custom-terminal, #custom-files, #custom-browser, #custom-settings,
+#custom-control {
+    padding: 0 16px;
+    margin: 6px 4px;
+    border-radius: 6px;
+    color: ${KAADZ_FG};
+}
+#clock {
+    padding: 0 16px;
+    color: ${KAADZ_FG};
+    font-weight: 600;
+}
+/* The accent rules sit last, inside a marker block that kaadzos-accent
+   rewrites in the user's copy. */
+/* kaadzos-accent-begin: rewritten by kaadzos-accent */
+#custom-terminal:hover,
+#custom-files:hover,
+#custom-browser:hover,
+#custom-settings:hover,
+#custom-control:hover,
+#clock:hover {
+    color: ${KAADZ_ACCENT};
+    border-bottom: 2px solid ${KAADZ_ACCENT};
+}
+/* kaadzos-accent-end */
+DOCKCSS
 
 # ------------------------------------------------------------------------ foot
 cat > "$cfg/foot/foot.ini" <<FOOT

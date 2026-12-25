@@ -68,9 +68,10 @@ exec sh -c 'if [ ! -e /etc/kaadzos/installed ]; then sleep 8; notify-send -a Kaa
 # and removes it again as soon as one appears, so a click, drag or selection
 # inside an application is never intercepted.
 exec /usr/local/bin/kaadzos-desktop watch
-# Dock, clock and desktop shortcuts: one GTK layer-shell helper. Only its own
-# widgets take clicks, so the wallpaper keeps the app-menu click above.
-exec /usr/local/bin/kaadzos-desktop-app
+# Bottom dock plus the desktop clock: a second Waybar instance with its own
+# config and stylesheet. Waybar owns the exclusive zone, so the dock reserves
+# its strip and covers no window.
+exec sh -c 'waybar -c "$HOME/.config/waybar/dock.json" -s "$HOME/.config/waybar/dock.css" >/tmp/waybar-dock.log 2>&1'
 # Welcome window: once per user, on an installed system only.
 exec /usr/local/bin/kaadzos-welcome
 exec /usr/local/bin/kaadzos-sway-keyboard

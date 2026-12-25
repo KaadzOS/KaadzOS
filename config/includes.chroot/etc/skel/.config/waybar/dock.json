@@ -1,0 +1,50 @@
+{
+    "layer": "top",
+    "position": "bottom",
+    "height": 44,
+    "spacing": 0,
+    "modules-left": [],
+    "modules-center": ["custom/terminal", "custom/files", "custom/browser", "custom/settings", "custom/control"],
+    "modules-right": ["clock"],
+    "custom/terminal": {
+        "format": "\uf120  {}",
+        "exec": "printf 'Terminal'",
+        "tooltip": true,
+        "tooltip-format": "Terminal\nSuper + Enter",
+        "on-click": "foot"
+    },
+    "custom/files": {
+        "format": "\uf07b  {}",
+        "exec": "printf 'Files'",
+        "tooltip": true,
+        "tooltip-format": "Files\nHome folder in Thunar",
+        "on-click": "thunar"
+    },
+    "custom/browser": {
+        "format": "\uf0ac  {}",
+        "exec": "printf 'Browser'",
+        "tooltip": true,
+        "tooltip-format": "Browser\nGNOME Web",
+        "on-click": "epiphany"
+    },
+    "custom/settings": {
+        "format": "\uf013  {}",
+        "exec": "printf 'Settings'",
+        "tooltip": true,
+        "tooltip-format": "Settings\nSuper + comma",
+        "on-click": "kaadzos-settings"
+    },
+    "custom/control": {
+        "format": "\uf1de  {}",
+        "exec": "printf 'Control'",
+        "tooltip": true,
+        "tooltip-format": "Control Centre\nSuper + Shift + S",
+        "on-click": "kaadzos-control"
+    },
+    "clock": {
+        "format": "{:%a %d %b  %H:%M}",
+        "tooltip": true,
+        "tooltip-format": "App menu\nClick to open Applications",
+        "on-click": "kaadzos-desktop menu"
+    }
+}

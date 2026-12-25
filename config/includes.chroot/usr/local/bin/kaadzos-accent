@@ -66,14 +66,11 @@ write_theme() {
   wt_tmp=$theme_file.tmp.$$
   trap 'rm -f "$wt_tmp"' 0 1 2 15
   if [ -r "$theme_file" ]; then
-    grep -v -e '^accent=' -e '^accent_hex=' "$theme_file" > "$wt_tmp" || true
+    grep -v '^accent=' "$theme_file" > "$wt_tmp" || true
   else
     : > "$wt_tmp"
   fi
   printf 'accent=%s\n' "$1" >> "$wt_tmp"
-  # The hex value is what the GTK desktop elements (dock, clock, shortcuts)
-  # read, so they do not need a second copy of the colour table.
-  printf 'accent_hex=%s\n' "$2" >> "$wt_tmp"
   mv -f "$wt_tmp" "$theme_file" \
     || error "Accent colour" "Could not update $theme_file"
   trap - 0 1 2 15
@@ -120,6 +117,22 @@ accent_css() {
 CSS
 }
 
+accent_dock_css() {
+  cat <<CSS
+/* kaadzos-accent-begin: rewritten by kaadzos-accent */
+#custom-terminal:hover,
+#custom-files:hover,
+#custom-browser:hover,
+#custom-settings:hover,
+#custom-control:hover,
+#clock:hover {
+    color: $1;
+    border-bottom: 2px solid $1;
+}
+/* kaadzos-accent-end */
+CSS
+}
+
 write_waybar() {
   wb_file=$config_home/waybar/style.css
   [ -f "$wb_file" ] || return 0
@@ -133,6 +146,22 @@ write_waybar() {
     || error "Accent colour" "Could not write $wb_tmp"
   mv -f "$wb_tmp" "$wb_file" \
     || error "Accent colour" "Could not update $wb_file"
+  trap - 0 1 2 15
+}
+
+# The bottom dock has its own stylesheet, so it needs the same marker-block
+# rewrite as the bar.
+write_dock() {
+  dk_file=$config_home/waybar/dock.css
+  [ -f "$dk_file" ] || return 0
+  dk_tmp=$dk_file.tmp.$$
+  trap 'rm -f "$dk_tmp"' 0 1 2 15
+  sed '/kaadzos-accent-begin/,/kaadzos-accent-end/d' "$dk_file" > "$dk_tmp" \
+    || error "Accent colour" "Could not read $dk_file"
+  accent_dock_css "$1" >> "$dk_tmp" \
+    || error "Accent colour" "Could not write $dk_tmp"
+  mv -f "$dk_tmp" "$dk_file" \
+    || error "Accent colour" "Could not update $dk_file"
   trap - 0 1 2 15
 }
 
@@ -192,18 +221,26 @@ apply_live() {
       nohup waybar >/dev/null 2>&1 &
     fi
   fi
-  # The dock, clock and shortcuts read the accent once, when they start.
-  if have kaadzos-desktop-app; then
-    kaadzos-desktop-app restart >/dev/null 2>&1 || true
+  # The dock is a second Waybar instance with its own stylesheet; the kill
+  # above stopped both, so start both again.
+  if [ -f "$config_home/waybar/dock.css" ] && have waybar; then
+    if have swaymsg \
+       && swaymsg "exec waybar -c '$config_home/waybar/dock.json' -s '$config_home/waybar/dock.css' >/tmp/waybar-dock.log 2>&1" >/dev/null 2>&1; then
+      :
+    else
+      nohup waybar -c "$config_home/waybar/dock.json" -s "$config_home/waybar/dock.css" \
+        >/tmp/waybar-dock.log 2>&1 &
+    fi
   fi
 }
 
 apply() {
   ap_hex=$(hex_for "$1") \
     || error "Accent colour" "Unknown colour: $1"
-  write_theme "$1" "$ap_hex"
+  write_theme "$1"
   write_sway "$ap_hex"
   write_waybar "$ap_hex"
+  write_dock "$ap_hex"
   write_fuzzel "$ap_hex"
   write_gtk "$ap_hex"
   apply_live "$ap_hex"
