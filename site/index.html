@@ -99,7 +99,7 @@
     </div>
     <figcaption class="mono shell shot-caption">
       <span>Fig. 01 — KaadzOS live session, captured from the QEMU framebuffer by CI. Not staged. The run fails on any Sway warning.</span>
-      <span class="shot-verified">Last verified · 2026-12-02 · BIOS + UEFI</span>
+      <span class="shot-verified">Captured · 2026-12-02 · BIOS + UEFI</span>
     </figcaption>
   </figure>
 
@@ -138,15 +138,15 @@
         <dl class="spec">
           <div class="spec-row">
             <dt class="mono">Session</dt>
-            <dd>Sway on Wayland. Waybar, foot, fuzzel, mako and swaylock, driven from the Super key.</dd>
+            <dd>Sway on Wayland. Waybar, foot, fuzzel, mako and swaylock, driven from the Super key. On <code>main</code>, a small GTK layer-shell helper adds a bottom dock, clock and shortcuts, Waybar gains an Apps button, and a left click on the empty desktop opens fuzzel.</dd>
           </div>
           <div class="spec-row">
             <dt class="mono">Theme</dt>
-            <dd>One file, <code>theme/palette</code>, drives the boot splash, boot menus, Sway, Waybar, foot, fuzzel, mako, swaylock, GTK3/4, Qt6ct, the wallpaper and the console colours in the same pure-black, white and grey palette as this site.</dd>
+            <dd>One file, <code>theme/palette</code>, drives the boot splash, boot menus, Sway, Waybar, foot, fuzzel, mako, swaylock, GTK3/4, Qt6ct, the plain true-black wallpaper and the console colours in the same black, white and grey palette as this site. On <code>main</code>, <code>kaadzos-accent</code> switches the highlight colour per user (white, green, yellow, orange or blue).</dd>
           </div>
           <div class="spec-row">
             <dt class="mono">Installer</dt>
-            <dd>Calamares unpacks the live squashfs onto disk and repairs the copy in place. Launch it from the Install button in Waybar, with <code>Super+I</code>, or by running <code>kaadzos-install</code>. The installed system boots through greetd into the same session.</dd>
+            <dd>Calamares unpacks the live squashfs onto disk and repairs the copy in place. Launch it from the Install button in Waybar, with <code>Super+I</code>, or by running <code>kaadzos-install</code>. The installed system boots through greetd into the same session; on <code>main</code>, first login opens a one-time welcome window with the main shortcuts.</dd>
           </div>
           <div class="spec-row">
             <dt class="mono">Defaults</dt>
