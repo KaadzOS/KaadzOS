@@ -1,12 +1,4 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080">
   <rect width="1920" height="1080" fill="#000000"/>
-  <g stroke="#292929" stroke-opacity="0.35" fill="none">
-    <path d="M0 760 L520 560 L1040 700 L1560 480 L1920 600" stroke-width="2"/>
-    <path d="M0 860 L520 660 L1040 800 L1560 580 L1920 700" stroke-width="1" stroke-opacity="0.2"/>
-  </g>
-  <g fill="#ffffff">
-    <circle cx="1382" cy="302" r="4" opacity="0.9"/>
-    <circle cx="1382" cy="302" r="46" opacity="0.12"/>
-  </g>
 </svg>

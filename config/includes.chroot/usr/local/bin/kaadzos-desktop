@@ -1,0 +1,109 @@
+#!/bin/sh
+# KaadzOS desktop click. A left click on an empty workspace opens the app menu
+# (fuzzel); clicks inside applications are never touched.
+#
+# Sway cannot tell a background click from a click on a window: a mouse binding
+# with --whole-window also fires over window content, and a binding without it
+# never fires on the background (see sway(5), bindsym). So the binding is not in
+# the Sway config at all. This watcher installs it while the focused workspace
+# holds no window, and removes it again as soon as one appears, so the pointer
+# binding can only ever match an empty background. Removing it also means a
+# normal click, drag or selection inside any window keeps its own events.
+#
+# The check is the focused node type from `swaymsg -t get_tree`: it is
+# "workspace" only when the workspace itself has focus, which happens only when
+# no window (tiled or floating) is focused. If the query fails, the binding
+# stays off, so a broken watch never swallows clicks.
+set -eu
+
+have() {
+  command -v "$1" >/dev/null 2>&1
+}
+
+notify() {
+  if have notify-send; then
+    notify-send -a KaadzOS "$@" >/dev/null 2>&1 || true
+  fi
+}
+
+binding='bindsym --whole-window button1 exec kaadzos-desktop menu'
+
+# Print the type of the focused node (workspace, con or output). The tree is
+# sway's pretty JSON: "focused": true is unique, and the "type" of that same
+# object is the first "type" key at the same indentation after it.
+focused_node_type() {
+  swaymsg -t get_tree 2>/dev/null | awk '
+    {
+      line = $0
+      sub(/^[ \t]+/, "", line)
+      indent = length($0) - length(line)
+      if (!found && $0 ~ /"focused"[ ]*:[ ]*true/) {
+        focus_indent = indent
+        found = 1
+        next
+      }
+      if (found && indent == focus_indent && line ~ /^"type"[ ]*:/) {
+        value = line
+        sub(/^"type"[ ]*:[ ]*"/, "", value)
+        sub(/".*$/, "", value)
+        print value
+        exit
+      }
+    }
+  '
+}
+
+menu() {
+  if have fuzzel; then
+    exec fuzzel
+  fi
+  notify -u critical "App menu" "fuzzel is not installed."
+  return 1
+}
+
+watch() {
+  if ! have swaymsg; then
+    return 1
+  fi
+  # Tests set a poll limit and no sleep; the session uses one check a second.
+  w_max=${KAADZOS_DESKTOP_MAX_POLLS:-0}
+  w_nap=${KAADZOS_DESKTOP_SLEEP:-1}
+  w_bound=0
+  w_polls=0
+  while :; do
+    if ! swaymsg -t get_version >/dev/null 2>&1; then
+      # Sway is gone, so the session is ending.
+      exit 0
+    fi
+    w_node=$(focused_node_type 2>/dev/null || true)
+    if [ "$w_node" = workspace ]; then
+      if [ "$w_bound" -eq 0 ]; then
+        if swaymsg "$binding" >/dev/null 2>&1; then
+          w_bound=1
+        fi
+      fi
+    else
+      if [ "$w_bound" -eq 1 ]; then
+        swaymsg 'unbindsym --whole-window button1' >/dev/null 2>&1 || true
+        w_bound=0
+      fi
+    fi
+    w_polls=$((w_polls + 1))
+    if [ "$w_max" -gt 0 ] && [ "$w_polls" -ge "$w_max" ]; then
+      break
+    fi
+    sleep "$w_nap"
+  done
+  if [ "$w_bound" -eq 1 ]; then
+    swaymsg 'unbindsym --whole-window button1' >/dev/null 2>&1 || true
+  fi
+}
+
+case ${1:-menu} in
+  menu|'') menu ;;
+  watch) watch ;;
+  *)
+    echo "usage: kaadzos-desktop [menu|watch]" >&2
+    exit 2
+    ;;
+esac

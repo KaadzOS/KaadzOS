@@ -162,6 +162,13 @@ touchpad() {
   notify "Touchpad" "Tap to click is $value."
 }
 
+accent() {
+  if have kaadzos-accent; then
+    exec kaadzos-accent "${1:-}"
+  fi
+  error "Accent colour" "kaadzos-accent is not installed."
+}
+
 dark_style() {
   if ! have gsettings; then
     error "Appearance" "gsettings is not installed."
@@ -247,6 +254,7 @@ appearance() {
     --print-column=1 --column="Action" --column="Detail" \
     --width=560 --height=420 \
     "Appearance: wallpaper" "Choose a background image" \
+    "Appearance: accent colour" "Highlight colour for borders and menus" \
     "Appearance: night light" "Toggle warm colours" \
     "Appearance: dark style" "Use the dark interface" \
     "Appearance: light style" "Use the default interface" \
@@ -254,6 +262,7 @@ appearance() {
     "Appearance: icon theme" "Change the icon theme") || exit 0
   case $choice in
     'Appearance: wallpaper') wallpaper ;;
+    'Appearance: accent colour') accent ;;
     'Appearance: night light') night_light ;;
     'Appearance: dark style') dark_style ;;
     'Appearance: light style') light_style ;;
@@ -591,13 +600,14 @@ case "${1:-menu}" in
   wallpaper) wallpaper "${2:-}" ;;
   keyboard) keyboard "${2:-}" ;;
   touchpad) touchpad "${2:-}" ;;
+  accent) accent "${2:-}" ;;
   dark-style) dark_style ;;
   light-style) light_style ;;
   font) font ;;
   icons) icons ;;
   night-light) night_light ;;
   *)
-    echo "usage: kaadzos-settings [menu|appearance|input|display|network|printers|hardware|bluetooth|sound|power|packages|opencode [DIR]|browser|file-manager|about|wallpaper [PATH]|keyboard [LAYOUT]|touchpad [on|off]|dark-style|light-style|font|icons|night-light]" >&2
+    echo "usage: kaadzos-settings [menu|appearance|input|display|network|printers|hardware|bluetooth|sound|power|packages|opencode [DIR]|browser|file-manager|about|wallpaper [PATH]|keyboard [LAYOUT]|touchpad [on|off]|accent [COLOUR]|dark-style|light-style|font|icons|night-light]" >&2
     exit 2
     ;;
 esac

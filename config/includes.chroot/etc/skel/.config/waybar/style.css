@@ -16,12 +16,6 @@ window#waybar {
     color: #8a8a8a;
     background: transparent;
 }
-#workspaces button.focused,
-#workspaces button.current,
-#workspaces button.visible {
-    color: #ffffff;
-    border-bottom: 2px solid #ffffff;
-}
 #workspaces button.urgent { color: #ff5c5c; }
 #mode {
     background: #d0d0d0;
@@ -29,8 +23,6 @@ window#waybar {
     padding: 0 10px;
 }
 #custom-install {
-    background: #ffffff;
-    color: #000000;
     padding: 0 12px;
     margin: 0 4px;
     border-radius: 6px;
@@ -43,15 +35,29 @@ window#waybar {
 }
 #clock { color: #ffffff; font-weight: 600; }
 #custom-packages, #custom-control { color: #ffffff; }
-#idle_inhibitor.activated { color: #ffffff; }
 #power-profiles-daemon.performance { color: #d6c08a; }
 #power-profiles-daemon.power-saver { color: #8a8a8a; }
 #bluetooth.connected { color: #ffffff; }
-#bluetooth.discovering {
-    color: #ffffff;
-    border-bottom: 2px solid #ffffff;
-}
+#bluetooth.discovering { color: #ffffff; }
 #bluetooth.off, #bluetooth.no-controller, #bluetooth.disabled { color: #8a8a8a; }
 #battery.warning { color: #d6c08a; }
 #battery.critical { color: #ff5c5c; }
 #network.disconnected { color: #8a8a8a; }
+
+/* The accent rules sit last, inside a marker block that kaadzos-accent
+   rewrites in the user's copy, so one colour choice repaints the bar without
+   touching the rest of this stylesheet. */
+/* kaadzos-accent-begin: rewritten by kaadzos-accent */
+#workspaces button.focused,
+#workspaces button.current,
+#workspaces button.visible {
+    color: #ffffff;
+    border-bottom: 2px solid #ffffff;
+}
+#custom-install {
+    background: #ffffff;
+    color: #000000;
+}
+#idle_inhibitor.activated { color: #ffffff; }
+#bluetooth.discovering { border-bottom: 2px solid #ffffff; }
+/* kaadzos-accent-end */

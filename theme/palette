@@ -44,6 +44,9 @@ KAADZ_FG_ALT="$KAADZ_SUBT1"    # secondary text
 KAADZ_FG_MUTED="$KAADZ_SUBT0"  # muted / disabled text
 
 # Accents & states
+# KAADZ_ACCENT is the default highlight colour. The user can change it at run
+# time (Settings -> Appearance -> Accent colour, or kaadzos-accent) to white,
+# green, yellow, orange or blue; the generated files keep this value.
 KAADZ_ACCENT="$KAADZ_BLUE"     # white accent (focus, highlights)
 KAADZ_ACCENT_ALT="$KAADZ_PURPLE"
 KAADZ_URGENT="$KAADZ_RED"      # errors, close, urgent

@@ -236,9 +236,10 @@ fi
 
 launcher_home=${HOME:-/root}
 launcher_missing=''
-for launcher_bin in kaadzos kaadzos-control kaadzos-file-action \
-                    kaadzos-network kaadzos-opencode kaadzos-packages \
-                    kaadzos-search kaadzos-settings kaadzos-sway-session; do
+for launcher_bin in kaadzos kaadzos-accent kaadzos-control kaadzos-desktop \
+                    kaadzos-file-action kaadzos-network kaadzos-opencode \
+                    kaadzos-packages kaadzos-search kaadzos-settings \
+                    kaadzos-sway-session; do
   command -v "$launcher_bin" >/dev/null 2>&1 \
     || launcher_missing="$launcher_missing $launcher_bin"
 done

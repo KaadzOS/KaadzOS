@@ -33,7 +33,7 @@ EOF
 for command in wpctl brightnessctl systemctl swaylock swaymsg pavucontrol \
                upower nmcli nm-connection-editor kaadzos-bluetooth \
                kaadzos-network kaadzos-screenshot kaadzos-record \
-               kaadzos-settings notify-send; do
+               kaadzos-settings kaadzos-accent notify-send; do
   write_logger "$command"
 done
 
@@ -255,6 +255,12 @@ FAKE_ZENITY_CHOICE='Hardware: tools'
 export FAKE_ZENITY_CHOICE
 run
 expect 'kaadzos-settings hardware'
+
+# The accent colour row opens the shared picker.
+FAKE_ZENITY_CHOICE='Accent colour'
+export FAKE_ZENITY_CHOICE
+run
+expect 'kaadzos-accent '
 
 FAKE_ZENITY_CHOICE='Network: connections'
 export FAKE_ZENITY_CHOICE

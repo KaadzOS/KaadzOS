@@ -60,6 +60,11 @@ exec sh -c 'if [ ! -e /etc/kaadzos/installed ]; then foot --title "KaadzOS Termi
 # The bar button and Super+I are persistent; this catches the first look at a
 # desktop with no icons.
 exec sh -c 'if [ ! -e /etc/kaadzos/installed ]; then sleep 8; notify-send -a KaadzOS -u normal "Install KaadzOS" "Click Install in the bar or press Super+I."; fi'
+# Left click on the empty desktop opens the app menu (fuzzel). The watcher
+# installs that pointer binding only while the focused workspace has no window
+# and removes it again as soon as one appears, so a click, drag or selection
+# inside an application is never intercepted.
+exec /usr/local/bin/kaadzos-desktop watch
 exec /usr/local/bin/kaadzos-sway-keyboard
 exec sh /usr/local/bin/kaadzos-session-ready
 # Unattended install driver: only fires in the CI VM with the CI Calamares

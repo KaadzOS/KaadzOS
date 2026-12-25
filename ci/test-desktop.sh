@@ -404,6 +404,59 @@ for marker in KAADZOS_UPDATES_OK KAADZOS_UPDATES_MISSING; do
     || fail "the installed boot gate must handle $marker"
 done
 
+# Accent colour and the desktop click. The accent rules live in a marker block
+# that kaadzos-accent rewrites, and the pointer binding is installed at runtime
+# by the watcher only, so a --whole-window click can never swallow a click
+# inside an application.
+accent="$root/config/includes.chroot/usr/local/bin/kaadzos-accent"
+desktop="$root/config/includes.chroot/usr/local/bin/kaadzos-desktop"
+wall_svg="$root/config/includes.chroot/usr/share/backgrounds/kaadzos/wallpaper.svg"
+for script in "$accent" "$desktop"; do
+  [ -x "$script" ] || fail "$script is not executable"
+  dash -n "$script" || fail "$(basename "$script") does not parse as POSIX sh"
+done
+for colour in white green yellow orange blue; do
+  grep -q "^    $colour)" "$accent" || fail "kaadzos-accent is missing: $colour"
+done
+grep -Fq 'kaadzos-accent-begin' "$style" \
+  || fail "Waybar style is missing the accent block"
+grep -Fq 'kaadzos-accent-end' "$style" \
+  || fail "Waybar style is missing the accent end marker"
+grep -Fq 'kaadzos-accent-begin' "$root/theme/generate.sh" \
+  || fail "theme/generate.sh does not generate the accent block"
+grep -Fq 'Appearance: accent colour' "$settings" \
+  || fail "the settings appearance menu is missing the accent row"
+grep -Fq 'accent) accent' "$settings" \
+  || fail "kaadzos-settings is missing the accent subcommand"
+grep -Fq 'Accent colour' "$control" \
+  || fail "the control centre menu is missing the accent row"
+grep -Fq 'accent) accent_picker' "$control" \
+  || fail "kaadzos-control is missing the accent subcommand"
+
+# One plain black wallpaper field, and neither generator draws decoration.
+if grep -Eq '<path|<circle' "$wall_svg"; then
+  fail "the wallpaper must stay plain black"
+fi
+grep -Fq '<rect width="1920" height="1080" fill="#000000"/>' "$wall_svg" \
+  || fail "the wallpaper must be a single true-black field"
+if grep -Eq 'polyline\(wall|disc\(wall' "$root/theme/render-artwork.py"; then
+  fail "theme/render-artwork.py still decorates the wallpaper"
+fi
+
+# Desktop click: the Sway config starts the watcher and never binds a pointer
+# button itself, so the binding exists only while the workspace is empty.
+if grep -Eq '^bindsym .*button[1-9]' "$sway"; then
+  fail "the Sway config must not bind a pointer button"
+fi
+grep -Fqx 'exec /usr/local/bin/kaadzos-desktop watch' "$sway" \
+  || fail "the Sway config must start the desktop watcher"
+grep -Fq 'exec /usr/local/bin/kaadzos-desktop watch' "$root/theme/generate.sh" \
+  || fail "theme/generate.sh does not generate the desktop watcher"
+grep -Fq 'bindsym --whole-window button1 exec kaadzos-desktop menu' "$desktop" \
+  || fail "kaadzos-desktop must own the pointer binding"
+grep -Fq '"focused"' "$desktop" \
+  || fail "kaadzos-desktop must read the focused node from the Sway tree"
+
 # Installer: the Calamares surface follows the website's editorial language:
 # true black, square corners, hairline borders, a white primary action and
 # muted sidebar steps. The QSS is generated and committed, so check both the

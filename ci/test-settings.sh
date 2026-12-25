@@ -42,7 +42,7 @@ EOF
 
 for command in gsettings xdg-settings xdg-mime swaymsg notify-send \
                 kaadzos-control kaadzos-network kaadzos-packages \
-                kaadzos-bluetooth opencode kaadzos-opencode nmcli \
+                kaadzos-bluetooth opencode kaadzos-opencode kaadzos-accent nmcli \
                pavucontrol wlr-randr system-config-printer lpstat simple-scan \
                scanimage gnome-firmware fwupdmgr gnome-disks gparted \
                gparted-pkexec gsmartcontrol sensors inxi; do
@@ -159,6 +159,14 @@ FAKE_ZENITY_ENTRY=Adwaita
 export FAKE_ZENITY_ENTRY
 run icons
 expect 'gsettings [set] [org.gnome.desktop.interface] [icon-theme] [Adwaita]'
+
+run accent blue
+expect 'kaadzos-accent [blue]'
+
+FAKE_ZENITY_CHOICE='Appearance: accent colour'
+export FAKE_ZENITY_CHOICE
+run appearance
+expect 'kaadzos-accent []'
 
 run browser
 expect 'xdg-settings [set] [default-web-browser] [epiphany.desktop]'

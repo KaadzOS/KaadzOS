@@ -150,25 +150,6 @@ def segment(canvas, start, end, color, width, alpha=1.0):
             canvas.put(x, y, color, alpha * (1.0 if coverage >= 1.0 else coverage))
 
 
-def polyline(canvas, points, color, width, alpha=1.0):
-    for start, end in zip(points, points[1:]):
-        segment(canvas, start, end, color, width, alpha)
-
-
-def disc(canvas, cx, cy, radius, color, alpha):
-    x0 = max(0, int(cx - radius - 1))
-    x1 = min(canvas.w, int(cx + radius + 1) + 1)
-    y0 = max(0, int(cy - radius - 1))
-    y1 = min(canvas.h, int(cy + radius + 1) + 1)
-    for y in range(y0, y1):
-        for x in range(x0, x1):
-            d = math.sqrt((x + 0.5 - cx) ** 2 + (y + 0.5 - cy) ** 2)
-            coverage = radius + 0.5 - d
-            if coverage <= 0.0:
-                continue
-            canvas.put(x, y, color, alpha * (1.0 if coverage >= 1.0 else coverage))
-
-
 def text_width(text, cell, tracking=1):
     return (len(text) * (5 + tracking) - tracking) * cell
 
@@ -336,15 +317,9 @@ def rounded_rect_sd(px, py, x0, y0, x1, y1, radius):
 
 
 # ------------------------------------------------------------------- wallpaper
-# Matches wallpaper.svg: flat true black, two contour lines and a single
-# waypoint dot. No gradient washes — AMOLED surfaces stay flat.
+# Matches wallpaper.svg: one plain true-black field with no decoration, so the
+# desktop is the same empty black as the greeter and the installer artwork.
 wall = Canvas(1920, 1080, 3, BG)
-polyline(wall, [(0, 760), (520, 560), (1040, 700), (1560, 480), (1920, 600)],
-         BORDER, 2.0, 0.35)
-polyline(wall, [(0, 860), (520, 660), (1040, 800), (1560, 580), (1920, 700)],
-         BORDER, 1.0, 0.20)
-disc(wall, 1382, 302, 46, ACCENT, 0.12)
-disc(wall, 1382, 302, 4, ACCENT, 0.90)
 write_png(wall_dir + '/wallpaper.png', wall)
 
 # ------------------------------------------------------------------------ logo
@@ -370,11 +345,9 @@ composite_mask(logo, mask_strokes(S, S, arm_paths, stem), FG, 1.0)
 write_png(cal_brand + '/logo.png', logo)
 
 # --------------------------------------------------------------- welcome image
+# Plain true-black background with no decoration; only the wordmark, rule and
+# caption are drawn.
 welcome = Canvas(1600, 900, 3, BG)
-polyline(welcome, [(0, 634), (433, 467), (867, 583), (1300, 400), (1600, 500)],
-         BORDER, 2.0, 0.30)
-polyline(welcome, [(0, 717), (433, 550), (867, 667), (1300, 483), (1600, 583)],
-         BORDER, 1.0, 0.16)
 
 word = 'KAADZOS'
 word_height = 196
@@ -392,7 +365,6 @@ x1 = int(800 + rule_w / 2.0)
 for y in range(int(rule_y), int(rule_y) + 2):
     for x in range(x0, x1):
         welcome.put(x, y, ACCENT, 1.0)
-disc(welcome, x1, rule_y, 4, ACCENT, 1.0)
 
 tag = 'DEBIAN TRIXIE · SWAY · WAYLAND'
 tag_cell = 3.6
@@ -401,12 +373,10 @@ draw_text(welcome, tag, tag_left, rule_y + 58, tag_cell, FG_ALT, alpha=0.92, tra
 write_png(cal_brand + '/welcome.png', welcome)
 
 # --------------------------------------------------------------- slide artwork
-# Deliberately quiet: the install copy is baked into a matching panel by
-# theme/render-slides.py. Keep the mark and accent dot inside the central
-# 1000x650 area that Calamares' image slideshow actually shows.
+# Plain true-black background with no decoration. The install copy is baked
+# into a matching panel by theme/render-slides.py. Keep the mark inside the
+# central 1000x650 area that Calamares' image slideshow actually shows.
 slide = Canvas(1600, 900, 3, BG)
-polyline(slide, [(0, 700), (430, 520), (860, 640), (1290, 470), (1600, 560)],
-         BORDER, 2.0, 0.16)
 
 mark_x, mark_y, mark_size = 1130, 460, 520
 mark_stem = mark_size * 0.09
@@ -419,5 +389,4 @@ mark_arm_paths = [
 ]
 composite_mask(slide, mask_strokes(1600, 900, mark_stem_path + mark_arm_paths, mark_stem),
                ACCENT, 0.28)
-disc(slide, 1260, 170, 4, ACCENT, 1.0)
 write_png(cal_brand + '/slide.png', slide)

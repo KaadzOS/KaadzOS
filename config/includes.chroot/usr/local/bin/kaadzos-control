@@ -130,6 +130,18 @@ bt_summary() {
   esac
 }
 
+accent_summary() {
+  if ! have kaadzos-accent; then
+    printf 'Not installed'
+    return 0
+  fi
+  as_name=$(timeout 5 kaadzos-accent show 2>/dev/null || true)
+  case $as_name in
+    white|green|yellow|orange|blue) printf '%s' "$as_name" ;;
+    *) printf 'white' ;;
+  esac
+}
+
 power_summary() {
   profile=balanced
   if have powerprofilesctl; then
@@ -407,6 +419,13 @@ network() {
   missing nmcli
 }
 
+accent_picker() {
+  if have kaadzos-accent; then
+    exec kaadzos-accent
+  fi
+  missing kaadzos-accent
+}
+
 printers() {
   if have kaadzos-settings; then
     exec kaadzos-settings printers
@@ -617,6 +636,7 @@ dispatch() {
     'Power: profile') profile_panel ;;
     'Printers: manage') printers ;;
     'Hardware: tools') hardware ;;
+    'Appearance: accent colour') accent_picker ;;
     'Display: brightness up') brightness + ;;
     'Display: brightness down') brightness - ;;
     'Screen: screenshot') screenshot ;;
@@ -673,6 +693,7 @@ main_menu() {
       "Sound" "$(audio_summary)" \
       "Display" "Brightness $(brightness_percent 2>/dev/null || printf 0)%, night light $(night_state)" \
       "Bluetooth" "$(bt_summary)" \
+      "Accent colour" "Now using $(accent_summary)" \
       "Power" "$(power_summary), $(battery_summary)" \
       "Printers and hardware" "Printers, disks and sensors" \
       "Session" "Lock, log out, restart, shut down") || exit 0
@@ -683,6 +704,7 @@ main_menu() {
       "Sound|Volume, mute and the mixer" \
       "Display|Brightness and night light" \
       "Bluetooth|Devices and adapter power" \
+      "Accent colour|Highlight colour for borders, the bar and menus" \
       "Power|Battery and power profile" \
       "Printers and hardware|Printers, disks and sensors" \
       "Session|Lock, log out, restart, shut down" \
@@ -703,6 +725,7 @@ route() {
     'Sound') sound_panel ;;
     'Display') display_panel ;;
     'Bluetooth') bluetooth_panel ;;
+    'Accent colour') accent_picker ;;
     'Power') power_menu ;;
     'Printers and hardware') hardware_panel ;;
     'Session') session_panel ;;
@@ -731,6 +754,7 @@ case "${1:-menu}" in
   brightness-up) brightness + ;;
   brightness-down) brightness - ;;
   night-light) night_light ;;
+  accent) accent_picker ;;
   power-profile) profile_panel ;;
   battery) battery ;;
   screenshot) screenshot ;;
@@ -740,7 +764,7 @@ case "${1:-menu}" in
   reboot) session_reboot ;;
   poweroff) session_poweroff ;;
   *)
-    echo "usage: kaadzos-control [menu|power|audio-mute|mic-mute|volume-up|volume-down|volume|sound|bluetooth|bluetooth-toggle|wifi|network|network-panel|printers|hardware|hardware-panel|brightness|brightness-up|brightness-down|night-light|power-profile|battery|screenshot|record|lock|logout|reboot|poweroff]" >&2
+    echo "usage: kaadzos-control [menu|power|audio-mute|mic-mute|volume-up|volume-down|volume|sound|bluetooth|bluetooth-toggle|wifi|network|network-panel|printers|hardware|hardware-panel|brightness|brightness-up|brightness-down|night-light|accent|power-profile|battery|screenshot|record|lock|logout|reboot|poweroff]" >&2
     exit 2
     ;;
 esac

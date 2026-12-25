@@ -29,20 +29,13 @@ mkdir -p \
 strip() { printf '%s' "${1#\#}"; }
 
 # ------------------------------------------------------------------- wallpaper
-# Flat true black: no washes or glows, just the AMOLED background with two
-# quiet contour lines and a waypoint dot (mirrored by theme/render-artwork.py).
+# One plain true-black field with no decoration, matched by
+# theme/render-artwork.py: the desktop, the greeter and the installer share the
+# same empty background.
 cat > "$wall_dir/wallpaper.svg" <<SVG
 <?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080">
   <rect width="1920" height="1080" fill="${KAADZ_BG}"/>
-  <g stroke="${KAADZ_BORDER}" stroke-opacity="0.35" fill="none">
-    <path d="M0 760 L520 560 L1040 700 L1560 480 L1920 600" stroke-width="2"/>
-    <path d="M0 860 L520 660 L1040 800 L1560 580 L1920 700" stroke-width="1" stroke-opacity="0.2"/>
-  </g>
-  <g fill="${KAADZ_ACCENT}">
-    <circle cx="1382" cy="302" r="4" opacity="0.9"/>
-    <circle cx="1382" cy="302" r="46" opacity="0.12"/>
-  </g>
 </svg>
 SVG
 
@@ -110,6 +103,11 @@ exec sh -c 'if [ ! -e /etc/kaadzos/installed ]; then foot --title "KaadzOS Termi
 # The bar button and Super+I are persistent; this catches the first look at a
 # desktop with no icons.
 exec sh -c 'if [ ! -e /etc/kaadzos/installed ]; then sleep 8; notify-send -a KaadzOS -u normal "Install KaadzOS" "Click Install in the bar or press Super+I."; fi'
+# Left click on the empty desktop opens the app menu (fuzzel). The watcher
+# installs that pointer binding only while the focused workspace has no window
+# and removes it again as soon as one appears, so a click, drag or selection
+# inside an application is never intercepted.
+exec /usr/local/bin/kaadzos-desktop watch
 exec /usr/local/bin/kaadzos-sway-keyboard
 exec sh /usr/local/bin/kaadzos-session-ready
 # Unattended install driver: only fires in the CI VM with the CI Calamares
@@ -362,12 +360,6 @@ window#waybar {
     color: ${KAADZ_FG_MUTED};
     background: transparent;
 }
-#workspaces button.focused,
-#workspaces button.current,
-#workspaces button.visible {
-    color: ${KAADZ_ACCENT};
-    border-bottom: 2px solid ${KAADZ_ACCENT};
-}
 #workspaces button.urgent { color: ${KAADZ_URGENT}; }
 #mode {
     background: ${KAADZ_ACCENT_ALT};
@@ -375,8 +367,6 @@ window#waybar {
     padding: 0 10px;
 }
 #custom-install {
-    background: ${KAADZ_ACCENT};
-    color: ${KAADZ_BG};
     padding: 0 12px;
     margin: 0 4px;
     border-radius: 6px;
@@ -389,18 +379,32 @@ window#waybar {
 }
 #clock { color: ${KAADZ_FG}; font-weight: 600; }
 #custom-packages, #custom-control { color: ${KAADZ_FG}; }
-#idle_inhibitor.activated { color: ${KAADZ_ACCENT}; }
 #power-profiles-daemon.performance { color: ${KAADZ_WARNING}; }
 #power-profiles-daemon.power-saver { color: ${KAADZ_FG_MUTED}; }
 #bluetooth.connected { color: ${KAADZ_FG}; }
-#bluetooth.discovering {
-    color: ${KAADZ_FG};
-    border-bottom: 2px solid ${KAADZ_ACCENT};
-}
+#bluetooth.discovering { color: ${KAADZ_FG}; }
 #bluetooth.off, #bluetooth.no-controller, #bluetooth.disabled { color: ${KAADZ_FG_MUTED}; }
 #battery.warning { color: ${KAADZ_WARNING}; }
 #battery.critical { color: ${KAADZ_URGENT}; }
 #network.disconnected { color: ${KAADZ_FG_MUTED}; }
+
+/* The accent rules sit last, inside a marker block that kaadzos-accent
+   rewrites in the user's copy, so one colour choice repaints the bar without
+   touching the rest of this stylesheet. */
+/* kaadzos-accent-begin: rewritten by kaadzos-accent */
+#workspaces button.focused,
+#workspaces button.current,
+#workspaces button.visible {
+    color: ${KAADZ_ACCENT};
+    border-bottom: 2px solid ${KAADZ_ACCENT};
+}
+#custom-install {
+    background: ${KAADZ_ACCENT};
+    color: ${KAADZ_BG};
+}
+#idle_inhibitor.activated { color: ${KAADZ_ACCENT}; }
+#bluetooth.discovering { border-bottom: 2px solid ${KAADZ_ACCENT}; }
+/* kaadzos-accent-end */
 WCSS
 
 # ------------------------------------------------------------------------ foot
