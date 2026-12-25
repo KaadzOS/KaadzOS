@@ -265,6 +265,22 @@ body {
 
 ::selection { background: var(--white); color: var(--black); }
 
+/* Selection-style highlight for key heading phrases and docs chapter titles.
+   Stays inline so the white block hugs the glyphs like native text selection
+   instead of stretching across the column. */
+mark.sel {
+  background: var(--white);
+  color: var(--black);
+  padding: 0 0.055em;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+mark.sel::selection {
+  background: #d0d0d0;
+  color: var(--black);
+}
+
 :focus-visible {
   outline: 2px solid var(--white);
   outline-offset: 3px;
@@ -1530,6 +1546,11 @@ pre code {
   .footer-tech { height: 120px; }
   .masthead::after { display: none; }
   .scroll-rail { display: none !important; }
+  mark.sel {
+    background: transparent !important;
+    color: inherit !important;
+    padding: 0 !important;
+  }
   .kicker, h1 .line, .lede, .hero-foot .actions, .ticker, .reveal {
     animation: none !important;
     opacity: 1 !important;

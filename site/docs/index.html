@@ -56,7 +56,7 @@
     <p class="mono kicker">Documentation · Live · Installable · Verified</p>
     <div class="docs-title-stage">
       <div class="docs-terminal" id="docs-terminal" aria-hidden="true"></div>
-      <h1 id="docs-title">KaadzOS,<br><em class="serif">documented.</em></h1>
+      <h1 id="docs-title"><mark class="sel">KaadzOS,</mark><br><em class="serif">documented.</em></h1>
     </div>
     <div class="docs-hero-foot">
       <p class="lede">Everything from the first checksum to the last CI job: boot the live image, install it to disk, add packs, theme the desktop, use the signed archive, and rebuild the ISO.</p>
@@ -147,7 +147,7 @@
   <article class="docs-article" id="docs-content">
 
     <section id="overview" aria-labelledby="overview-title">
-      <h2 id="overview-title">Overview</h2>
+      <h2 id="overview-title"><mark class="sel">Overview</mark></h2>
       <p class="docs-lede">KaadzOS is a Debian 13 (trixie) live and installable image with a hand-built Sway/Wayland desktop, a pure-black AMOLED theme rendered from one palette, an on-demand pack system, and a Calamares installer. It is a 1.4 GB ISO, it boots on BIOS and UEFI, it installs to disk, and it is built and tested entirely in GitHub Actions.</p>
 
       <div class="fact-grid">
@@ -196,7 +196,7 @@
     </section>
 
     <section id="requirements" aria-labelledby="requirements-title">
-      <h2 id="requirements-title">What you need</h2>
+      <h2 id="requirements-title"><mark class="sel">What you need</mark></h2>
       <p>KaadzOS runs on ordinary amd64 hardware and in QEMU; VirtualBox and VMware guests also work with the graphics settings in <a href="#troubleshooting">Troubleshooting</a>. You do not need a build machine to install it.</p>
 
       <div class="table-wrap">
@@ -220,7 +220,7 @@
     </section>
 
     <section id="tested-hardware" aria-labelledby="tested-hardware-title">
-      <h2 id="tested-hardware-title">Tested hardware</h2>
+      <h2 id="tested-hardware-title"><mark class="sel">Tested hardware</mark></h2>
       <p>Every check in this project runs in a virtual machine. There is no compatibility list, and no physical machine has been tested yet. Read “tested” on this site as CI-tested, not as tested on real hardware.</p>
 
       <div class="table-wrap">
@@ -244,7 +244,7 @@
     </section>
 
     <section id="download" aria-labelledby="download-title">
-      <h2 id="download-title">Download &amp; verify</h2>
+      <h2 id="download-title"><mark class="sel">Download &amp; verify</mark></h2>
       <p>Releases are published by CI only after the full validation matrix passes. Every release carries the image, its checksum, a detached signature and the archive public key. The canonical assets are on <a href="https://github.com/kaadzos/kaadzos/releases/latest">GitHub Releases</a> and mirrored under <code>https://iso.kaadzos.pages.dev/releases/&lt;tag&gt;/</code>.</p>
 
       <div class="table-wrap">
@@ -287,7 +287,7 @@ sudo dd if=KaadzOS-trixie-amd64.iso \
     </section>
 
     <section id="first-boot" aria-labelledby="first-boot-title">
-      <h2 id="first-boot-title">Boot the live image</h2>
+      <h2 id="first-boot-title"><mark class="sel">Boot the live image</mark></h2>
       <p>Insert the stick and select it in the firmware boot menu. The live session is read-only and runs entirely in RAM; nothing on the USB is modified.</p>
 
       <ol class="steps">
@@ -322,7 +322,7 @@ sudo dd if=KaadzOS-trixie-amd64.iso \
     </section>
 
     <section id="desktop" aria-labelledby="desktop-title">
-      <h2 id="desktop-title">The desktop</h2>
+      <h2 id="desktop-title"><mark class="sel">The desktop</mark></h2>
       <p>Sway is a tiling Wayland compositor. The default session is deliberately small: a launcher, a bar, a terminal, notifications, a locker and a focused set of lean applications. Everything is driven from the Super key.</p>
 
       <div class="table-wrap">
@@ -357,7 +357,7 @@ sudo dd if=KaadzOS-trixie-amd64.iso \
     </section>
 
     <section id="keyboard" aria-labelledby="keyboard-title">
-      <h2 id="keyboard-title">Keyboard shortcuts</h2>
+      <h2 id="keyboard-title"><mark class="sel">Keyboard shortcuts</mark></h2>
       <p><kbd>Super</kbd> is the modifier. The bindings are generated into <code>~/.config/sway/config</code>; editing that file directly is fine, but a theme regeneration will overwrite it.</p>
 
       <h3 id="keyboard-launch">Launch and system</h3>
@@ -435,7 +435,7 @@ sudo dd if=KaadzOS-trixie-amd64.iso \
     </section>
 
     <section id="packs" aria-labelledby="packs-title">
-      <h2 id="packs-title">Packs</h2>
+      <h2 id="packs-title"><mark class="sel">Packs</mark></h2>
       <p>The base image stays small. Heavy software is installed on demand from packs: plain <code>key=value</code> files that declare apt packages, an optional signed third-party repository, an optional hook, and the space they need. The pack manager is idempotent and only escalates when it has to.</p>
 
       <div class="table-wrap">
@@ -519,7 +519,7 @@ apt=git curl wget build-essential make cmake python3 python3-venv nodejs npm neo
     </section>
 
     <section id="install" aria-labelledby="install-title">
-      <h2 id="install-title">Installing to disk</h2>
+      <h2 id="install-title"><mark class="sel">Installing to disk</mark></h2>
       <p>Calamares is included in the live image. It does not debootstrap a new system: it unpacks the live squashfs onto the target and repairs the copy in place. That keeps the installed system close to the exact image CI booted.</p>
 
       <h3 id="install-launch">Launch it</h3>
@@ -559,7 +559,7 @@ apt=git curl wget build-essential make cmake python3 python3-venv nodejs npm neo
     </section>
 
     <section id="upgrade" aria-labelledby="upgrade-title">
-      <h2 id="upgrade-title">Upgrading from an older release</h2>
+      <h2 id="upgrade-title"><mark class="sel">Upgrading from an older release</mark></h2>
       <p>There is no in-place upgrade yet. Every release is installed fresh, and an existing installation stays on its release until you reinstall. Back up your home directory before you do.</p>
 
       <h3 id="upgrade-what-updates">What does update without a reinstall</h3>
@@ -581,7 +581,7 @@ apt=git curl wget build-essential make cmake python3 python3-venv nodejs npm neo
     </section>
 
     <section id="bluetooth" aria-labelledby="bluetooth-title">
-      <h2 id="bluetooth-title">Bluetooth</h2>
+      <h2 id="bluetooth-title"><mark class="sel">Bluetooth</mark></h2>
       <p>Bluetooth is part of the base image: BlueZ, Blueman, <code>dconf-gsettings-backend</code> and <code>libglib2.0-bin</code>. The explicit GLib packages matter because apt recommends are off. A build hook enables <code>bluetooth.service</code>, but Debian's unit carries <code>ConditionPathIsDirectory=/sys/class/bluetooth</code>: on a machine without an adapter the unit is skipped rather than failed, and udev pulls in <code>bluetooth.target</code> when hardware appears.</p>
 
       <h3 id="bluetooth-waybar">The bar module</h3>
@@ -603,7 +603,7 @@ kaadzos-bluetooth status</code></pre>
     </section>
 
     <section id="control" aria-labelledby="control-title">
-      <h2 id="control-title">Control centre</h2>
+      <h2 id="control-title"><mark class="sel">Control centre</mark></h2>
       <p><code>kaadzos-control</code> is one POSIX-sh helper behind the gear in Waybar, <kbd>Super</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd> and the <strong>Control Centre</strong> desktop entry. It adds no daemon of its own. The main window shows the current state of every row and opens a graphical page per section: the Wi-Fi list with its password prompt, a volume slider, a brightness slider, switches for Bluetooth and night light, a radio list for the power profile and a session page. Every optional command is probed before a row is offered, so a missing tool disables one item instead of breaking the window.</p>
 
       <div class="table-wrap">
@@ -626,7 +626,7 @@ kaadzos-bluetooth status</code></pre>
     </section>
 
     <section id="settings" aria-labelledby="settings-title">
-      <h2 id="settings-title">Settings</h2>
+      <h2 id="settings-title"><mark class="sel">Settings</mark></h2>
       <p><code>kaadzos-settings</code> is the single zenity-backed settings helper behind <kbd>Super</kbd>+<kbd>,</kbd> and the <strong>Settings</strong> desktop entry. It covers appearance (wallpaper, accent colour, night light, dark/light style, interface font, icon theme), input (keyboard layout, touchpad tap), display, network, Bluetooth, sound, power, default browser/file manager and About. Each row probes its command before it is shown. Display prefers <code>nwg-displays</code>, then the base <code>wdisplays</code>, then <code>wlr-randr</code>; Network prefers <code>kaadzos-network</code>, then <code>nm-connection-editor</code>, then <code>nmcli</code>.</p>
 
       <h3 id="settings-storage">Where changes are stored</h3>
@@ -649,7 +649,7 @@ kaadzos-bluetooth status</code></pre>
     </section>
 
     <section id="search" aria-labelledby="search-title">
-      <h2 id="search-title">Search</h2>
+      <h2 id="search-title"><mark class="sel">Search</mark></h2>
       <p><kbd>Super</kbd>+<kbd>D</kbd> runs <code>kaadzos-search</code>. It builds one TAB-separated list from desktop entries, recent files, the 200 newest files under <code>$HOME</code>, a bounded text-content index, settings pages, installed/available packs and a fixed command map, then passes the selected line to <code>fuzzel --dmenu</code>. The index lives in <code>~/.cache/kaadzos/search-content.tsv</code> and is built lazily with <code>ripgrep</code> from at most 2,000 text files (depth 6, 1 MiB per file). When fuzzel returns raw input because nothing matched, the helper makes one bounded <code>rg -F</code> pass and then opens DuckDuckGo Lite in <code>w3m</code> inside foot. <kbd>Super</kbd>+<kbd>Shift</kbd>+<kbd>D</kbd> keeps the plain launcher.</p>
       <p>The same exclusions as the filename scan apply, plus <code>.env</code>, <code>*.pem</code>, <code>*.key</code> and <code>id_rsa*</code>. Set <code>KAADZOS_SEARCH_NO_INDEX=1</code> to skip the content index, <code>KAADZOS_SEARCH_WEB=0</code> to disable the network fallback, or <code>KAADZOS_SEARCH_WEB_URL</code> to override the DuckDuckGo Lite prefix. Queries are URL-encoded with the base <code>python3</code> and never evaluated as shell.</p>
       <aside class="note">
@@ -674,7 +674,7 @@ kaadzos-bluetooth status</code></pre>
     </section>
 
     <section id="packages" aria-labelledby="packages-title">
-      <h2 id="packages-title">Package management</h2>
+      <h2 id="packages-title"><mark class="sel">Package management</mark></h2>
       <p><code>kaadzos-packages</code> is the base front page behind <kbd>Super</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd>, the Waybar package module, the <strong>Packages</strong> desktop entry and the Settings row. It opens Synaptic when the optional <code>admin</code> pack is installed, offers that pack when it is not, refreshes apt indexes, and lists the declarative packs. apt is called through <code>pkexec</code>, or passwordless <code>sudo</code> in the live session; no privileged daemon is added.</p>
 
       <h3 id="packages-install-deb">Local packages</h3>
@@ -687,7 +687,7 @@ kaadzos-bluetooth status</code></pre>
     </section>
 
     <section id="printing" aria-labelledby="printing-title">
-      <h2 id="printing-title">Printing &amp; scanning</h2>
+      <h2 id="printing-title"><mark class="sel">Printing &amp; scanning</mark></h2>
       <p>Printing is not in the base ISO. Install the <code>printing</code> pack to get CUPS, <code>cups-filters</code>, <code>printer-driver-all</code>, <code>system-config-printer</code>, <code>cups-browsed</code>, Avahi/mDNS, <code>sane-utils</code>, <code>sane-airscan</code> and <code>simple-scan</code>. A pack hook enables the services after installation.</p>
 
       <figure class="code">
@@ -701,14 +701,14 @@ simple-scan</code></pre>
     </section>
 
     <section id="hardware" aria-labelledby="hardware-title">
-      <h2 id="hardware-title">Hardware tools</h2>
+      <h2 id="hardware-title"><mark class="sel">Hardware tools</mark></h2>
       <p>The <code>hardware</code> pack collects tools that are useful on some machines but pointless in a minimal base: <code>fwupd</code> with Debian's signed firmware metadata, <code>gnome-firmware</code>, <code>gnome-disk-utility</code>, GParted, <code>nwg-displays</code>, <code>smartmontools</code>, <code>nvme-cli</code>, <code>gsmartcontrol</code>, <code>lm-sensors</code>, <code>testdisk</code> and filesystem tools for NTFS, exFAT, btrfs and XFS.</p>
 
       <p>Display configuration is deliberately here rather than in the base. Wayland output layout is normally handled by Sway and the Settings display row; <code>nwg-displays</code> is available when a graphical editor is useful. Firmware updates, SMART checks and disk repair all require hardware access and are therefore opt-in. <code>ci/test-packs.sh</code> resolves every name in a trixie container and runs the pack hook without building an ISO.</p>
     </section>
 
     <section id="vpn-firewall" aria-labelledby="vpn-firewall-title">
-      <h2 id="vpn-firewall-title">VPN &amp; firewall</h2>
+      <h2 id="vpn-firewall-title"><mark class="sel">VPN &amp; firewall</mark></h2>
       <p>The <code>network</code> pack adds NetworkManager's OpenVPN and OpenConnect plugins, WireGuard tools and <code>network-manager-applet</code>. The base picker already covers ordinary Wi-Fi and <code>nm-connection-editor</code>; the pack adds the tray applet and VPN support. No VPN is configured or started by default.</p>
 
       <p>The <code>security</code> pack adds <code>ufw</code> and its GTK front end <code>gufw</code>. It is also opt-in: enabling a firewall changes network behaviour, so the base image does not do it for you. A typical server-style default is deny incoming and allow outgoing:</p>
@@ -726,14 +726,14 @@ gufw</code></pre>
     </section>
 
     <section id="fonts" aria-labelledby="fonts-title">
-      <h2 id="fonts-title">Fonts</h2>
+      <h2 id="fonts-title"><mark class="sel">Fonts</mark></h2>
       <p>The interface face is <strong>Inter Tight</strong>. Debian's <code>fonts-inter</code> ships Inter and InterDisplay but not the Tight variable family, so the OFL-licensed variable TTFs are vendored into <code>/usr/share/fonts/truetype/kaadzos/</code>. <code>KAADZ_FONT_UI="Inter Tight"</code> is wired through Sway, Waybar, foot, fuzzel, mako, swaylock, GTK/Qt and the Calamares QSS. Terminals use JetBrains Mono and fall back to DejaVu Sans.</p>
 
       <p>Wider language coverage is a pack, not a base dependency. <code>kaadzos add fonts</code> installs <code>fonts-noto-core</code>, <code>fonts-noto-color-emoji</code> and <code>fonts-noto-mono</code>. The website self-hosts the same Inter Tight variable font, and its React Bits licence is recorded in <code>site/src/components/LICENSE.md</code>.</p>
     </section>
 
     <section id="input-methods" aria-labelledby="input-methods-title">
-      <h2 id="input-methods-title">Input methods</h2>
+      <h2 id="input-methods-title"><mark class="sel">Input methods</mark></h2>
       <p>Keyboard layout and touchpad tap-to-click are base Settings rows written through atomic Sway <code>config.d</code> files; they need no extra daemon. Non-Latin text entry is optional. The <code>input</code> pack installs fcitx5, <code>fcitx5-configtool</code>, the GTK and Qt frontends and <code>fcitx5-chinese-addons</code>.</p>
 
       <figure class="code">
@@ -755,7 +755,7 @@ XMODIFIERS=@im=fcitx</code></pre>
     </section>
 
     <section id="opencode" aria-labelledby="opencode-title">
-      <h2 id="opencode-title">OpenCode</h2>
+      <h2 id="opencode-title"><mark class="sel">OpenCode</mark></h2>
       <p>OpenCode is an optional coding agent, not part of the base image. <code>kaadzos add opencode</code> downloads a pinned <code>v2.3.2</code> archive over HTTPS, verifies its SHA-256 before extraction, and installs <code>/usr/local/bin/opencode</code> plus a desktop entry. There is no <code>latest</code> URL, install script, apt repo, key, credential, sudo rule, daemon or auto-start. amd64 and arm64 are the only supported architectures.</p>
 
       <div class="table-wrap">
@@ -777,7 +777,7 @@ XMODIFIERS=@im=fcitx</code></pre>
     </section>
 
     <section id="apt" aria-labelledby="apt-title">
-      <h2 id="apt-title">APT archive</h2>
+      <h2 id="apt-title"><mark class="sel">APT archive</mark></h2>
       <p>The optional signed archive lives at <code>https://iso.kaadzos.pages.dev/apt</code> for suite <code>trixie</code>, component <code>main</code>, architecture <code>amd64</code>. It carries <code>kaadzos-pack-defs</code>, the canonical pack definitions and hooks, so an installed system can receive new packs through <code>apt upgrade</code> instead of a new ISO. It also carries <code>kaadzos-security-updates</code>, which arms automatic Debian security updates on existing 0.5.0 and 0.5.1 installs. It is not a replacement for the Debian archive.</p>
 
       <div class="table-wrap">
@@ -836,7 +836,7 @@ apt-cache policy kaadzos-pack-defs</code></pre>
     </section>
 
     <section id="theming" aria-labelledby="theming-title">
-      <h2 id="theming-title">Theming</h2>
+      <h2 id="theming-title"><mark class="sel">Theming</mark></h2>
       <p><code>theme/palette</code> is the single source of truth. It holds the raw colours, semantic roles, fonts and sizes; <code>theme/generate.sh</code> renders every generated surface from those values. Changing a colour is a one-file edit plus one regeneration.</p>
 
       <ul class="swatches" aria-label="Core palette">
@@ -886,7 +886,7 @@ sh theme/generate.sh</code></pre>
     </section>
 
     <section id="troubleshooting" aria-labelledby="troubleshooting-title">
-      <h2 id="troubleshooting-title">Troubleshooting</h2>
+      <h2 id="troubleshooting-title"><mark class="sel">Troubleshooting</mark></h2>
       <p>Start with the checksum and the firmware entry. Most “broken image” reports turn out to be a truncated download, Secure Boot, or the wrong boot mode.</p>
 
       <div class="table-wrap">
@@ -916,7 +916,7 @@ sh theme/generate.sh</code></pre>
     </section>
 
     <section id="build" aria-labelledby="build-title">
-      <h2 id="build-title">Build the ISO</h2>
+      <h2 id="build-title"><mark class="sel">Build the ISO</mark></h2>
       <p>The canonical build is GitHub Actions, but the same live-build configuration runs locally in Docker or on a Debian trixie host. Budget about 10 GB of disk and five minutes of build time.</p>
 
       <div class="table-wrap">
@@ -957,7 +957,7 @@ bash ci/test-install.sh uefi KaadzOS-trixie-amd64.iso install-results</code></pr
     </section>
 
     <section id="ci" aria-labelledby="ci-title">
-      <h2 id="ci-title">CI &amp; releases</h2>
+      <h2 id="ci-title"><mark class="sel">CI &amp; releases</mark></h2>
       <p>The validation matrix is the release policy. A tag does not ship an image that was built somewhere else; it re-runs the matrix for that exact commit and publishes only after every gate is green.</p>
 
       <div class="table-wrap">
@@ -1002,7 +1002,7 @@ git push origin v0.5.3</code></pre>
     </section>
 
     <section id="layout" aria-labelledby="layout-title">
-      <h2 id="layout-title">Project layout</h2>
+      <h2 id="layout-title"><mark class="sel">Project layout</mark></h2>
       <p>The repository contains the live-build configuration, the theme generator, the pack manager, the installer glue, the website and the CI harness. The interesting files are:</p>
 
       <figure class="code">
@@ -1032,7 +1032,7 @@ docs/                        release notes, hosting and archive notes</code></pr
     </section>
 
     <section id="releases" aria-labelledby="releases-title">
-      <h2 id="releases-title">Release history</h2>
+      <h2 id="releases-title"><mark class="sel">Release history</mark></h2>
       <p>Each release is a tag that re-ran the full matrix. The download link always resolves to the latest published release.</p>
 
       <div class="table-wrap">
@@ -1065,7 +1065,7 @@ docs/                        release notes, hosting and archive notes</code></pr
     </section>
 
     <section id="licence" aria-labelledby="licence-title">
-      <h2 id="licence-title">Licence</h2>
+      <h2 id="licence-title"><mark class="sel">Licence</mark></h2>
       <p>Debian components retain their own licences. The live-build configuration, theme generator, pack manager, installer glue and CI harness in this repository are MIT.</p>
       <p>The website is MIT except for the vendored React Bits components in <code>site/src/components/</code> — <code>GradientASCII</code>, <code>ScrollExpand</code>, <code>FlowingMenu</code>, <code>TechText</code>, <code>GradualBlur</code>, <code>FaultyTerminal</code> and <code>FlexCarousel</code> — which are MIT + Commons Clause (Copyright © 2026 David Haz). The download chapter's waypoint field is hand-authored and MIT-licensed, as is the self-hosted Inter Tight font, which is licensed under the SIL Open Font License. The image ships the same Inter Tight family under the OFL. The full component notice is in <code>site/src/components/LICENSE.md</code>; the font licence is in <code>site/public/fonts/OFL.txt</code> and <code>config/includes.chroot/usr/share/fonts/truetype/kaadzos/OFL.txt</code>.</p>
       <p>KaadzOS is an independent project. Debian is a registered trademark of Software in the Public Interest, Inc.</p>
