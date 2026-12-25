@@ -25,13 +25,14 @@
   <a href="https://github.com/KaadzOS/KaadzOS/actions/workflows/build.yml"><img src="https://github.com/kaadzos/kaadzos/actions/workflows/build.yml/badge.svg" alt="Build ISO"></a>
 </p>
 
----
 
 <p align="center">
   <a href="https://github.com/KaadzOS">Organization</a> &nbsp;·&nbsp;
   <a href="https://github.com/KaadzOS/kaadzos-brand">Brand kit</a> &nbsp;·&nbsp;
   <a href="https://github.com/KaadzOS/kaadzos-archive-keyring">Archive keyring</a>
 </p>
+
+---
 
 ![KaadzOS live session, captured by CI](https://raw.githubusercontent.com/kaadipranav/kaadipranav/refs/heads/main/assets/ef03fa6f-fbc5-43c7-9399-244c25839fb6.png)
 
