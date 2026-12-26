@@ -98,9 +98,27 @@ echo "== apt downloads kaadzos-desktop from the repository =="
 (
   cd "$tmp"
   apt-get download "${apt_opts[@]}" kaadzos-desktop
-  dpkg-deb -f kaadzos-desktop_0.0.1_all.deb Package > downloaded
-  test "$(cat downloaded)" = kaadzos-desktop
-  dpkg-deb -c kaadzos-desktop_0.0.1_all.deb | grep -q "./etc/skel/.config/sway/config"
+  downloaded=$(find "$tmp" -maxdepth 1 -name 'kaadzos-desktop_*.deb' | head -n 1)
+  if [ -z "$downloaded" ]; then
+    echo "::error::apt-get download wrote no kaadzos-desktop .deb"
+    exit 1
+  fi
+  package=$(dpkg-deb -f "$downloaded" Package) || {
+    echo "::error::cannot read $downloaded"
+    exit 1
+  }
+  test "$package" = kaadzos-desktop || {
+    echo "::error::$downloaded reports Package: $package"
+    exit 1
+  }
+  listing=$(dpkg-deb -c "$downloaded") || {
+    echo "::error::dpkg-deb -c failed on $downloaded"
+    exit 1
+  }
+  case $listing in
+    *etc/skel/.config/sway/config*) ;;
+    *) echo "::error::$downloaded does not carry the Sway config"; exit 1 ;;
+  esac
 )
 echo "== gpgv refuses a tampered Release file =="
 cp -R "$tmp/repo" "$tmp/tampered"
