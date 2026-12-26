@@ -131,8 +131,8 @@ the `release` job stays tag-only. Use the dispatch to ship an archive-only
 change between releases (for example `kaadzos-security-updates`).
 
 ```sh
-git tag -a v0.5.3 -m "KaadzOS v0.5.3"
-git push origin v0.5.3
+git tag -a v0.5.4 -m "KaadzOS v0.5.4"
+git push origin v0.5.4
 ```
 
 The `apt-repo` job:

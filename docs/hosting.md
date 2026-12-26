@@ -221,6 +221,13 @@ verification steps are in
 
 ## Current state
 
+- Prepared release: `v0.5.4` is on `main` with the version bump,
+  `docs/release-notes/v0.5.4.md` and the site plate marked prepared with the
+  tag pending. Push tag `v0.5.4` from the prepared commit to run the matrix
+  and publish the ISO, its checksum, `kaadzos-pack-defs` 0.5.4 and
+  `kaadzos-security-updates` 0.5.4. Then replace the pending date, size and
+  SHA-256 fields on the site plate and in `site/docs/index.html` with the
+  published values. `v0.5.3` remains the latest published release until then.
 
 - Pages project `kaadzos` exists in the active account; the site is live at
   https://kaadzos.pages.dev, deployed from `main` by
