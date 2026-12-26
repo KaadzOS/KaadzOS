@@ -550,7 +550,7 @@ apt=git curl wget build-essential make cmake python3 python3-venv nodejs npm neo
       <p>During the copy, Calamares unpacks the squashfs with <code>unsquashfs</code> and <code>rsync</code>, purges live-only packages before generating the initramfs, removes the live NOPASSWD sudo rule and CI configuration, writes the bootloader, and enables <code>greetd</code> for the installed system.</p>
 
       <h3 id="install-first-boot">The installed system</h3>
-      <p>It boots through greetd and tuigreet into the same Sway session. The Install button and the live sudo rule are gone. Secure Boot is supported through Debian's signed shim and GRUB; the live image itself remains unsigned and needs Secure Boot disabled. There is no in-place upgrade between releases: see <a href="#upgrade">Upgrading from an older release</a>.</p>
+      <p>It boots through greetd and tuigreet into the same Sway session. The Install button and the live sudo rule are gone. Secure Boot is supported through Debian's signed shim and GRUB; the live image itself remains unsigned and needs Secure Boot disabled. The base image is not an in-place upgrade, but the desktop is: see <a href="#upgrade">Upgrading from an older release</a>.</p>
 
       <aside class="note">
         <p class="mono">The CI test</p>
@@ -560,21 +560,34 @@ apt=git curl wget build-essential make cmake python3 python3-venv nodejs npm neo
 
     <section id="upgrade" aria-labelledby="upgrade-title">
       <h2 id="upgrade-title"><mark class="sel">Upgrading from an older release</mark></h2>
-      <p>There is no in-place upgrade yet. Every release is installed fresh, and an existing installation stays on its release until you reinstall. Back up your home directory before you do.</p>
+      <p>The base image, the installer, the boot loader and the kernel still need a fresh install: an in-place base upgrade is not supported, because the installer copies the live squashfs to the target and the live-only package purge is tied to the image it came from. Back up your home directory before you install.</p>
 
-      <h3 id="upgrade-what-updates">What does update without a reinstall</h3>
-      <p>The signed APT archive at <code>https://iso.kaadzos.pages.dev/apt</code> carries the pack definitions, so <code>sudo apt update &amp;&amp; sudo apt upgrade</code> gives an installed system the current <code>kaadzos</code> packs. Debian security updates are separate. The 0.5.2 installer adds the <code>trixie-security</code> suite and arms <code>unattended-upgrades</code> for Debian security updates only, with no automatic reboot. The 0.5.0 and 0.5.1 ISOs predate this and do not arm automatic updates, but an existing install can get the same setup from the archive: <code>sudo apt update &amp;&amp; sudo apt install kaadzos-security-updates</code> pulls in <code>unattended-upgrades</code>, installs the same security-only policy and installed-only unit drop-ins, and adds the <code>trixie-security</code> suite when it is missing. See <a href="#apt">APT archive</a>.</p>
+      <h3 id="upgrade-desktop">Getting the desktop update with apt</h3>
+      <p>Since 0.5.4 the signed archive carries the desktop itself, so an installed 0.5.3 system gets the dock, the clock, the shortcut icons, the application menu, the accent colour and the welcome window without an ISO and without a bootloader step. Run these three steps once:</p>
+
+      <figure class="code">
+        <figcaption class="code-head"><span class="mono">shell</span><button class="code-copy mono" type="button">Copy</button></figcaption>
+        <pre><code>sudo apt update
+sudo apt install kaadzos-desktop
+# then log out and back in</code></pre>
+      </figure>
+
+      <p><code>kaadzos-desktop</code> ships the same files as the ISO, from the same <code>config/includes.chroot</code> tree: the generated Sway config, the Waybar bar and bottom dock, the per-user theme output, the wallpaper and fonts, the application menu, <code>kaadzos-accent</code>, <code>kaadzos-welcome</code>, the desktop shortcut client and the desktop entries. Its dependencies pull in the three icon packages (<code>python3-gi</code>, <code>gir1.2-gtk-3.0</code>, <code>gir1.2-gtklayershell-0.1</code>) and the applications the desktop starts. It refreshes an existing account's copies and keeps the previous file as <code>&lt;name&gt;.kaadzos-old</code>; your own overrides in <code>~/.config/sway/config.d/*.conf</code>, <code>~/.config/kaadzos/settings.conf</code> and <code>theme.conf</code> stay as they are. It starts nothing and restarts nothing, so the new desktop appears at the next login, and it changes nothing in a live session.</p>
+
+      <h3 id="upgrade-what-updates">What else updates without a reinstall</h3>
+      <p>The same archive carries the pack definitions, so <code>sudo apt update &amp;&amp; sudo apt upgrade</code> gives an installed system the current <code>kaadzos</code> packs. Debian security updates are separate. The 0.5.2 installer adds the <code>trixie-security</code> suite and arms <code>unattended-upgrades</code> for Debian security updates only, with no automatic reboot. The 0.5.0 and 0.5.1 ISOs predate this and do not arm automatic updates, but an existing install can get the same setup from the archive: <code>sudo apt update &amp;&amp; sudo apt install kaadzos-security-updates</code> pulls in <code>unattended-upgrades</code>, installs the same security-only policy and installed-only unit drop-ins, and adds the <code>trixie-security</code> suite when it is missing. See <a href="#apt">APT archive</a>.</p>
 
       <h3 id="upgrade-what-does-not">What does not</h3>
-      <p>The base image, the generated theme, the installer and the kernel. The installer copies the live squashfs to the target instead of debootstrapping, and the live-only package purge is tied to the image it came from. A partial upgrade path would leave live packages behind, so a supported in-place upgrade is not planned for this release.</p>
+      <p>The base image, the installer, the kernel and the boot loader. <code>kaadzos-desktop</code> never touches grub, the partitions or <code>/etc/kaadzos/installed</code>. A partial upgrade path that replaced the whole base would leave live packages behind, so it is not planned for this release.</p>
 
       <div class="table-wrap">
         <table class="docs-table">
           <thead><tr><th>Change</th><th>How to get it</th></tr></thead>
           <tbody>
+            <tr><td>Desktop and theme (0.5.4 and newer)</td><td><code>sudo apt update &amp;&amp; sudo apt install kaadzos-desktop</code>, then log out and back in</td></tr>
             <tr><td>Pack definitions</td><td><code>sudo apt update &amp;&amp; sudo apt upgrade</code></td></tr>
             <tr><td>Debian security updates</td><td>Applied automatically by <code>unattended-upgrades</code> on 0.5.2 installs, or on 0.5.0 and 0.5.1 installs after <code>sudo apt install kaadzos-security-updates</code>; otherwise run <code>sudo apt update &amp;&amp; sudo apt upgrade</code></td></tr>
-            <tr><td>Base image, theme, installer, kernel</td><td>Download the new ISO and install it</td></tr>
+            <tr><td>Base image, installer, kernel, boot loader</td><td>Download the new ISO and install it</td></tr>
           </tbody>
         </table>
       </div>
@@ -779,7 +792,7 @@ XMODIFIERS=@im=fcitx</code></pre>
 
     <section id="apt" aria-labelledby="apt-title">
       <h2 id="apt-title"><mark class="sel">APT archive</mark></h2>
-      <p>The optional signed archive lives at <code>https://iso.kaadzos.pages.dev/apt</code> for suite <code>trixie</code>, component <code>main</code>, architecture <code>amd64</code>. It carries <code>kaadzos-pack-defs</code>, the canonical pack definitions and hooks, so an installed system can receive new packs through <code>apt upgrade</code> instead of a new ISO. It also carries <code>kaadzos-security-updates</code>, which arms automatic Debian security updates on existing 0.5.0 and 0.5.1 installs. It is not a replacement for the Debian archive.</p>
+      <p>The optional signed archive lives at <code>https://iso.kaadzos.pages.dev/apt</code> for suite <code>trixie</code>, component <code>main</code>, architecture <code>amd64</code>. It carries <code>kaadzos-pack-defs</code>, the canonical pack definitions and hooks, so an installed system can receive new packs through <code>apt upgrade</code> instead of a new ISO. It also carries <code>kaadzos-security-updates</code>, which arms automatic Debian security updates on existing 0.5.0 and 0.5.1 installs, and <code>kaadzos-desktop</code>, the desktop and theme files that an installed 0.5.3 system installs to get the 0.5.4 desktop. It is not a replacement for the Debian archive.</p>
 
       <div class="table-wrap">
         <table class="docs-table">
@@ -972,7 +985,7 @@ bash ci/test-install.sh uefi KaadzOS-trixie-amd64.iso install-results</code></pr
             <tr><td><code>boot-test (uefi)</code></td><td>Image-affecting push</td><td>The exact ISO boots to a working Sway session under GRUB/OVMF.</td></tr>
             <tr><td><code>install-test (bios)</code></td><td>Image-affecting push</td><td>Calamares installs unattended and the installed disk boots without the ISO.</td></tr>
             <tr><td><code>install-test (uefi)</code></td><td>Image-affecting push</td><td>The same, under UEFI, with the live-only state removed.</td></tr>
-            <tr><td><code>apt-repo</code></td><td><code>v*</code> tags, manual dispatch</td><td>Builds and publishes the signed archive (<code>kaadzos-pack-defs</code> and <code>kaadzos-security-updates</code>) to R2.</td></tr>
+            <tr><td><code>apt-repo</code></td><td><code>v*</code> tags, manual dispatch</td><td>Builds and publishes the signed archive (<code>kaadzos-pack-defs</code>, <code>kaadzos-security-updates</code> and <code>kaadzos-desktop</code>) to R2.</td></tr>
             <tr><td><code>release</code></td><td><code>v*</code> tags</td><td>Re-verifies the checksum, signs it, publishes the release assets and mirrors them to R2.</td></tr>
           </tbody>
         </table>
@@ -1058,7 +1071,7 @@ docs/                        release notes, hosting and archive notes</code></pr
       <ul>
         <li>No persistence in the live session; install to disk for a durable system.</li>
         <li>No third-party dock and no file-manager desktop view: the Wayland dock candidates are not in trixie, so the bottom dock and the clock are a second Waybar instance and Waybar stays the supported bar. The three desktop shortcuts are a small GTK 3 + gtk-layer-shell client on the bottom layer, not a view of the home folder.</li>
-        <li>The APT archive carries <code>kaadzos-pack-defs</code> and <code>kaadzos-security-updates</code>, not a replacement Debian archive.</li>
+        <li>The APT archive carries <code>kaadzos-pack-defs</code>, <code>kaadzos-security-updates</code> and <code>kaadzos-desktop</code>, not a replacement Debian archive.</li>
         <li>The live image is unsigned and requires Secure Boot to be off. The installed system supports Secure Boot.</li>
         <li>AMD64 only.</li>
         <li>A full CI run takes roughly 30–50 minutes. The ISO build alone takes about five minutes and needs about 10 GB of disk.</li>

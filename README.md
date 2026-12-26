@@ -181,11 +181,21 @@ Privileged front-page actions validate the package name and pass it as one argv 
 
 ## Upgrading from an older release
 
-There is no in-place upgrade yet. Every release is installed fresh, and an existing installation stays on its release until you reinstall. Back up your home directory before you do.
+The base image, the installer, the boot loader and the kernel still need a fresh install: Ubuntu-style in-place base upgrades are not supported, because the installer copies the live squashfs to the target and the live-only package purge is tied to the image it came from. Back up your home directory before you install.
 
-What does update without a reinstall: the signed APT archive at https://iso.kaadzos.pages.dev/apt carries the pack definitions, so `sudo apt update && sudo apt upgrade` gives an installed system the current `kaadzos` packs. Debian security updates arrive the same way (see below).
+What does update without a reinstall: the signed APT archive at https://iso.kaadzos.pages.dev/apt. It carries the pack definitions, the automatic security-update policy and, since 0.5.4, the desktop itself as `kaadzos-desktop`. Debian security updates arrive the same way (see below).
 
-What does not: the base image, the theme generator output, the installer and the kernel. The installer copies the live squashfs to the target instead of debootstrapping, and the live-only package purge is tied to the image it came from, so a partial upgrade path would leave live packages behind. A supported in-place upgrade is not planned for this release.
+An installed 0.5.3 system gets the 0.5.4 desktop from the archive, with no ISO and no bootloader step:
+
+```sh
+sudo apt update
+sudo apt install kaadzos-desktop
+# then log out and back in
+```
+
+`kaadzos-desktop` ships the same files the ISO ships, copied from the same `config/includes.chroot` tree: the generated Sway config, the Waybar bar and bottom dock, the per-user theme output, the wallpaper and fonts, the application menu, `kaadzos-accent`, `kaadzos-welcome`, the desktop shortcut client and the desktop entries. It depends on the three icon packages (`python3-gi`, `gir1.2-gtk-3.0`, `gir1.2-gtklayershell-0.1`) and on the applications the desktop starts, so apt pulls in anything that is missing. It installs the defaults to `/etc/skel` for new accounts and refreshes an existing account's copies on an installed system, keeping the previous file as `<name>.kaadzos-old`; your overrides in `~/.config/sway/config.d/*.conf`, `~/.config/kaadzos/settings.conf` and `theme.conf` are left alone. It starts no process and restarts no unit, so the new desktop appears at the next login. In a live session it changes nothing.
+
+What does not: the base image, the installer, the kernel and the boot loader. `kaadzos-desktop` never touches grub, the partitions or `/etc/kaadzos/installed`.
 
 ## Updates
 
@@ -227,7 +237,9 @@ it between releases). It carries `kaadzos-pack-defs`, the canonical pack
 definitions and their hooks, so an installed system can receive new packs with
 `apt upgrade` instead of a new ISO; since v0.5.2 it also carries
 `kaadzos-security-updates`, which arms automatic Debian security updates on
-existing 0.5.0 and 0.5.1 installs. The archive is live at
+existing 0.5.0 and 0.5.1 installs; and since v0.5.4 it carries
+`kaadzos-desktop`, the desktop and theme files, so an installed system gets
+the desktop work with plain apt. The archive is live at
 https://iso.kaadzos.pages.dev/apt.
 The base image does not need it: publishing is credential-gated, and the ISO
 only enables the archive when the R2 credentials and signing key exist at build
@@ -319,7 +331,7 @@ ci/test-apt-repo.sh          apt consumes a throwaway signed repository
 | 15 — installer partition clarity (v0.5.3) | done |
 | 16 — desktop (v0.5.4) | prepared · tag pending |
 
-The next release, v0.5.4, is prepared on `main` and awaits its `v0.5.4` tag. It is the desktop release: the wallpaper, boot art and installer art are one plain true-black field; `kaadzos-accent` adds a per-user highlight colour (white, green, yellow, orange or blue); a left click on the empty workspace opens the fuzzel application menu; the top bar gains an **Apps** button; a bottom dock (a second Waybar instance) carries terminal, files, browser, Settings and the Control Centre, with the date and time on its right; Terminal, Files and Browser icons sit on the left of the empty desktop (a small GTK layer-shell client on the bottom layer, so a window covers them); and an installed system shows one welcome window per user. The 0.5.3 ISO predates all of this and the installer partition screen of v0.5.3 is kept. Pushing the tag runs the full matrix, publishes the ISO, `kaadzos-pack-defs` 0.5.4 and `kaadzos-security-updates` 0.5.4, and gives the site release plate its date and SHA-256.
+The next release, v0.5.4, is prepared on `main` and awaits its `v0.5.4` tag. It is the desktop release: the wallpaper, boot art and installer art are one plain true-black field; `kaadzos-accent` adds a per-user highlight colour (white, green, yellow, orange or blue); a left click on the empty workspace opens the fuzzel application menu; the top bar gains an **Apps** button; a bottom dock (a second Waybar instance) carries terminal, files, browser, Settings and the Control Centre, with the date and time on its right; Terminal, Files and Browser icons sit on the left of the empty desktop (a small GTK layer-shell client on the bottom layer, so a window covers them); and an installed system shows one welcome window per user. The 0.5.3 ISO predates all of this and the installer partition screen of v0.5.3 is kept. Pushing the tag runs the full matrix, publishes the ISO, `kaadzos-pack-defs` 0.5.4, `kaadzos-security-updates` 0.5.4 and `kaadzos-desktop` 0.5.4, and gives the site release plate its date and SHA-256. `kaadzos-desktop` is the desktop update channel: an installed 0.5.3 system gets this release's desktop with `sudo apt install kaadzos-desktop` and one logout, with no ISO and no bootloader step.
 
 The latest published release, [v0.5.3](https://github.com/kaadzos/kaadzos/releases/tag/v0.5.3), is the installer clarity release (24 Dec 2026). It fixes the Calamares partition page so the chosen install option, the selected partition row, the current sidebar step and the selected partition bar segment stand out in white on black, with readable white/light-grey labels, separated grey bar fills and clear hover and focus states. It also publishes `kaadzos-security-updates` in the signed APT archive and replaces the landing page scrollbar with a waypoint rail on wide screens; the documentation page gained the same rail in a follow-up commit on `main`. The 0.5.2 ISO predates the partition styling fix. The release ships `KaadzOS-trixie-amd64.iso` (1,474,953,216 bytes, SHA-256 `0515c0ebafc364479015a13a7878c22214c18e4142aaf4907afa77538ccee50a`), its checksum, a signed checksum and the archive keyring as GitHub release assets, and mirrors them to Cloudflare R2 under `releases/v0.5.3/`. Tag run [51524718448](https://github.com/KaadzOS/KaadzOS/actions/runs/51524718448) passed 9/9 jobs. The signed APT archive at https://iso.kaadzos.pages.dev/apt carries `kaadzos-pack-defs` 0.5.3 and `kaadzos-security-updates` 0.5.3.
 

@@ -3,9 +3,11 @@
 KaadzOS has no servers. The optional package archive is a signed APT
 repository built by GitHub Actions and published to Cloudflare R2 under
 `apt/`. It carries KaadzOS-specific packages that should not require a new
-ISO: `kaadzos-pack-defs`, the canonical pack definitions and their hooks, and
+ISO: `kaadzos-pack-defs`, the canonical pack definitions and their hooks;
 `kaadzos-security-updates`, which arms automatic Debian security updates on
-existing 0.5.0 and 0.5.1 installs.
+existing 0.5.0 and 0.5.1 installs; and `kaadzos-desktop`, which carries the
+desktop and theme files so an installed system gets desktop updates with plain
+apt.
 
 The base image does not need the archive. The archive is live at
 https://iso.kaadzos.pages.dev/apt. Publishing is credential-gated: without the
@@ -141,10 +143,13 @@ The `apt-repo` job:
 2. Builds `kaadzos-pack-defs_<version>_all.deb` from the `packs/` tree.
 3. Builds `kaadzos-security-updates_<version>_all.deb` with
    `ci/build-security-updates.sh`.
-4. Runs `ci/build-apt-repo.sh`, which creates the pool, indexes, `Release`,
+4. Builds `kaadzos-desktop_<version>_all.deb` with
+   `ci/build-desktop-package.sh` from `config/includes.chroot`, the same tree
+   the ISO ships.
+5. Runs `ci/build-apt-repo.sh`, which creates the pool, indexes, `Release`,
    `InRelease`, `Release.gpg` and both keyring formats.
-5. Uploads the tree to `s3://$R2_BUCKET/apt/` through the R2 S3 endpoint.
-6. Uploads the repository as an `apt-repository` Actions artifact for
+6. Uploads the tree to `s3://$R2_BUCKET/apt/` through the R2 S3 endpoint.
+7. Uploads the repository as an `apt-repository` Actions artifact for
    inspection.
 
 If any of `CLOUDFLARE_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`,
@@ -201,6 +206,31 @@ so it also overrides a stock Debian `20auto-upgrades`), the
 suite when no APT source has it yet. Removing the package removes that suite
 file it added; the policy and drop-ins are conffiles and follow dpkg rules.
 
+### Existing 0.5.3 and newer installs: the desktop
+
+Since 0.5.4 the archive also carries the desktop. An installed system that
+already uses the archive runs:
+
+```sh
+sudo apt update
+sudo apt install kaadzos-desktop
+```
+
+Then log out and back in. `kaadzos-desktop` ships the same files as the ISO,
+from the same `config/includes.chroot` tree: the generated Sway config, the
+Waybar bar and dock, the per-user theme output, the wallpaper and fonts, the
+menu, `kaadzos-accent`, `kaadzos-welcome`, the desktop shortcut client and the
+desktop entries. It depends on `python3-gi`, `gir1.2-gtk-3.0`,
+`gir1.2-gtklayershell-0.1` and the applications the desktop starts.
+
+The defaults go to `/etc/skel` for new accounts. The postinst refreshes an
+existing account's copies on an installed system and keeps the previous file as
+`<name>.kaadzos-old`; `~/.config/sway/config.d/*.conf`,
+`~/.config/kaadzos/settings.conf` and `theme.conf` are left alone, so overrides
+and the accent choice survive. The script starts no process, restarts no unit
+and does nothing when `/etc/kaadzos/installed` is absent, so a live session is
+never changed. It never touches grub, the partitions or the bootloader.
+
 When the image is built with `APT_GPG_PRIVATE_KEY`, the R2 credentials and
 `R2_PUBLIC_URL` set and the archive is already published, the ISO ships the
 keyring and source, so no manual step is needed on systems installed from that
@@ -244,11 +274,15 @@ sha256sum --check KaadzOS-trixie-amd64.iso.sha256
 
 `ci/test-apt-repo.sh` generates an ephemeral signing key, builds a throwaway
 `kaadzos-hello` package and a signed repository, then makes apt install from
-it inside the `debian:trixie` container. It also checks that `gpgv` rejects a
-tampered `Release` file. `ci/test-security-updates.sh` builds the real
+it inside the `debian:trixie` container, together with the real
+`kaadzos-desktop` package. It also checks that `gpgv` rejects a tampered
+`Release` file. `ci/test-security-updates.sh` builds the real
 `kaadzos-security-updates` package and checks its metadata, conffiles and
-postinst/postrm behaviour in a fake root. The `repo-test` CI job runs both on
-every push that touches the build inputs.
+postinst/postrm behaviour in a fake root. `ci/test-desktop-package.sh` builds
+`kaadzos-desktop`, compares every shipped file with `config/includes.chroot`,
+and checks its dependencies, conffiles, the live-session no-op and the
+per-account refresh. The `repo-test` CI job runs all three on every push that
+touches the build inputs.
 
 To run it locally in a container:
 
@@ -256,7 +290,8 @@ To run it locally in a container:
 docker run --rm -v "$PWD:/src" -w /src debian:trixie sh -c '
   apt-get update &&
   apt-get install -y --no-install-recommends dpkg-dev apt-utils gnupg gpgv gzip xz-utils &&
-  bash ci/test-apt-repo.sh && bash ci/test-security-updates.sh
+  bash ci/test-apt-repo.sh && bash ci/test-security-updates.sh &&
+  bash ci/test-desktop-package.sh
 '
 ```
 
