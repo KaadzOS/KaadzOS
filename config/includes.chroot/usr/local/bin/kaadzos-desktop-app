@@ -1,17 +1,21 @@
 #!/bin/sh
-# KaadzOS desktop elements: the dock, the clock and the shortcuts. The drawing
-# lives in a GTK 3 + gtk-layer-shell helper (usr/local/libexec/kaadzos) because
-# Sway provides no dock and no desktop icons. This wrapper starts, stops and
-# restarts that process, and reports a missing dependency instead of failing in
-# the Sway config.
+# KaadzOS desktop shortcuts: the Terminal, Files and Browser icons. The drawing
+# lives in a GTK 3 + gtk-layer-shell client (usr/local/libexec/kaadzos) because
+# Sway provides no desktop icons. This wrapper starts, stops and restarts that
+# process, and reports a missing dependency instead of failing in the Sway
+# config. The client draws on the bottom layer and reserves no space, so it
+# never covers a window and the wallpaper click keeps the application menu.
 set -eu
 
 have() {
   command -v "$1" >/dev/null 2>&1
 }
 
-app=${KAADZOS_DESKTOP_APP:-/usr/local/libexec/kaadzos/desktop-app.py}
-log=${TMPDIR:-/tmp}/kaadzos-desktop-app.log
+app=${KAADZOS_DESKTOP_APP:-/usr/local/libexec/kaadzos/desktop-icons.py}
+log=${TMPDIR:-/tmp}/kaadzos-desktop-icons.log
+# Match only the client process itself: a shell whose command line happens to
+# name the file (an editor, a log viewer) must not count as running.
+pattern='^[^ ]*python[^ ]* [^ ]*kaadzos/desktop-icons\.py$'
 
 ready() {
   [ -r "$app" ] || return 1
@@ -22,7 +26,7 @@ ready() {
 
 running() {
   have pgrep || return 1
-  pgrep -f 'kaadzos/desktop-app\.py' >/dev/null 2>&1
+  pgrep -f "$pattern" >/dev/null 2>&1
 }
 
 start() {
@@ -44,7 +48,7 @@ stop() {
   if ! have pkill; then
     return 0
   fi
-  pkill -f 'kaadzos/desktop-app\.py' >/dev/null 2>&1 || true
+  pkill -f "$pattern" >/dev/null 2>&1 || true
 }
 
 usage() {

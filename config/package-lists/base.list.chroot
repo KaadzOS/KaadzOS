@@ -62,6 +62,13 @@ upower
 power-profiles-daemon
 wlsunset
 zenity
+# Desktop shortcut icons: Terminal, Files and Browser on the empty desktop.
+# python3 is already in the base for Calamares. gtk-layer-shell is the Wayland
+# protocol Sway implements; without its typelib the icon client has no window
+# and exits, so all three packages are explicit.
+python3-gi
+gir1.2-gtk-3.0
+gir1.2-gtklayershell-0.1
 # The bottom dock and the desktop clock are a second Waybar instance, so they
 # add no package: waybar, foot, thunar, epiphany-browser and the two helpers are
 # already in this list.

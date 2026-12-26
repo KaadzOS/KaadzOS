@@ -232,6 +232,11 @@ apply_live() {
         >/tmp/waybar-dock.log 2>&1 &
     fi
   fi
+  # The desktop shortcut icons read the accent when they start, so a restart
+  # shows the new hover colour at once.
+  if have kaadzos-desktop-app; then
+    kaadzos-desktop-app restart >/dev/null 2>&1 || true
+  fi
 }
 
 apply() {

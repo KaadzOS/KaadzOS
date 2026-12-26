@@ -239,6 +239,22 @@ else
   printf 'KAADZOS_DESKTOP_DOCK_MISSING\n' > "$serial"
 fi
 
+# The desktop shortcuts are a small GTK layer-shell client. Poll it briefly so
+# a slow first map does not report a missing desktop, and keep the check
+# bounded so a client that fails to start cannot hold the diagnostics open.
+icons_attempt=0
+while [ "$icons_attempt" -lt 5 ] \
+      && ! pgrep -f '^[^ ]*python[^ ]* [^ ]*kaadzos/desktop-icons\.py$' >/dev/null 2>&1; do
+  icons_attempt=$((icons_attempt + 1))
+  sleep 1
+done
+if pgrep -f '^[^ ]*python[^ ]* [^ ]*kaadzos/desktop-icons\.py$' >/dev/null 2>&1 \
+   && [ -r /usr/local/libexec/kaadzos/desktop-icons.py ]; then
+  printf 'KAADZOS_DESKTOP_ICONS_OK\n' > "$serial"
+else
+  printf 'KAADZOS_DESKTOP_ICONS_MISSING\n' > "$serial"
+fi
+
 # The portal service is D-Bus activated. Ping the well-known name so the check
 # proves both the service files and the activation environment (Wayland plus
 # the desktop name), not just that the packages are installed. Bound it so a
@@ -256,9 +272,9 @@ fi
 launcher_home=${HOME:-/root}
 launcher_missing=''
 for launcher_bin in kaadzos kaadzos-accent kaadzos-control kaadzos-desktop \
-                    kaadzos-file-action kaadzos-network kaadzos-opencode \
-                    kaadzos-packages kaadzos-search kaadzos-settings \
-                    kaadzos-sway-session kaadzos-welcome; do
+                    kaadzos-desktop-app kaadzos-file-action kaadzos-network \
+                    kaadzos-opencode kaadzos-packages kaadzos-search \
+                    kaadzos-settings kaadzos-sway-session kaadzos-welcome; do
   command -v "$launcher_bin" >/dev/null 2>&1 \
     || launcher_missing="$launcher_missing $launcher_bin"
 done
