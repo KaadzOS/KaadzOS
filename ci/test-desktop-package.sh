@@ -3,6 +3,10 @@
 # Runs in the repo-test container as root; nothing is installed system-wide.
 set -euo pipefail
 
+# CI logs need a token; a check-run annotation is public, so report the failing
+# line there as well.
+trap 'rc=$?; echo "::error::ci/test-desktop-package.sh failed at line $LINENO (exit $rc)"' ERR
+
 root=$(cd "$(dirname "$0")/.." && pwd)
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT

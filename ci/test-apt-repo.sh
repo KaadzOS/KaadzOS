@@ -7,6 +7,10 @@
 # into the container and discarded with it.
 set -euo pipefail
 
+# CI logs need a token; a check-run annotation is public, so report the failing
+# line there as well.
+trap 'rc=$?; echo "::error::ci/test-apt-repo.sh failed at line $LINENO (exit $rc)"' ERR
+
 root=$(cd "$(dirname "$0")/.." && pwd)
 tmp=$(mktemp -d)
 trap 'gpgconf --kill all 2>/dev/null || true; rm -rf "$tmp"' EXIT
