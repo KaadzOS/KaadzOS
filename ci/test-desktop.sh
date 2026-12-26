@@ -524,6 +524,8 @@ cmp -s "$cal_brand/slide-install.png" "$installer_shots/installer-slide.png" \
 # that opens the same fuzzel menu.
 dock_json="$root/config/includes.chroot/etc/skel/.config/waybar/dock.json"
 dock_css="$root/config/includes.chroot/etc/skel/.config/waybar/dock.css"
+icons_wrapper="$root/config/includes.chroot/usr/local/bin/kaadzos-desktop-app"
+icons_py="$root/config/includes.chroot/usr/local/libexec/kaadzos/desktop-icons.py"
 welcome="$root/config/includes.chroot/usr/local/bin/kaadzos-welcome"
 [ -x "$welcome" ] || fail "$welcome is not executable"
 dash -n "$welcome" || fail "kaadzos-welcome does not parse as POSIX sh"
@@ -615,8 +617,50 @@ for marker in KAADZOS_DESKTOP_DOCK_OK KAADZOS_DESKTOP_DOCK_MISSING; do
   grep -q "$marker" "$root/ci/test-install.sh" \
     || fail "the installed boot gate must handle $marker"
 done
-if grep -q 'gtklayershell' "$packages"; then
-  fail "the dock needs no GTK layer-shell package"
+
+# Desktop shortcut icons: a small GTK 3 + gtk-layer-shell client on the bottom
+# layer. It must reserve no space and keep input to its tiles, so a window
+# covers it and the wallpaper click still opens the menu.
+[ -x "$icons_wrapper" ] || fail "$icons_wrapper is not executable"
+dash -n "$icons_wrapper" || fail "kaadzos-desktop-app does not parse as POSIX sh"
+[ -r "$icons_py" ] || fail "$icons_py is missing"
+python3 - "$icons_py" <<'PY' || fail "desktop-icons.py does not parse as Python"
+import ast, sys
+with open(sys.argv[1], encoding="utf-8") as handle:
+    ast.parse(handle.read(), sys.argv[1])
+PY
+for needle in 'GtkLayerShell.Layer.BOTTOM' 'Edge.LEFT' 'Edge.TOP' \
+              'KeyboardMode.NONE' '"kaadzos-desktop-icons"' \
+              '("foot",)' '("thunar",)' '("epiphany",)' \
+              'kaadzos/theme.conf'; do
+  grep -Fq -- "$needle" "$icons_py" || fail "desktop-icons.py is missing: $needle"
+done
+if grep -Fq 'auto_exclusive_zone' "$icons_py"; then
+  fail "the desktop icons must reserve no space"
+fi
+if grep -Fq 'GtkLayerShell.Layer.TOP' "$icons_py"; then
+  fail "the desktop icons must stay on the bottom layer"
+fi
+for package in python3-gi gir1.2-gtk-3.0 gir1.2-gtklayershell-0.1; do
+  grep -qx -- "$package" "$packages" \
+    || fail "base.list.chroot is missing: $package"
+done
+count=$(grep -c '^exec /usr/local/bin/kaadzos-desktop-app$' "$sway" || true)
+[ "$count" -eq 1 ] || fail "Sway config needs exactly one desktop-icons autostart"
+grep -Fqx 'exec /usr/local/bin/kaadzos-desktop-app' "$root/theme/generate.sh" \
+  || fail "theme/generate.sh does not generate the desktop-icons autostart"
+for marker in KAADZOS_DESKTOP_ICONS_OK KAADZOS_DESKTOP_ICONS_MISSING; do
+  grep -q "$marker" "$session_ready" \
+    || fail "kaadzos-session-ready must emit $marker"
+  grep -q "$marker" "$root/ci/test-boot.sh" \
+    || fail "the live boot gate must handle $marker"
+  grep -q "$marker" "$root/ci/test-install.sh" \
+    || fail "the installed boot gate must handle $marker"
+done
+if grep -q 'kaadzos-desktop-app restart' "$accent"; then
+  :
+else
+  fail "kaadzos-accent must restart the desktop icons"
 fi
 
 [ "$failed" -eq 0 ] || exit 1
