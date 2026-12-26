@@ -1,0 +1,170 @@
+#!/usr/bin/env bash
+# Build and inspect kaadzos-desktop without credentials or a network.
+# Runs in the repo-test container as root; nothing is installed system-wide.
+set -euo pipefail
+
+root=$(cd "$(dirname "$0")/.." && pwd)
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+
+fail() {
+  echo "error: $*" >&2
+  exit 1
+}
+
+echo "== build the package =="
+bash "$root/ci/build-desktop-package.sh" 0.5.4 "$tmp/debs"
+deb="$tmp/debs/kaadzos-desktop_0.5.4_all.deb"
+test -f "$deb" || fail "the .deb was not built"
+
+echo "== check the control metadata =="
+test "$(dpkg-deb -f "$deb" Package)" = kaadzos-desktop
+test "$(dpkg-deb -f "$deb" Version)" = 0.5.4
+test "$(dpkg-deb -f "$deb" Architecture)" = all
+depends=$(dpkg-deb -f "$deb" Depends)
+for dep in python3-gi gir1.2-gtk-3.0 gir1.2-gtklayershell-0.1 \
+           sway waybar foot fuzzel thunar epiphany-browser zenity mako-notifier; do
+  case ", $depends," in
+    *", $dep,"*) ;;
+    *) fail "the package must depend on $dep (Depends: $depends)" ;;
+  esac
+done
+
+echo "== every shipped file matches config/includes.chroot =="
+dpkg-deb -x "$deb" "$tmp/root"
+count=0
+while IFS= read -r path; do
+  src="$root/config/includes.chroot$path"
+  [ -f "$src" ] || fail "$path is not in config/includes.chroot"
+  cmp "$src" "$tmp/root$path" || fail "$path differs from the image copy"
+  count=$((count + 1))
+done < <(cd "$tmp/root" && find . -type f | sed 's/^\.//' | sort)
+[ "$count" -ge 30 ] || fail "only $count files were shipped; the list looks short"
+
+echo "== the desktop pieces are present =="
+for path in \
+  /etc/skel/.config/sway/config \
+  /etc/skel/.config/waybar/config \
+  /etc/skel/.config/waybar/dock.json \
+  /etc/skel/.config/waybar/dock.css \
+  /usr/share/applications/kaadzos-settings.desktop \
+  /usr/local/bin/kaadzos-desktop \
+  /usr/local/bin/kaadzos-accent \
+  /usr/local/bin/kaadzos-welcome \
+  /usr/local/bin/kaadzos-desktop-app \
+  /usr/local/libexec/kaadzos/desktop-icons.py \
+  /usr/share/backgrounds/kaadzos/wallpaper.png; do
+  [ -f "$tmp/root$path" ] || fail "$path is missing"
+done
+test -x "$tmp/root/usr/local/bin/kaadzos-desktop-app" \
+  || fail "the icon wrapper must be executable"
+test -x "$tmp/root/usr/local/libexec/kaadzos/desktop-icons.py" \
+  || fail "the icon client must be executable"
+
+echo "== live-only files stay out =="
+for path in \
+  /usr/share/applications/kaadzos-install.desktop \
+  /etc/calamares/settings.conf \
+  /etc/skel/.profile; do
+  test ! -e "$tmp/root$path" || fail "$path must not ship in this package"
+done
+
+echo "== the Sway config keeps the desktop autostart =="
+sway="$tmp/root/etc/skel/.config/sway/config"
+grep -q '^exec /usr/local/bin/kaadzos-desktop-app$' "$sway" \
+  || fail "the Sway config must start the desktop icons"
+grep -q '^exec /usr/local/bin/kaadzos-desktop watch$' "$sway" \
+  || fail "the Sway config must start the desktop-click watcher"
+grep -q 'dock.json' "$sway" || fail "the Sway config must start the dock"
+
+echo "== conffiles: the /etc files only =="
+conffiles=$(dpkg-deb -I "$deb" conffiles | sort)
+expected=$(printf '%s\n' \
+  /etc/fonts/local.conf \
+  /etc/gtk-3.0/settings.ini \
+  /etc/gtk-4.0/settings.ini \
+  /etc/qt6ct/colors/KaadzAMOLED.conf \
+  /etc/xdg/xdg-desktop-portal/portals.conf | sort)
+test "$conffiles" = "$expected" || {
+  echo "got: $conffiles" >&2
+  fail "the conffile list is wrong"
+}
+if printf '%s\n' "$conffiles" | grep -q '^/etc/skel/'; then
+  fail "the /etc/skel defaults must not be conffiles"
+fi
+
+echo "== extract the maintainer script =="
+dpkg-deb -e "$deb" "$tmp/ctl"
+
+# A fake installed root: the marker, passwd with two accounts, and old copies
+# of the generated files.
+make_root() {
+  fake=$1
+  rm -rf "$fake"
+  mkdir -p "$fake/etc/kaadzos" "$fake/etc/skel" "$fake/home/kaadz/.config/sway"
+  cp -R "$tmp/root/etc/skel/." "$fake/etc/skel/"
+  printf 'root:x:0:0:root:/root:/bin/sh\nkaadz:x:1000:1000:Kaadz:/home/kaadz:/bin/sh\n' \
+    > "$fake/etc/passwd"
+}
+
+echo "== postinst does nothing in a live session =="
+make_root "$tmp/live"
+printf 'set $mod Mod4\n# an old copy\n' > "$tmp/old-sway"
+cp "$tmp/old-sway" "$tmp/live/home/kaadz/.config/sway/config"
+KAADZOS_ROOT="$tmp/live" sh "$tmp/ctl/postinst" configure
+cmp -s "$tmp/live/home/kaadz/.config/sway/config" "$tmp/old-sway" \
+  || fail "the live session home must stay untouched"
+test ! -e "$tmp/live/etc/kaadzos/installed" \
+  || fail "postinst must not create the installed marker"
+
+echo "== postinst refreshes an installed account =="
+make_root "$tmp/sys"
+: > "$tmp/sys/etc/kaadzos/installed"
+cp "$tmp/old-sway" "$tmp/sys/home/kaadz/.config/sway/config"
+# Two accounts: the second one is a system user and keeps its home.
+printf 'sshd:x:110:65534:sshd:/home/kaadz:/usr/sbin/nologin\n' \
+  >> "$tmp/sys/etc/passwd"
+out=$(KAADZOS_ROOT="$tmp/sys" sh "$tmp/ctl/postinst" configure)
+printf '%s\n' "$out" | grep -q 'log out and back in' \
+  || fail "postinst must tell the user to log out"
+
+sway_user=$tmp/sys/home/kaadz/.config/sway/config
+cmp -s "$sway_user" "$tmp/root/etc/skel/.config/sway/config" \
+  || fail "the user's Sway config was not refreshed"
+cmp -s "$sway_user.kaadzos-old" "$tmp/old-sway" \
+  || fail "the previous Sway config was not kept"
+cmp -s "$tmp/sys/home/kaadz/.config/waybar/dock.json" \
+  "$tmp/root/etc/skel/.config/waybar/dock.json" \
+  || fail "the dock config was not added"
+if [ "$(id -u)" = 0 ]; then
+  test "$(stat -c %u "$sway_user")" = 1000 \
+    || fail "the refreshed file must belong to the account"
+fi
+
+echo "== a second run changes nothing =="
+first=$(cat "$sway_user")
+out=$(KAADZOS_ROOT="$tmp/sys" sh "$tmp/ctl/postinst" configure)
+test "$first" = "$(cat "$sway_user")"
+if printf '%s\n' "$out" | grep -q 'log out and back in'; then
+  fail "an unchanged second run must not ask for a logout"
+fi
+
+echo "== user choices survive the refresh =="
+mkdir -p "$tmp/sys/home/kaadz/.config/kaadzos" \
+  "$tmp/sys/home/kaadz/.config/sway/config.d"
+printf 'accent=blue\n' > "$tmp/sys/home/kaadz/.config/kaadzos/theme.conf"
+printf 'output * bg #000000 solid_color\n' \
+  > "$tmp/sys/home/kaadz/.config/sway/config.d/30-wallpaper.conf"
+KAADZOS_ROOT="$tmp/sys" sh "$tmp/ctl/postinst" configure >/dev/null
+test "$(cat "$tmp/sys/home/kaadz/.config/kaadzos/theme.conf")" = accent=blue \
+  || fail "theme.conf must survive"
+test -f "$tmp/sys/home/kaadz/.config/sway/config.d/30-wallpaper.conf" \
+  || fail "config.d overrides must survive"
+
+echo "== postinst never starts a process =="
+if grep -Eq 'systemctl (start|restart|reload)|pkill|kaadzos-desktop-app|waybar ' \
+    "$tmp/ctl/postinst"; then
+  fail "postinst must not start or restart anything"
+fi
+
+echo "== desktop package test passed =="

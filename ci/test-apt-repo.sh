@@ -42,6 +42,10 @@ printf 'hello from the KaadzOS test archive\n' > "$pkg/usr/share/kaadzos/hello"
 dpkg-deb --build --root-owner-group "$pkg" \
   "$tmp/debs/kaadzos-hello_0.0.1_all.deb"
 
+# The real desktop package goes into the same archive, so the pipeline that
+# ships it is exercised end to end.
+bash "$root/ci/build-desktop-package.sh" 0.0.1 "$tmp/debs"
+
 echo "== build and sign the repository =="
 GPG_KEY_ID="$key_id" \
 APT_BASE_URL="https://example.invalid/apt" \
@@ -54,6 +58,9 @@ test -f "$tmp/repo/kaadzos-archive-keyring.gpg"
 test -f "$tmp/repo/kaadzos.sources"
 grep -q '^Package: kaadzos-hello$' \
   "$tmp/repo/dists/trixie/main/binary-amd64/Packages"
+grep -q '^Package: kaadzos-desktop$' \
+  "$tmp/repo/dists/trixie/main/binary-amd64/Packages" \
+  || { echo "error: kaadzos-desktop is not in the index" >&2; exit 1; }
 grep -q '^URIs: https://example.invalid/apt$' "$tmp/repo/kaadzos.sources"
 
 echo "== verify the InRelease signature directly =="
@@ -80,6 +87,17 @@ DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
 test -f /usr/share/kaadzos/hello
 grep -q 'hello from the KaadzOS test archive' /usr/share/kaadzos/hello
 
+# Download the desktop package through apt from the same signed archive. It is
+# not installed here: its Depends come from the Debian archive, which this
+# container does not index.
+echo "== apt downloads kaadzos-desktop from the repository =="
+(
+  cd "$tmp"
+  apt-get download "${apt_opts[@]}" kaadzos-desktop
+  dpkg-deb -f kaadzos-desktop_0.0.1_all.deb Package > downloaded
+  test "$(cat downloaded)" = kaadzos-desktop
+  dpkg-deb -c kaadzos-desktop_0.0.1_all.deb | grep -q "./etc/skel/.config/sway/config"
+)
 echo "== gpgv refuses a tampered Release file =="
 cp -R "$tmp/repo" "$tmp/tampered"
 printf '\n' >> "$tmp/tampered/dists/trixie/Release"

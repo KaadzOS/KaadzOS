@@ -235,6 +235,9 @@ jobs:
       - name: Build and test kaadzos-security-updates
         run: bash ci/test-security-updates.sh
 
+      - name: Build and test kaadzos-desktop
+        run: bash ci/test-desktop-package.sh
+
   boot-test:
     needs: build
     runs-on: ubuntu-latest
@@ -448,6 +451,11 @@ jobs:
         if: steps.gate.outputs.enabled == '1'
         run: |
           bash ci/build-security-updates.sh "${{ steps.version.outputs.version }}" build/debs
+
+      - name: Build kaadzos-desktop
+        if: steps.gate.outputs.enabled == '1'
+        run: |
+          bash ci/build-desktop-package.sh "${{ steps.version.outputs.version }}" build/debs
 
       - name: Build signed APT repository
         if: steps.gate.outputs.enabled == '1'
