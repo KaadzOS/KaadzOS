@@ -103,6 +103,14 @@ wait_for() {
 }
 
 expect() {
+  i=0
+  while [ "$i" -lt 40 ]; do
+    if grep -Fqx -- "$1" "$log"; then
+      return 0
+    fi
+    sleep 0.05
+    i=$((i + 1))
+  done
   grep -Fqx -- "$1" "$log" || {
     fail "expected command: $1"
     sed 's/^/  got: /' "$log" >&2
