@@ -35,6 +35,14 @@ missing() {
   error "KaadzOS" "$1 is not installed." || true
 }
 
+osd() {
+  # The popup is a session decoration: a missing helper or display is not an
+  # action failure. Keep it bounded so a broken daemon cannot hold a key.
+  if have kaadzos-osd; then
+    timeout 2 kaadzos-osd "$1" "$2" >/dev/null 2>&1 || true
+  fi
+}
+
 open_page() {
   # The window is the only page renderer. Without python3-gi or a session the
   # helper says so and exits cleanly instead of drawing a dialog.
@@ -242,6 +250,7 @@ volume() {
     down) wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%- ;;
     *) return 0 ;;
   esac || notify -u critical "Audio" "Could not change the volume."
+  osd volume "$(audio_percent 2>/dev/null || printf 0)"
 }
 
 volume_set() {
@@ -258,6 +267,7 @@ volume_set() {
       ;;
   esac
   if wpctl set-volume @DEFAULT_AUDIO_SINK@ "$value%" >/dev/null 2>&1; then
+    osd volume "$value"
     return 0
   fi
   error "Volume" "Could not change the volume."
@@ -269,6 +279,7 @@ brightness() {
     return 0
   fi
   if brightnessctl set "5%$1" >/dev/null 2>&1; then
+    osd brightness "$(brightness_percent 2>/dev/null || printf 0)"
     return 0
   fi
   notify -u critical "Display" "Could not change the backlight."
@@ -288,6 +299,7 @@ brightness_set() {
       ;;
   esac
   if brightnessctl set "$value%" >/dev/null 2>&1; then
+    osd brightness "$value"
     return 0
   fi
   error "Brightness" "Could not change the backlight."
@@ -472,6 +484,9 @@ recording() {
 }
 
 session_lock() {
+  if have kaadzos-lock; then
+    exec kaadzos-lock
+  fi
   if have swaylock; then
     exec swaylock -f
   fi

@@ -1,24 +1,26 @@
 #!/usr/bin/env python3
-"""KaadzOS desktop shortcuts: Terminal, Files and Browser on the desktop.
+"""KaadzOS desktop layer: shortcut icons and the centered analog clock.
 
-Sway draws no desktop icons. This small GTK 3 + gtk-layer-shell client puts
-three shortcut tiles on the left of the desktop, on the bottom layer, so an
-open window always draws over them and they can never cover a window. It
-reserves no space (there is no exclusive zone) and only its tiles take pointer
-input, so a click on the wallpaper still reaches the Sway pointer binding that
-opens the application menu (`kaadzos-desktop menu`).
+Sway draws no desktop icons and no clock. This small GTK 3 + gtk-layer-shell
+client draws both on the desktop:
 
-A click on a tile starts its application. Sway does not trigger the desktop
-pointer binding for a click on a layer surface, so an icon click never opens
-the menu at the same time.
+* Terminal, Files and Browser as fixed shortcut tiles on the left.
+* A thin analog clock in the middle, with a small lowercase date below it.
 
-Colours come from theme/palette: a true-black desktop with white glyphs, and
-the accent the user chose in ~/.config/kaadzos/theme.conf for hover. The
-`kaadzos-desktop-app restart` call in kaadzos-accent reloads it after a change.
+Both windows are on the bottom layer, so an open window always draws over
+them. The icon window only covers its tile column, and the clock window sets
+an empty input region, so neither window takes a click away from the desktop.
 
-The GTK import stays inside main(), so the colour, shortcut and CSS helpers
-can be tested without a display.
+Colours come from theme/palette: a true-black desktop, white hour marks, white
+date text, and the accent the user chose in ~/.config/kaadzos/theme.conf for
+the three hands and the center dot. `kaadzos-accent` restarts this client, so
+the new colour appears at once.
+
+The GTK and cairo imports stay inside main(), so the colour, shortcut, clock
+angle and CSS helpers can be tested without a display.
 """
+import datetime
+import math
 import os
 import re
 import subprocess
@@ -33,6 +35,8 @@ ACCENTS = {
     "blue": "#3b82f6",
 }
 ACCENT_RE = re.compile(r"^#[0-9a-fA-F]{6}$")
+
+CLOCK_DIAMETER = 236
 
 # title, Font Awesome glyph, command
 SHORTCUTS = (
@@ -90,7 +94,78 @@ button:active {
     border-color: %(accent)s;
     background-color: #0a0a0a;
 }
+#kaadzos-clock {
+    background-color: transparent;
+    font-family: "Inter Tight", "DejaVu Sans";
+}
+#clock-date {
+    color: #b3b3b3;
+    font-family: "Inter Tight", "DejaVu Sans";
+    font-size: 12px;
+    letter-spacing: 0.10em;
+}
 """ % {"accent": accent}
+
+
+def clock_angles(now):
+    """Return (hour, minute, second) radians from 12 o'clock, clockwise."""
+    seconds = now.second + now.microsecond / 1000000.0
+    minutes = now.minute + seconds / 60.0
+    hours = (now.hour % 12) + minutes / 60.0
+    return (
+        hours * math.pi / 6.0,
+        minutes * math.pi / 30.0,
+        seconds * math.pi / 30.0,
+    )
+
+
+def draw_clock(cr, size, accent, now):
+    """Draw the clock face and hands on a cairo context."""
+    import cairo
+
+    # The window is transparent, so clear the previous frame first.
+    cr.save()
+    cr.set_operator(cairo.OPERATOR_CLEAR)
+    cr.paint()
+    cr.restore()
+
+    if not ACCENT_RE.match(accent or ""):
+        accent = ACCENTS["white"]
+    accent_rgb = tuple(int(accent[i:i + 2], 16) / 255.0
+                       for i in (1, 3, 5))
+    centre = size / 2.0
+    radius = size * 0.44
+
+    cr.set_line_cap(cairo.LINE_CAP_ROUND)
+    cr.set_source_rgba(1.0, 1.0, 1.0, 0.82)
+    cr.set_line_width(1.4)
+    for index in range(12):
+        angle = index * math.pi / 6.0
+        inner = radius * (0.80 if index % 3 == 0 else 0.86)
+        outer = radius * 0.96
+        cr.move_to(centre + math.sin(angle) * inner,
+                   centre - math.cos(angle) * inner)
+        cr.line_to(centre + math.sin(angle) * outer,
+                   centre - math.cos(angle) * outer)
+        cr.stroke()
+
+    hour_angle, minute_angle, second_angle = clock_angles(now)
+    hands = (
+        (hour_angle, 0.48, 2.4),
+        (minute_angle, 0.70, 1.7),
+        (second_angle, 0.78, 1.0),
+    )
+    cr.set_source_rgb(*accent_rgb)
+    for angle, length, width in hands:
+        cr.set_line_width(width)
+        cr.move_to(centre, centre)
+        cr.line_to(centre + math.sin(angle) * radius * length,
+                   centre - math.cos(angle) * radius * length)
+        cr.stroke()
+
+    cr.set_source_rgb(*accent_rgb)
+    cr.arc(centre, centre, 3.2, 0, 2 * math.pi)
+    cr.fill()
 
 
 def launch(argv):
@@ -102,52 +177,46 @@ def launch(argv):
               file=sys.stderr)
 
 
-def main():
-    try:
-        import gi
-        gi.require_version("Gtk", "3.0")
-        gi.require_version("GtkLayerShell", "0.1")
-        from gi.repository import Gdk, Gtk, GtkLayerShell
-    except (ImportError, ValueError) as exc:
-        print("kaadzos desktop: GTK 3 with gtk-layer-shell is missing: %s" % exc,
-              file=sys.stderr)
-        return 1
-
-    if not os.environ.get("WAYLAND_DISPLAY"):
-        print("kaadzos desktop: no Wayland display, nothing to draw.",
-              file=sys.stderr)
-        return 0
-
-    provider = Gtk.CssProvider()
-    provider.load_from_data(css(accent_hex()).encode("utf-8"))
-    screen = Gdk.Screen.get_default()
-    if screen is not None:
-        Gtk.StyleContext.add_provider_for_screen(
-            screen, provider, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
-
+def transparent_window(Gtk, title):
+    """Make a decorated-free transparent top-level window."""
     window = Gtk.Window()
-    window.set_name("kaadzos-icons-window")
+    window.set_title(title)
     window.set_decorated(False)
     window.set_resizable(False)
     window.set_skip_taskbar_hint(True)
     window.set_skip_pager_hint(True)
-    window_screen = window.get_screen()
-    if window_screen is not None:
-        visual = window_screen.get_rgba_visual()
+    screen = window.get_screen()
+    if screen is not None:
+        visual = screen.get_rgba_visual()
         if visual is not None:
             window.set_visual(visual)
     window.set_app_paintable(True)
+    window.set_accept_focus(False)
+    return window
 
+
+def make_click_through(window, cairo):
+    """Set an empty Wayland input region so the window never eats a click."""
+    try:
+        empty = cairo.Region(cairo.RectangleInt(0, 0, 0, 0))
+        window.input_shape_combine_region(empty)
+        return True
+    except Exception as exc:  # pragma: no cover - depends on the GDK backend
+        print("kaadzos desktop: could not set a click-through clock: %s" % exc,
+              file=sys.stderr)
+        return False
+
+
+def build_icons(Gtk, GtkLayerShell, Gdk):
+    """Build the shortcut column on the left of the desktop."""
+    window = transparent_window(Gtk, "kaadzos-desktop-icons")
+    window.set_name("kaadzos-icons-window")
     GtkLayerShell.init_for_window(window)
     GtkLayerShell.set_namespace(window, "kaadzos-desktop-icons")
-    # Bottom layer: normal windows are drawn above the tiles, so the icons are
-    # always behind an open window and never cover it. No exclusive zone is
-    # set, so the shortcuts reserve no space and never move a window.
     GtkLayerShell.set_layer(window, GtkLayerShell.Layer.BOTTOM)
     GtkLayerShell.set_keyboard_mode(window, GtkLayerShell.KeyboardMode.NONE)
     GtkLayerShell.set_anchor(window, GtkLayerShell.Edge.LEFT, True)
     GtkLayerShell.set_anchor(window, GtkLayerShell.Edge.TOP, True)
-    # Left side, below the top bar and far above the bottom dock and clock.
     GtkLayerShell.set_margin(window, GtkLayerShell.Edge.LEFT, 28)
     GtkLayerShell.set_margin(window, GtkLayerShell.Edge.TOP, 64)
 
@@ -162,7 +231,96 @@ def main():
         button.connect("clicked", lambda _widget, cmd=argv: launch(cmd))
         box.pack_start(button, False, False, 0)
     window.add(box)
-    window.show_all()
+    return window
+
+
+def build_clock(Gtk, GtkLayerShell, Gdk, cairo):
+    """Build the click-through analog clock in the middle of the desktop."""
+    window = transparent_window(Gtk, "kaadzos-desktop-clock")
+    window.set_name("kaadzos-clock-window")
+    GtkLayerShell.init_for_window(window)
+    GtkLayerShell.set_namespace(window, "kaadzos-desktop-clock")
+    GtkLayerShell.set_layer(window, GtkLayerShell.Layer.BOTTOM)
+    GtkLayerShell.set_keyboard_mode(window, GtkLayerShell.KeyboardMode.NONE)
+
+    box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+    box.set_name("kaadzos-clock")
+    drawing = Gtk.DrawingArea()
+    drawing.set_size_request(CLOCK_DIAMETER, CLOCK_DIAMETER)
+    date = Gtk.Label(label="")
+    date.set_name("clock-date")
+    date.set_halign(Gtk.Align.CENTER)
+    box.pack_start(drawing, False, False, 0)
+    box.pack_start(date, False, False, 0)
+    window.add(box)
+
+    state = {"accent": accent_hex()}
+
+    def redraw(_widget=None, _event=None):
+        now = datetime.datetime.now()
+        context = drawing.get_window().cairo_create()
+        draw_clock(context, CLOCK_DIAMETER, state["accent"], now)
+        date.set_text(now.strftime("%a %d %b").lower())
+        return False
+
+    def tick():
+        state["accent"] = accent_hex()
+        drawing.queue_draw()
+        return True
+
+    drawing.connect("draw", redraw)
+    window.connect("map", lambda _w: make_click_through(window, cairo))
+    window.realize()
+    make_click_through(window, cairo)
+    from gi.repository import GLib
+    GLib.timeout_add_seconds(1, tick)
+    return window
+
+
+def main():
+    args = sys.argv[1:]
+    if "--self-test" in args:
+        try:
+            import cairo
+        except ImportError as exc:
+            print("kaadzos desktop: cairo is missing: %s" % exc, file=sys.stderr)
+            return 1
+        surface = cairo.ImageSurface(cairo.FORMAT_ARGB32,
+                                     CLOCK_DIAMETER, CLOCK_DIAMETER)
+        draw_clock(cairo.Context(surface), CLOCK_DIAMETER, "#3b82f6",
+                   datetime.datetime(2026, 12, 27, 9, 41, 30))
+        print("kaadzos desktop: clock rendered")
+        return 0
+
+    try:
+        import cairo
+        import gi
+        gi.require_version("Gtk", "3.0")
+        gi.require_version("GtkLayerShell", "0.1")
+        from gi.repository import Gdk, Gtk, GtkLayerShell
+    except (ImportError, ValueError) as exc:
+        print("kaadzos desktop: GTK 3 with gtk-layer-shell or cairo is missing: %s"
+              % exc, file=sys.stderr)
+        return 1
+
+    if not os.environ.get("WAYLAND_DISPLAY"):
+        print("kaadzos desktop: no Wayland display, nothing to draw.",
+              file=sys.stderr)
+        return 0
+
+    provider = Gtk.CssProvider()
+    provider.load_from_data(css(accent_hex()).encode("utf-8"))
+    screen = Gdk.Screen.get_default()
+    if screen is not None:
+        Gtk.StyleContext.add_provider_for_screen(
+            screen, provider, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+
+    icons = build_icons(Gtk, GtkLayerShell, Gdk)
+    clock = build_clock(Gtk, GtkLayerShell, Gdk, cairo)
+    icons.connect("destroy", Gtk.main_quit)
+    clock.connect("destroy", Gtk.main_quit)
+    icons.show_all()
+    clock.show_all()
 
     Gtk.main()
     return 0

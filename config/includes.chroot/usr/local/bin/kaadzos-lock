@@ -1,0 +1,59 @@
+#!/bin/sh
+# KaadzOS lock screen. Plain swaylock keeps the password field and the PAM
+# path; this wrapper only chooses the background image and prepares a dimmed
+# copy of the current wallpaper. It never blocks a lock on image work: when
+# the cache is missing, swaylock runs at once with the normal config.
+set -eu
+
+have() {
+  command -v "$1" >/dev/null 2>&1
+}
+
+cache=${XDG_CACHE_HOME:-${HOME:-/tmp}/.cache}/kaadzos/lock-wallpaper.png
+image_helper=${KAADZOS_LOCK_IMAGE:-/usr/local/libexec/kaadzos/kaadzos-lock-image.py}
+python=${KAADZOS_PYTHON:-python3}
+
+prep() {
+  if have "$python" && [ -r "$image_helper" ]; then
+    "$python" "$image_helper" --prepare >/dev/null 2>&1 || true
+  fi
+}
+
+lock() {
+  if ! have swaylock; then
+    if have notify-send; then
+      notify-send -a KaadzOS -u critical "Lock screen" \
+        "swaylock is not installed." >/dev/null 2>&1 || true
+    fi
+    return 1
+  fi
+  set -- -f "$@"
+  fresh=
+  if [ -r "$cache" ] && have "$python" && [ -r "$image_helper" ]; then
+    fresh=$(timeout 1 "$python" "$image_helper" --check 2>/dev/null || true)
+  fi
+  if [ -n "$fresh" ] && [ -r "$fresh" ]; then
+    set -- "$@" -i "$fresh"
+  elif have "$python" && [ -r "$image_helper" ]; then
+    # No fresh dimmed copy: lock at once with the raw wallpaper. A missing
+    # wallpaper leaves the black card, never a failed lock.
+    source=$(timeout 1 "$python" "$image_helper" --print 2>/dev/null || true)
+    if [ -n "$source" ] && [ -r "$source" ]; then
+      set -- "$@" -i "$source"
+    elif [ -r "$cache" ]; then
+      set -- "$@" -i "$cache"
+    fi
+  elif [ -r "$cache" ]; then
+    set -- "$@" -i "$cache"
+  fi
+  exec swaylock "$@"
+}
+
+case ${1:-lock} in
+  lock|'') lock ;;
+  prep) prep ;;
+  *)
+    echo "usage: kaadzos-lock [lock|prep]" >&2
+    exit 2
+    ;;
+esac

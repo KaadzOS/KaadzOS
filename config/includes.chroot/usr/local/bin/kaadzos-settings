@@ -101,6 +101,11 @@ wallpaper() {
     return 1
   fi
   write_setting wallpaper "$path"
+  # Keep the lock-screen background in step. The preparation is detached: a
+  # slow image read must never hold up the wallpaper change.
+  if have kaadzos-lock; then
+    (kaadzos-lock prep >/dev/null 2>&1 &) || true
+  fi
   notify "Wallpaper" "Now using ${path##*/}."
 }
 
@@ -464,7 +469,7 @@ case "${1:-menu}" in
   browser) browser ;;
   file-manager) file_manager ;;
   about) about ;;
-  wallpaper) wallpaper "${2:-}" ;;
+  wallpaper|wallpapers) wallpaper "${2:-}" ;;
   keyboard) keyboard "${2:-}" ;;
   touchpad) touchpad "${2:-}" ;;
   accent) accent "${2:-}" ;;
@@ -483,7 +488,7 @@ case "${1:-menu}" in
   sensors) hardware_sensors ;;
   system-info) system_info ;;
   *)
-    echo "usage: kaadzos-settings [menu|appearance|input|display|network|printers|hardware|bluetooth|sound|power|packages|opencode [DIR]|browser|file-manager|about|wallpaper [PATH]|keyboard [LAYOUT]|touchpad [on|off]|accent [COLOUR]|dark-style|light-style|font [VALUE]|icons [VALUE]|night-light|printer-manager|printer-status|scanner|disks|partitions|firmware|smart|sensors|system-info]" >&2
+    echo "usage: kaadzos-settings [menu|appearance|input|display|network|printers|hardware|bluetooth|sound|power|packages|opencode [DIR]|browser|file-manager|about|wallpaper [PATH]|wallpapers|keyboard [LAYOUT]|touchpad [on|off]|accent [COLOUR]|dark-style|light-style|font [VALUE]|icons [VALUE]|night-light|printer-manager|printer-status|scanner|disks|partitions|firmware|smart|sensors|system-info]" >&2
     exit 2
     ;;
 esac

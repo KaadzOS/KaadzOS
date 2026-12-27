@@ -272,14 +272,15 @@ fi
 launcher_home=${HOME:-/root}
 launcher_missing=''
 for launcher_bin in kaadzos kaadzos-accent kaadzos-control kaadzos-desktop \
-                    kaadzos-desktop-app kaadzos-file-action kaadzos-network \
-                    kaadzos-opencode kaadzos-packages kaadzos-search \
-                    kaadzos-settings kaadzos-sway-session kaadzos-welcome; do
+                    kaadzos-desktop-app kaadzos-file-action kaadzos-lock \
+                    kaadzos-network kaadzos-opencode kaadzos-osd \
+                    kaadzos-packages kaadzos-search kaadzos-settings \
+                    kaadzos-sway-session kaadzos-welcome; do
   command -v "$launcher_bin" >/dev/null 2>&1 \
     || launcher_missing="$launcher_missing $launcher_bin"
 done
 for launcher_desktop in kaadzos-control kaadzos-network kaadzos-packages \
-                        kaadzos-settings; do
+                        kaadzos-settings kaadzos-wallpaper; do
   [ -f "/usr/share/applications/$launcher_desktop.desktop" ] \
     || launcher_missing="$launcher_missing $launcher_desktop.desktop"
 done
@@ -291,6 +292,7 @@ for launcher_bind in \
   "bindsym \$mod+n exec kaadzos-network" \
   "bindsym \$mod+Shift+s exec kaadzos-control" \
   "bindsym \$mod+comma exec kaadzos-settings" \
+  "bindsym \$mod+Shift+w exec kaadzos-settings wallpapers" \
   "bindsym \$mod+Shift+p exec kaadzos-packages" \
   "bindsym \$mod+Print exec kaadzos-record"; do
   grep -Fqx "$launcher_bind" "$launcher_sway" 2>/dev/null \

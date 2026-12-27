@@ -34,6 +34,20 @@ ACCENTS = (
 ACCENT_HEX = dict(ACCENTS)
 ACCENT_RE = re.compile(r"^#[0-9a-fA-F]{6}$")
 
+# The seven shipped wallpapers. The orbital image is the default; the other
+# six are dark photographs. The label is what the Appearance grid shows.
+WALLPAPERS = (
+    ("01-orbital.png", "Orbital"),
+    ("02-alley.png", "Alley"),
+    ("03-leaves.png", "Leaves"),
+    ("04-fuji.png", "Fuji"),
+    ("05-lamp.png", "Lamp"),
+    ("06-train.png", "Train"),
+    ("07-city.png", "City"),
+)
+WALLPAPER_DIR = "/usr/share/backgrounds/kaadzos/wallpapers"
+MARK_PATH = "/usr/share/backgrounds/kaadzos/kaadzos-mark.png"
+
 SETTINGS_CMD = "kaadzos-settings"
 CONTROL_CMD = "kaadzos-control"
 
@@ -133,8 +147,10 @@ def pages(app):
     """The page table. Each page is (id, title, subtitle, rows)."""
     settings_pages = [
         ("appearance", "Appearance", "Colour, light and type", [
+            {"kind": "wallpaper-grid", "label": "Wallpapers",
+             "detail": "Click a wallpaper to apply it at once"},
             {"kind": "wallpaper", "label": "Wallpaper",
-             "detail": "Choose a background image"},
+             "detail": "Choose any image file"},
             {"kind": "accent", "label": "Accent colour",
              "detail": "Borders, menus and highlights"},
             {"kind": "switch", "label": "Night light",
@@ -466,6 +482,20 @@ textview, textview text {
     color: #ffffff;
     font-family: "JetBrains Mono", "DejaVu Sans Mono", monospace;
 }
+#about-mark { margin-bottom: 4px; }
+button.wallpaper-tile {
+    background-color: #050505;
+    border: 1px solid #262626;
+    border-radius: 8px;
+    padding: 6px;
+}
+button.wallpaper-tile:hover { border-color: %(accent)s; }
+button.wallpaper-tile.current {
+    border: 2px solid %(accent)s;
+    background-color: #0a0a0a;
+}
+.wallpaper-name { color: #b3b3b3; font-size: 12px; }
+button.wallpaper-tile.current .wallpaper-name { color: %(accent)s; }
 """ % {"accent": accent, "swatches": swatches}
 
 
@@ -728,6 +758,11 @@ class AppWindow:
                 heading.pack_start(box, True, True, 0)
                 self.stack_box.pack_start(heading, False, False, 0)
 
+                if pid == "about":
+                    mark = self.about_mark()
+                    if mark is not None:
+                        self.stack_box.pack_start(mark, False, False, 0)
+
                 group = Gtk.ListBox()
                 group.set_name("group")
                 group.set_selection_mode(Gtk.SelectionMode.NONE)
@@ -775,6 +810,9 @@ class AppWindow:
                     line.pack_start(self.choice_widget(row), False, False, 0)
                 elif kind == "accent":
                     line.pack_start(self.accent_widget(), False, False, 0)
+                elif kind == "wallpaper-grid":
+                    outer.add(self.wallpaper_grid_widget(row))
+                    return outer
                 elif kind == "wallpaper":
                     line.pack_start(self.wallpaper_widget(), False, False, 0)
                 elif kind == "info":
@@ -969,9 +1007,95 @@ class AppWindow:
 
             def wallpaper_widget(self):
                 from gi.repository import Gtk
-                button = Gtk.Button(label="Choose")
+                button = Gtk.Button(label="Choose file")
                 button.connect("clicked", self.on_wallpaper)
                 return button
+
+            def about_mark(self):
+                """The K mark at the top of About; skip it when it is missing."""
+                from gi.repository import Gtk, GdkPixbuf
+                if not os.path.isfile(MARK_PATH):
+                    return None
+                try:
+                    pixbuf = GdkPixbuf.Pixbuf.new_from_file_at_scale(
+                        MARK_PATH, 54, 54, True)
+                except Exception:
+                    return None
+                image = Gtk.Image.new_from_pixbuf(pixbuf)
+                image.set_name("about-mark")
+                image.set_halign(Gtk.Align.START)
+                return image
+
+            def current_wallpaper_path(self):
+                value = self.state.get("wallpaper") or read_settings().get(
+                    "wallpaper")
+                if value and os.path.isfile(value):
+                    return value
+                return os.path.join(WALLPAPER_DIR, WALLPAPERS[0][0])
+
+            def wallpaper_grid_widget(self, row):
+                """A four-column thumbnail grid; one click applies the choice."""
+                from gi.repository import Gtk
+                box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
+                label = Gtk.Label(label=row.get("label", "Wallpapers"), xalign=0)
+                label.get_style_context().add_class("row-label")
+                detail = Gtk.Label(label=row.get("detail", ""), xalign=0)
+                detail.get_style_context().add_class("row-detail")
+                box.pack_start(label, False, False, 0)
+                box.pack_start(detail, False, False, 0)
+
+                flow = Gtk.FlowBox()
+                flow.set_max_children_per_line(4)
+                flow.set_min_children_per_line(4)
+                flow.set_homogeneous(True)
+                flow.set_selection_mode(Gtk.SelectionMode.NONE)
+                flow.set_row_spacing(10)
+                flow.set_column_spacing(10)
+                current = self.current_wallpaper_path()
+                for filename, title in WALLPAPERS:
+                    path = os.path.join(WALLPAPER_DIR, filename)
+                    button = Gtk.Button()
+                    tile = Gtk.Box(orientation=Gtk.Orientation.VERTICAL,
+                                   spacing=5)
+                    preview = self.wallpaper_thumbnail(path, title)
+                    name = Gtk.Label(label=title, xalign=0.5)
+                    name.get_style_context().add_class("wallpaper-name")
+                    tile.pack_start(preview, True, True, 0)
+                    tile.pack_start(name, False, False, 0)
+                    button.add(tile)
+                    button.get_style_context().add_class("wallpaper-tile")
+                    if os.path.realpath(path) == os.path.realpath(current):
+                        button.get_style_context().add_class("current")
+                    button.set_tooltip_text(path)
+                    button.connect("clicked", self.on_wallpaper_choice, path)
+                    flow.add(button)
+                box.pack_start(flow, False, False, 0)
+                return box
+
+            def wallpaper_thumbnail(self, path, title):
+                from gi.repository import Gtk, GdkPixbuf
+                if os.path.isfile(path):
+                    try:
+                        pixbuf = GdkPixbuf.Pixbuf.new_from_file_at_scale(
+                            path, 196, 110, False)
+                        image = Gtk.Image.new_from_pixbuf(pixbuf)
+                        image.set_size_request(196, 110)
+                        return image
+                    except Exception:
+                        pass
+                image = Gtk.Image.new_from_icon_name(
+                    "preferences-desktop-wallpaper", Gtk.IconSize.DIALOG)
+                image.set_size_request(196, 110)
+                image.set_tooltip_text("%s (file missing)" % title)
+                return image
+
+            def on_wallpaper_choice(self, button, path):
+                run_action([SETTINGS_CMD, "wallpaper", path])
+                # The page reload after the helper returns redraws the grid and
+                # moves the accent border to the new choice. Mark this tile now
+                # so the click has immediate feedback.
+                button.get_style_context().add_class("current")
+                self.after_action()
 
             def on_wallpaper(self, _button):
                 from gi.repository import Gtk

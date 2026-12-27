@@ -8,13 +8,27 @@ win_h = Window.GetHeight();
 logo_image = Image("logo.png");
 logo_w = logo_image.GetWidth();
 logo_h = logo_image.GetHeight();
-max_w = win_w * 0.34;
+max_w = win_w * 0.20;
 if (logo_w > max_w) {
     ratio = max_w / logo_w;
     logo_image = logo_image.Scale(max_w, logo_h * ratio);
 }
 
 logo_sprite = Sprite(logo_image);
-logo_sprite.SetPosition((win_w - logo_image.GetWidth()) / 2,
-                        (win_h - logo_image.GetHeight()) / 2,
+logo_x = (win_w - logo_image.GetWidth()) / 2;
+logo_y = (win_h - logo_image.GetHeight()) / 2;
+logo_sprite.SetPosition(logo_x, logo_y, 1);
+
+# One thin accent line under the mark. The boot splash cannot read a user's
+# accent choice, so it uses the palette's white default.
+line_image = Image("line.png");
+line_w = win_w * 0.24;
+line_h = line_image.GetHeight() * (line_w / line_image.GetWidth());
+if (line_h < 2) {
+    line_h = 2;
+}
+line_image = line_image.Scale(line_w, line_h);
+line_sprite = Sprite(line_image);
+line_sprite.SetPosition((win_w - line_image.GetWidth()) / 2,
+                        logo_y + logo_image.GetHeight() + 24,
                         1);

@@ -56,7 +56,9 @@ theme = ("border=white;text=white;time=white;container=black;"
 if "tuigreet" in command and "--theme" not in command:
     command += " --theme '" + theme + "'"
 if "tuigreet" in command and "--greeting" not in command:
-    command += " --greeting 'KaadzOS'"
+    # Small wordmark: the login is black with the white border line and the
+    # wordmark, matching the Plymouth mark-and-line splash.
+    command += " --greeting 'KAADZOS'"
 if "tuigreet" in command and "--time-format" not in command:
     command += " --time-format '%a %d %b  %H:%M'"
 default["command"] = command

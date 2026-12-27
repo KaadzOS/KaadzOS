@@ -45,14 +45,15 @@ cat > "$cfg/sway/config" <<SWAY
 set \$mod Mod4
 set \$term foot
 set \$launcher fuzzel
-set \$lock swaylock
+set \$lock /usr/local/bin/kaadzos-lock
 set \$browser xdg-open
 
 font pango:${KAADZ_FONT_UI} ${KAADZ_FONT_SIZE}
 
-# Wallpaper + idle behaviour
-output * bg ${wall_guest}/wallpaper.png fill
-exec swayidle -w timeout 600 'swaylock -f' lock 'swaylock -f' before-sleep 'swaylock -f'
+# Wallpaper + idle behaviour. The orbital image is the default, and the
+# current wallpaper is also dimmed for the lock screen by kaadzos-lock prep.
+output * bg ${wall_guest}/wallpapers/01-orbital.png fill
+exec swayidle -w timeout 600 'kaadzos-lock' lock 'kaadzos-lock' before-sleep 'kaadzos-lock'
 
 # Input
 input type:keyboard {
@@ -65,8 +66,8 @@ input type:touchpad {
 
 # Appearance
 client.focused          ${KAADZ_ACCENT} ${KAADZ_SURFACE} ${KAADZ_FG} ${KAADZ_ACCENT} ${KAADZ_ACCENT}
-client.focused_inactive ${KAADZ_BORDER} ${KAADZ_BG_ALT} ${KAADZ_FG_MUTED} ${KAADZ_BORDER} ${KAADZ_BORDER}
-client.unfocused        ${KAADZ_BORDER} ${KAADZ_BG} ${KAADZ_FG_MUTED} ${KAADZ_BORDER} ${KAADZ_BORDER}
+client.focused_inactive ${KAADZ_BORDER_FAINT} ${KAADZ_BG_ALT} ${KAADZ_FG_MUTED} ${KAADZ_BORDER_FAINT} ${KAADZ_BORDER_FAINT}
+client.unfocused        ${KAADZ_BORDER_FAINT} ${KAADZ_BG} ${KAADZ_FG_MUTED} ${KAADZ_BORDER_FAINT} ${KAADZ_BORDER_FAINT}
 client.urgent           ${KAADZ_URGENT} ${KAADZ_URGENT} ${KAADZ_URGENT_FG} ${KAADZ_URGENT} ${KAADZ_URGENT}
 client.placeholder      ${KAADZ_BG} ${KAADZ_BG} ${KAADZ_FG} ${KAADZ_BG} ${KAADZ_BG}
 default_border pixel 2
@@ -125,6 +126,10 @@ exec sh -c 'waybar -c "\$HOME/.config/waybar/dock.json" -s "\$HOME/.config/wayba
 # covers it, and it reserves no space. Only its tiles take pointer input, so
 # the wallpaper click still opens the app menu.
 exec /usr/local/bin/kaadzos-desktop-app
+# Prepare the dimmed lock-screen copy of the current wallpaper once at login.
+# It is harmless when the wallpaper is missing: swaylock falls back to its
+# normal image and the card never delays the lock.
+exec /usr/local/bin/kaadzos-lock prep
 # Welcome window: once per user, on an installed system only.
 exec /usr/local/bin/kaadzos-welcome
 exec /usr/local/bin/kaadzos-sway-keyboard
@@ -148,6 +153,8 @@ bindsym \$mod+n exec kaadzos-network
 bindsym \$mod+Shift+s exec kaadzos-control
 # Settings: appearance, input, display, network, Bluetooth and the session.
 bindsym \$mod+comma exec kaadzos-settings
+# Wallpaper grid: the same Appearance page, one key away.
+bindsym \$mod+Shift+w exec kaadzos-settings wallpapers
 # Packages: Synaptic, optional packs and the signed APT archive.
 bindsym \$mod+Shift+p exec kaadzos-packages
 bindsym \$mod+q kill
@@ -214,11 +221,11 @@ bindsym Shift+Print exec kaadzos-screenshot region
 bindsym \$mod+Print exec kaadzos-record
 
 # Media keys
-bindsym XF86AudioRaiseVolume exec wpctl set-volume -l 1.5 @DEFAULT_AUDIO_SINK@ 5%+
-bindsym XF86AudioLowerVolume exec wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-
-bindsym XF86AudioMute exec wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle
-bindsym XF86MonBrightnessUp exec brightnessctl set 5%+ 2>/dev/null || true
-bindsym XF86MonBrightnessDown exec brightnessctl set 5%- 2>/dev/null || true
+bindsym XF86AudioRaiseVolume exec kaadzos-control volume-up
+bindsym XF86AudioLowerVolume exec kaadzos-control volume-down
+bindsym XF86AudioMute exec kaadzos-control audio-mute
+bindsym XF86MonBrightnessUp exec kaadzos-control brightness-up
+bindsym XF86MonBrightnessDown exec kaadzos-control brightness-down
 
 # Resize mode
 mode "resize" {
@@ -326,8 +333,8 @@ cat > "$cfg/waybar/config" <<WBAR
         "format": "\uf185 {percent}%",
         "tooltip": true,
         "tooltip-format": "Backlight: {percent}%",
-        "on-scroll-up": "brightnessctl set 5%+",
-        "on-scroll-down": "brightnessctl set 5%-"
+        "on-scroll-up": "kaadzos-control brightness-up",
+        "on-scroll-down": "kaadzos-control brightness-down"
     },
     "power-profiles-daemon": {
         "format": "{icon}",
@@ -543,7 +550,9 @@ font=${KAADZ_FONT_MONO}:size=${KAADZ_FONT_SIZE_TERM}
 pad=12x10
 
 [colors]
-alpha=1.0
+# Translucent so the dark wallpaper shows through; plain Sway has no blur, so
+# 0.9 keeps the text readable.
+alpha=0.9
 foreground=$(strip "$KAADZ_FG")
 background=$(strip "$KAADZ_BG")
 regular0=$(strip "$KAADZ_BORDER")
@@ -596,12 +605,12 @@ FUZ
 cat > "$cfg/mako/config" <<MAKO
 # KaadzOS notifications (generated from theme/palette).
 font=${KAADZ_FONT_UI} ${KAADZ_FONT_SIZE}
-background-color=${KAADZ_SURFACE}
+background-color=${KAADZ_BG}
 text-color=${KAADZ_FG}
 border-color=${KAADZ_ACCENT}
 progress-color=over ${KAADZ_ACCENT}
 border-size=2
-border-radius=10
+border-radius=12
 padding=12
 margin=8
 width=340
@@ -609,6 +618,10 @@ height=110
 icons=1
 max-visible=5
 default-timeout=6000
+# kaadzos-accent-begin: rewritten by kaadzos-accent
+border-color=${KAADZ_ACCENT}
+progress-color=over ${KAADZ_ACCENT}
+# kaadzos-accent-end
 [urgency=low]
 border-color=${KAADZ_BORDER}
 [urgency=high]
@@ -623,23 +636,29 @@ daemonize
 show-failed-attempts
 ignore-empty-password
 font=${KAADZ_FONT_UI} ${KAADZ_FONT_SIZE}
-image=${wall_guest}/wallpaper.png
+# Plain swaylock has no clock. kaadzos-lock passes the dimmed current
+# wallpaper with -i; without a cached copy it passes the raw wallpaper, and
+# without any wallpaper this stays a black card. No fixed image here, so a
+# missing default can never stop the lock.
 scaling=fill
 color=$(strip "$KAADZ_BG")
-inside-color=$(strip "$KAADZ_SURFACE")cc
-ring-color=$(strip "$KAADZ_BORDER")
-key-hl-color=$(strip "$KAADZ_ACCENT")
-bs-hl-color=$(strip "$KAADZ_URGENT")
-text-color=$(strip "$KAADZ_FG")
-inside-clear-color=$(strip "$KAADZ_BG_ALT")cc
-inside-ver-color=$(strip "$KAADZ_BG_ALT")cc
+inside-color=$(strip "$KAADZ_BG")ee
+inside-clear-color=$(strip "$KAADZ_BG")ee
+inside-ver-color=$(strip "$KAADZ_BG")ee
 inside-wrong-color=$(strip "$KAADZ_URGENT")cc
-ring-clear-color=$(strip "$KAADZ_INFO")
-ring-ver-color=$(strip "$KAADZ_ACCENT")
-ring-wrong-color=$(strip "$KAADZ_URGENT")
+text-color=$(strip "$KAADZ_FG")
 text-ver-color=$(strip "$KAADZ_FG")
 text-clear-color=$(strip "$KAADZ_FG")
 text-wrong-color=$(strip "$KAADZ_URGENT_FG")
+bs-hl-color=$(strip "$KAADZ_URGENT")
+ring-clear-color=$(strip "$KAADZ_INFO")
+ring-wrong-color=$(strip "$KAADZ_URGENT")
+# kaadzos-accent-begin: rewritten by kaadzos-accent
+key-hl-color=$(strip "$KAADZ_ACCENT")
+ring-color=$(strip "$KAADZ_ACCENT")
+ring-ver-color=$(strip "$KAADZ_ACCENT")
+line-color=$(strip "$KAADZ_ACCENT")
+# kaadzos-accent-end
 LOCK
 
 # ----------------------------------------------------------------- fontconfig
@@ -1251,20 +1270,39 @@ win_h = Window.GetHeight();
 logo_image = Image("logo.png");
 logo_w = logo_image.GetWidth();
 logo_h = logo_image.GetHeight();
-max_w = win_w * 0.34;
+max_w = win_w * 0.20;
 if (logo_w > max_w) {
     ratio = max_w / logo_w;
     logo_image = logo_image.Scale(max_w, logo_h * ratio);
 }
 
 logo_sprite = Sprite(logo_image);
-logo_sprite.SetPosition((win_w - logo_image.GetWidth()) / 2,
-                        (win_h - logo_image.GetHeight()) / 2,
+logo_x = (win_w - logo_image.GetWidth()) / 2;
+logo_y = (win_h - logo_image.GetHeight()) / 2;
+logo_sprite.SetPosition(logo_x, logo_y, 1);
+
+# One thin accent line under the mark. The boot splash cannot read a user's
+# accent choice, so it uses the palette's white default.
+line_image = Image("line.png");
+line_w = win_w * 0.24;
+line_h = line_image.GetHeight() * (line_w / line_image.GetWidth());
+if (line_h < 2) {
+    line_h = 2;
+}
+line_image = line_image.Scale(line_w, line_h);
+line_sprite = Sprite(line_image);
+line_sprite.SetPosition((win_w - line_image.GetWidth()) / 2,
+                        logo_y + logo_image.GetHeight() + 24,
                         1);
 PSCRIPT
 
-# The committed logo tile (rendered by theme/render-artwork.py) is the mark.
-cp "$cal_brand/logo.png" "$ply_dir/logo.png"
+# The new K mark is the boot logo when it is present. The committed Calamares
+# tile stays as the fallback for a tree without the mark asset.
+if [ -f "$wall_dir/kaadzos-mark.png" ]; then
+  cp "$wall_dir/kaadzos-mark.png" "$ply_dir/logo.png"
+else
+  cp "$cal_brand/logo.png" "$ply_dir/logo.png"
+fi
 
 # ---------------------------------------------------------------- PNG artwork
 # The wallpaper raster and the Calamares artwork all come from the same

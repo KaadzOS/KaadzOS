@@ -18,6 +18,7 @@ KAADZ_MANTLE="#050505"
 KAADZ_SURFACE="#0a0a0a"
 KAADZ_OVERLAY="#161616"
 KAADZ_BORDER="#292929"
+KAADZ_BORDER_FAINT="#141414"  # unfocused window edge
 KAADZ_SUBT0="#8a8a8a"
 KAADZ_SUBT1="#9c9c9c"
 KAADZ_TEXT="#ffffff"
@@ -37,6 +38,7 @@ KAADZ_BG="$KAADZ_BLACK"        # true-black AMOLED background
 KAADZ_BG_ALT="$KAADZ_MANTLE"   # almost-black bars and raised base
 KAADZ_SURFACE="$KAADZ_SURFACE" # cards, popups, menus
 KAADZ_BORDER="$KAADZ_BORDER"   # hairlines, separators, outlines
+KAADZ_BORDER_FAINT="$KAADZ_BORDER_FAINT" # unfocused window edge
 
 # Foreground / text
 KAADZ_FG="$KAADZ_TEXT"         # primary text (highest contrast)

@@ -44,7 +44,8 @@ for token in 'border=white' 'text=white' 'time=white' 'container=black' \
              'action=gray' 'button=white'; do
   grep -Fq "$token" "$finalize" || fail "tuigreet theme is missing $token"
 done
-grep -Fq "KaadzOS" "$finalize" || fail "tuigreet greeting is missing KaadzOS"
+grep -Fq -- "--greeting 'KAADZOS'" "$finalize" \
+  || fail "tuigreet greeting is missing the KAADZOS wordmark"
 grep -Fq '%a %d %b  %H:%M' "$finalize" \
   || fail "tuigreet time format does not match the Waybar clock"
 

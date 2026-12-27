@@ -218,10 +218,12 @@ sudo apt install kaadzos-desktop
 
 Then log out and back in. `kaadzos-desktop` ships the same files as the ISO,
 from the same `config/includes.chroot` tree: the generated Sway config, the
-Waybar bar and dock, the per-user theme output, the wallpaper and fonts, the
-menu, `kaadzos-accent`, `kaadzos-welcome`, the desktop shortcut client and the
-desktop entries. It depends on `python3-gi`, `gir1.2-gtk-3.0`,
-`gir1.2-gtklayershell-0.1` and the applications the desktop starts.
+Waybar bar and dock, the per-user theme output, the seven wallpapers and K
+mark, the fonts, the menu, `kaadzos-accent`, the analog clock and shortcut
+client, the volume/brightness popup, the lock wrapper, `kaadzos-welcome` and
+the desktop entries. It depends on `python3-gi`, `python3-gi-cairo`,
+`gir1.2-gtk-3.0`, `gir1.2-gtklayershell-0.1` and the applications the
+desktop starts.
 
 The defaults go to `/etc/skel` for new accounts. The postinst refreshes an
 existing account's copies on an installed system and keeps the previous file as

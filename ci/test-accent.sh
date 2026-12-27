@@ -24,13 +24,16 @@ export PATH="$bin:$PATH"
 export KAADZOS_TEST_LOG="$log"
 
 # Seed the files a first login copies from skel.
-mkdir -p "$config/waybar" "$config/fuzzel" "$config/gtk-3.0" "$config/gtk-4.0"
+mkdir -p "$config/waybar" "$config/fuzzel" "$config/gtk-3.0" \
+  "$config/gtk-4.0" "$config/mako" "$config/swaylock"
 cp "$skel/waybar/style.css" "$config/waybar/style.css"
 cp "$skel/waybar/dock.json" "$config/waybar/dock.json"
 cp "$skel/waybar/dock.css" "$config/waybar/dock.css"
 cp "$skel/fuzzel/fuzzel.ini" "$config/fuzzel/fuzzel.ini"
 cp "$skel/gtk-3.0/gtk.css" "$config/gtk-3.0/gtk.css"
 cp "$skel/gtk-4.0/gtk.css" "$config/gtk-4.0/gtk.css"
+cp "$skel/mako/config" "$config/mako/config"
+cp "$skel/swaylock/config" "$config/swaylock/config"
 
 write_logger() {
   name=$1
@@ -45,7 +48,7 @@ EOF
   chmod +x "$bin/$name"
 }
 
-for command in swaymsg pkill waybar notify-send fuzzel; do
+for command in swaymsg pkill waybar notify-send fuzzel makoctl; do
   write_logger "$command"
 done
 
@@ -135,6 +138,32 @@ grep -Fqx 'selection=22c55eee' "$fuzzel" || fail "fuzzel selection did not take 
 grep -Fqx 'selection-text=000000ff' "$fuzzel" \
   || fail "fuzzel selection text must stay black"
 
+# Notifications and the lock screen carry the accent in their own marker
+# blocks. Their later urgency overrides must survive the rewrite.
+mako="$config/mako/config"
+swaylock="$config/swaylock/config"
+for file in "$mako" "$swaylock"; do
+  if [ "$(grep -c 'kaadzos-accent-begin' "$file")" -ne 1 ] \
+     || [ "$(grep -c 'kaadzos-accent-end' "$file")" -ne 1 ]; then
+    fail "$file must hold exactly one accent block"
+  fi
+done
+sed -n '/kaadzos-accent-begin/,/kaadzos-accent-end/p' "$mako" \
+  | grep -Fqx 'border-color=#22c55e' \
+  || fail "the mako accent border did not take the new colour"
+sed -n '/kaadzos-accent-begin/,/kaadzos-accent-end/p' "$mako" \
+  | grep -Fqx 'progress-color=over #22c55e' \
+  || fail "the mako progress colour did not take the new colour"
+grep -Fqx '[urgency=high]' "$mako" \
+  || fail "the mako urgency section was lost"
+sed -n '/kaadzos-accent-begin/,/kaadzos-accent-end/p' "$swaylock" \
+  | grep -Fqx 'ring-color=22c55e' \
+  || fail "the swaylock ring did not take the new colour"
+sed -n '/kaadzos-accent-begin/,/kaadzos-accent-end/p' "$swaylock" \
+  | grep -Fqx 'key-hl-color=22c55e' \
+  || fail "the swaylock key highlight did not take the new colour"
+expect 'makoctl [reload]'
+
 grep -Fqx '@define-color accent_bg_color #22c55e;' "$gtk3" \
   || fail "the GTK accent colour was not updated"
 grep -Fqx '@define-color theme_selected_fg_color #000000;' "$gtk3" \
@@ -151,6 +180,11 @@ fi
 if [ "$(grep -c 'kaadzos-accent-begin' "$style")" -ne 1 ]; then
   fail "a repeated choice duplicated the Waybar accent block"
 fi
+for file in "$mako" "$swaylock"; do
+  if [ "$(grep -c 'kaadzos-accent-begin' "$file")" -ne 1 ]; then
+    fail "a repeated choice duplicated the accent block in $file"
+  fi
+done
 
 # Every listed colour resolves to a value.
 for colour in white green yellow orange blue; do

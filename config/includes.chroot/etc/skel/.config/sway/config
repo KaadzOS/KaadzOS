@@ -2,14 +2,15 @@
 set $mod Mod4
 set $term foot
 set $launcher fuzzel
-set $lock swaylock
+set $lock /usr/local/bin/kaadzos-lock
 set $browser xdg-open
 
 font pango:Inter Tight 11
 
-# Wallpaper + idle behaviour
-output * bg /usr/share/backgrounds/kaadzos/wallpaper.png fill
-exec swayidle -w timeout 600 'swaylock -f' lock 'swaylock -f' before-sleep 'swaylock -f'
+# Wallpaper + idle behaviour. The orbital image is the default, and the
+# current wallpaper is also dimmed for the lock screen by kaadzos-lock prep.
+output * bg /usr/share/backgrounds/kaadzos/wallpapers/01-orbital.png fill
+exec swayidle -w timeout 600 'kaadzos-lock' lock 'kaadzos-lock' before-sleep 'kaadzos-lock'
 
 # Input
 input type:keyboard {
@@ -22,8 +23,8 @@ input type:touchpad {
 
 # Appearance
 client.focused          #ffffff #0a0a0a #ffffff #ffffff #ffffff
-client.focused_inactive #292929 #050505 #8a8a8a #292929 #292929
-client.unfocused        #292929 #000000 #8a8a8a #292929 #292929
+client.focused_inactive #141414 #050505 #8a8a8a #141414 #141414
+client.unfocused        #141414 #000000 #8a8a8a #141414 #141414
 client.urgent           #ff5c5c #ff5c5c #000000 #ff5c5c #ff5c5c
 client.placeholder      #000000 #000000 #ffffff #000000 #000000
 default_border pixel 2
@@ -82,6 +83,10 @@ exec sh -c 'waybar -c "$HOME/.config/waybar/dock.json" -s "$HOME/.config/waybar/
 # covers it, and it reserves no space. Only its tiles take pointer input, so
 # the wallpaper click still opens the app menu.
 exec /usr/local/bin/kaadzos-desktop-app
+# Prepare the dimmed lock-screen copy of the current wallpaper once at login.
+# It is harmless when the wallpaper is missing: swaylock falls back to its
+# normal image and the card never delays the lock.
+exec /usr/local/bin/kaadzos-lock prep
 # Welcome window: once per user, on an installed system only.
 exec /usr/local/bin/kaadzos-welcome
 exec /usr/local/bin/kaadzos-sway-keyboard
@@ -105,6 +110,8 @@ bindsym $mod+n exec kaadzos-network
 bindsym $mod+Shift+s exec kaadzos-control
 # Settings: appearance, input, display, network, Bluetooth and the session.
 bindsym $mod+comma exec kaadzos-settings
+# Wallpaper grid: the same Appearance page, one key away.
+bindsym $mod+Shift+w exec kaadzos-settings wallpapers
 # Packages: Synaptic, optional packs and the signed APT archive.
 bindsym $mod+Shift+p exec kaadzos-packages
 bindsym $mod+q kill
@@ -171,11 +178,11 @@ bindsym Shift+Print exec kaadzos-screenshot region
 bindsym $mod+Print exec kaadzos-record
 
 # Media keys
-bindsym XF86AudioRaiseVolume exec wpctl set-volume -l 1.5 @DEFAULT_AUDIO_SINK@ 5%+
-bindsym XF86AudioLowerVolume exec wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-
-bindsym XF86AudioMute exec wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle
-bindsym XF86MonBrightnessUp exec brightnessctl set 5%+ 2>/dev/null || true
-bindsym XF86MonBrightnessDown exec brightnessctl set 5%- 2>/dev/null || true
+bindsym XF86AudioRaiseVolume exec kaadzos-control volume-up
+bindsym XF86AudioLowerVolume exec kaadzos-control volume-down
+bindsym XF86AudioMute exec kaadzos-control audio-mute
+bindsym XF86MonBrightnessUp exec kaadzos-control brightness-up
+bindsym XF86MonBrightnessDown exec kaadzos-control brightness-down
 
 # Resize mode
 mode "resize" {

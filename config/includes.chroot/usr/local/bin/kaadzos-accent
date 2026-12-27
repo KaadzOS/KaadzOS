@@ -165,6 +165,64 @@ write_dock() {
   trap - 0 1 2 15
 }
 
+# The lock screen is plain swaylock. The marker block carries the focus ring
+# and the key-press line in the accent; swaylock reads it at the next lock.
+write_swaylock() {
+  sl_file=$config_home/swaylock/config
+  [ -f "$sl_file" ] || return 0
+  # swaylock colours are bare hex, unlike Sway's #rrggbb strings.
+  sl_hex=${1#\#}
+  sl_tmp=$sl_file.tmp.$$
+  trap 'rm -f "$sl_tmp"' 0 1 2 15
+  sed '/kaadzos-accent-begin/,/kaadzos-accent-end/d' "$sl_file" > "$sl_tmp" \
+    || error "Accent colour" "Could not read $sl_file"
+  {
+    printf '# kaadzos-accent-begin: rewritten by kaadzos-accent\n'
+    printf 'key-hl-color=%s\n' "$sl_hex"
+    printf 'ring-color=%s\n' "$sl_hex"
+    printf 'ring-ver-color=%s\n' "$sl_hex"
+    printf 'line-color=%s\n' "$sl_hex"
+    printf '# kaadzos-accent-end\n'
+  } >> "$sl_tmp" || error "Accent colour" "Could not write $sl_tmp"
+  mv -f "$sl_tmp" "$sl_file" \
+    || error "Accent colour" "Could not update $sl_file"
+  trap - 0 1 2 15
+}
+
+# Notifications are mako's black cards. The marker block sits just before the
+# first section, because mako reads later top-level keys from that point.
+write_mako() {
+  mk_file=$config_home/mako/config
+  [ -f "$mk_file" ] || return 0
+  mk_tmp=$mk_file.tmp.$$
+  trap 'rm -f "$mk_tmp"' 0 1 2 15
+  awk -v accent="$1" '
+    BEGIN { skip = 0; done = 0 }
+    /^# kaadzos-accent-begin/ { skip = 1; next }
+    skip && /^# kaadzos-accent-end/ { skip = 0; next }
+    skip { next }
+    /^\[/ && !done {
+      print "# kaadzos-accent-begin: rewritten by kaadzos-accent"
+      print "border-color=" accent
+      print "progress-color=over " accent
+      print "# kaadzos-accent-end"
+      done = 1
+    }
+    { print }
+    END {
+      if (!done) {
+        print "# kaadzos-accent-begin: rewritten by kaadzos-accent"
+        print "border-color=" accent
+        print "progress-color=over " accent
+        print "# kaadzos-accent-end"
+      }
+    }
+  ' "$mk_file" > "$mk_tmp" || error "Accent colour" "Could not read $mk_file"
+  mv -f "$mk_tmp" "$mk_file" \
+    || error "Accent colour" "Could not update $mk_file"
+  trap - 0 1 2 15
+}
+
 # fuzzel keeps the dark background; the selection band and the matched text use
 # the accent, with black text on that band.
 write_fuzzel() {
@@ -232,8 +290,13 @@ apply_live() {
         >/tmp/waybar-dock.log 2>&1 &
     fi
   fi
-  # The desktop shortcut icons read the accent when they start, so a restart
-  # shows the new hover colour at once.
+  # Notifications read their config when they start; makoctl reload repaints
+  # the running cards with the new border and progress colour.
+  if have makoctl; then
+    makoctl reload >/dev/null 2>&1 || true
+  fi
+  # The desktop shortcut icons and the analog clock read the accent when they
+  # start, so a restart shows the new colour at once.
   if have kaadzos-desktop-app; then
     kaadzos-desktop-app restart >/dev/null 2>&1 || true
   fi
@@ -246,6 +309,8 @@ apply() {
   write_sway "$ap_hex"
   write_waybar "$ap_hex"
   write_dock "$ap_hex"
+  write_mako "$ap_hex"
+  write_swaylock "$ap_hex"
   write_fuzzel "$ap_hex"
   write_gtk "$ap_hex"
   apply_live "$ap_hex"

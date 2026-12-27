@@ -1,0 +1,68 @@
+#!/bin/sh
+# KaadzOS volume and brightness popup. The GTK layer-shell window lives in
+# kaadzos-osd.py and stays alive for the session; this wrapper validates the
+# level, starts the window when needed and writes one line to its FIFO.
+set -eu
+
+have() {
+  command -v "$1" >/dev/null 2>&1
+}
+
+usage() {
+  echo "usage: kaadzos-osd <volume|brightness> <0-100>" >&2
+  exit 2
+}
+
+[ "$#" -eq 2 ] || usage
+kind=$1
+level=$2
+case $kind in
+  volume|brightness) ;;
+  *) usage ;;
+esac
+case $level in
+  ''|*[!0-9]*) usage ;;
+esac
+if [ "$level" -lt 0 ] || [ "$level" -gt 100 ]; then
+  usage
+fi
+
+# No Wayland session: nothing to draw, and no error for a headless test.
+[ -n "${WAYLAND_DISPLAY:-}" ] || exit 0
+
+runtime=${XDG_RUNTIME_DIR:-/tmp}
+fifo=$runtime/kaadzos-osd.fifo
+pidfile=$runtime/kaadzos-osd.pid
+ready=$runtime/kaadzos-osd.ready
+gui=${KAADZOS_OSD_GUI:-/usr/local/libexec/kaadzos/kaadzos-osd.py}
+python=${KAADZOS_PYTHON:-python3}
+
+have "$python" || exit 0
+[ -r "$gui" ] || exit 0
+mkdir -p "$runtime" 2>/dev/null || exit 0
+
+running=0
+if [ -r "$pidfile" ]; then
+  pid=$(cat "$pidfile" 2>/dev/null || true)
+  case $pid in
+    ''|*[!0-9]*) ;;
+    *) if kill -0 "$pid" 2>/dev/null; then running=1; fi ;;
+  esac
+fi
+
+if [ "$running" -eq 0 ]; then
+  rm -f "$fifo" "$ready" "$pidfile"
+  nohup "$python" "$gui" >/tmp/kaadzos-osd.log 2>&1 &
+fi
+
+tries=0
+while [ "$tries" -lt 40 ] && [ ! -f "$ready" ]; do
+  tries=$((tries + 1))
+  sleep 0.05
+done
+[ -p "$fifo" ] || exit 0
+
+# A bounded write keeps a dying daemon from holding a key press.
+timeout 1 sh -c 'printf "%s %s\n" "$1" "$2" > "$3"' sh \
+  "$kind" "$level" "$fifo" >/dev/null 2>&1 || true
+exit 0

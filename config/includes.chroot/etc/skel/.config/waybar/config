@@ -85,8 +85,8 @@
         "format": "\uf185 {percent}%",
         "tooltip": true,
         "tooltip-format": "Backlight: {percent}%",
-        "on-scroll-up": "brightnessctl set 5%+",
-        "on-scroll-down": "brightnessctl set 5%-"
+        "on-scroll-up": "kaadzos-control brightness-up",
+        "on-scroll-down": "kaadzos-control brightness-down"
     },
     "power-profiles-daemon": {
         "format": "{icon}",

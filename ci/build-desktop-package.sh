@@ -65,21 +65,48 @@ files=(
   usr/share/applications/kaadzos-network.desktop
   usr/share/applications/kaadzos-packages.desktop
   usr/share/applications/kaadzos-settings.desktop
+  usr/share/applications/kaadzos-wallpaper.desktop
   # Fonts and wallpaper.
   usr/share/fonts/truetype/kaadzos/InterTight-Italic[wght].ttf
   usr/share/fonts/truetype/kaadzos/InterTight[wght].ttf
   usr/share/fonts/truetype/kaadzos/OFL.txt
   usr/share/backgrounds/kaadzos/wallpaper.png
   usr/share/backgrounds/kaadzos/wallpaper.svg
-  # Desktop helpers, the menu, the accent, the welcome window and the icons.
+  # Boot login line. The mark and the seven photos are added below when the
+  # source assets are present; the package still builds in a bare checkout.
+  usr/share/plymouth/themes/kaadzos/line.png
+  usr/share/plymouth/themes/kaadzos/kaadzos.plymouth
+  usr/share/plymouth/themes/kaadzos/kaadzos.script
+  # Credits and desktop helpers.
+  usr/share/doc/kaadzos-desktop/wallpaper-credits.md
   usr/local/bin/kaadzos-accent
   usr/local/bin/kaadzos-desktop
   usr/local/bin/kaadzos-desktop-app
+  usr/local/bin/kaadzos-lock
+  usr/local/bin/kaadzos-osd
   usr/local/bin/kaadzos-welcome
   usr/local/bin/kaadzos-welcome-terminal
   usr/local/libexec/kaadzos/desktop-icons.py
   usr/local/libexec/kaadzos/kaadzos-gui.py
+  usr/local/libexec/kaadzos/kaadzos-lock-image.py
+  usr/local/libexec/kaadzos/kaadzos-osd.py
 )
+
+# The artwork assets are supplied separately. Include every file that exists
+# so the package can be built in a checkout where the PNGs are not yet added.
+for name in 01-orbital 02-alley 03-leaves 04-fuji 05-lamp 06-train 07-city; do
+  rel="usr/share/backgrounds/kaadzos/wallpapers/$name.png"
+  if [ -f "$src/$rel" ]; then
+    files+=("$rel")
+  else
+    echo "warning: $rel is not in the source tree; skipped" >&2
+  fi
+done
+if [ -f "$src/usr/share/backgrounds/kaadzos/kaadzos-mark.png" ]; then
+  files+=("usr/share/backgrounds/kaadzos/kaadzos-mark.png")
+else
+  echo "warning: the kaadzos mark PNG is not in the source tree; skipped" >&2
+fi
 
 rm -rf "$pkg"
 mkdir -p "$pkg/DEBIAN"
@@ -96,7 +123,9 @@ done
 # The helpers stay executable; dpkg --root-owner-group sets the owner.
 chmod 0755 "$pkg/usr/local/bin/"* \
   "$pkg/usr/local/libexec/kaadzos/desktop-icons.py" \
-  "$pkg/usr/local/libexec/kaadzos/kaadzos-gui.py"
+  "$pkg/usr/local/libexec/kaadzos/kaadzos-gui.py" \
+  "$pkg/usr/local/libexec/kaadzos/kaadzos-lock-image.py" \
+  "$pkg/usr/local/libexec/kaadzos/kaadzos-osd.py"
 
 cat > "$pkg/DEBIAN/postinst" <<'POSTINST'
 #!/bin/sh
@@ -190,7 +219,7 @@ cat > "$pkg/DEBIAN/control" <<EOF
 Package: kaadzos-desktop
 Version: $version
 Architecture: all
-Depends: epiphany-browser, foot, fuzzel, gir1.2-gtk-3.0, gir1.2-gtklayershell-0.1, mako-notifier, python3-gi, sway, thunar, waybar, zenity
+Depends: epiphany-browser, foot, fuzzel, gir1.2-gtk-3.0, gir1.2-gtklayershell-0.1, mako-notifier, python3-gi, python3-gi-cairo, sway, thunar, waybar, zenity
 Maintainer: KaadzOS <kaadzos@users.noreply.github.com>
 Section: x11
 Priority: optional
@@ -198,9 +227,10 @@ Installed-Size: $installed_size
 Description: KaadzOS desktop and theme files for an installed system
  This package carries the KaadzOS desktop that the ISO installs: the
  generated Sway configuration, the Waybar bar and bottom dock, the
- per-user theme output, the application menu, the accent colour helper,
- the first-login welcome window, the desktop shortcut icons and the
- desktop entries. It installs the same files as the image, and refreshes
+ per-user theme output, the wallpaper grid, the analog desktop clock,
+ the volume and brightness popup, the lock-screen styling, the K mark,
+ the boot splash line, the accent colour helper, the first-login welcome
+ window, the desktop shortcut icons and the desktop entries. It installs the same files as the image, and refreshes
  an existing account's copies on an installed system. The live session is
  never touched, and the package starts no process: the new desktop
  applies at the next login.

@@ -41,6 +41,11 @@ assert "color: #22c55e" in module.css("#22c55e")
 assert module.css("bogus") == module.css("#ffffff")
 commands = [entry[2] for entry in module.SHORTCUTS]
 assert commands == [("foot",), ("thunar",), ("epiphany",)], commands
+# The clock is centered and has three hands; no numbers are drawn.
+hours = module.clock_angles(module.datetime.datetime(2026, 12, 27, 3, 0))
+assert abs(hours[0] - module.math.pi / 2) < 1e-9, hours
+assert abs(hours[1]) < 1e-9, hours
+assert module.CLOCK_DIAMETER >= 200
 print("helpers ok")
 PY
 
@@ -56,6 +61,13 @@ spec.loader.exec_module(module)
 assert module.accent_hex() == "#ffffff", module.accent_hex()
 PY
 
+if python3 -c 'import cairo' 2>/dev/null; then
+  XDG_CONFIG_HOME="$tmp/home/.config" python3 "$py" --self-test \
+    || fail "the clock drawing self-test failed"
+else
+  echo "notice: cairo is absent; the clock drawing self-test skipped"
+fi
+
 # The client must not reserve space or draw above a window.
 if grep -Fq 'auto_exclusive_zone' "$py"; then
   fail "the icons must not claim an exclusive zone"
@@ -65,6 +77,10 @@ if grep -Fq 'GtkLayerShell.Layer.TOP' "$py"; then
 fi
 grep -Fq 'KeyboardMode.NONE' "$py" \
   || fail "the icons must not take the keyboard"
+grep -Fq 'cairo.Region(cairo.RectangleInt(0, 0, 0, 0))' "$py" \
+  || fail "the clock must set an empty input region"
+grep -Fq 'strftime("%a %d %b")' "$py" \
+  || fail "the clock date must be the lowercase day-month form"
 grep -Fq 'kaadzos/desktop-icons\.py' "$wrapper" \
   || fail "the wrapper does not manage the icons process"
 if grep -Fq "pgrep -f 'kaadzos/desktop-icons" "$wrapper"; then

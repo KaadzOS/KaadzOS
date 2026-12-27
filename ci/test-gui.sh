@@ -52,6 +52,7 @@ done
 # otherwise, so a successful --list already proves it.
 echo "== the helpers keep the work =="
 for needle in \
+  "row	appearance	wallpaper-grid	Wallpapers" \
   "row	appearance	wallpaper	Wallpaper" \
   "row	appearance	switch	Night light	kaadzos-control night-light" \
   "row	input	switch	Touchpad tap" \
@@ -95,11 +96,17 @@ if settings.get("keyboard_layout") != "de" or settings.get("touchpad_tap") != "o
 
 sheet = module.css("#22c55e")
 for needle in ("#22c55e", "Inter Tight", "switch:checked", "scale highlight",
-               "row:selected"):
+               "row:selected", "wallpaper-tile", "wallpaper-name"):
     if needle not in sheet:
         raise SystemExit("the stylesheet is missing %r" % needle)
 if module.check_commands("settings") or module.check_commands("control"):
     raise SystemExit("a row runs a command the image does not ship")
+if len(module.WALLPAPERS) != 7:
+    raise SystemExit("the wallpaper grid must list seven images")
+if module.WALLPAPER_DIR != "/usr/share/backgrounds/kaadzos/wallpapers":
+    raise SystemExit("the wallpaper folder changed: %r" % module.WALLPAPER_DIR)
+if not module.MARK_PATH.endswith("/kaadzos-mark.png"):
+    raise SystemExit("the About mark path is wrong: %r" % module.MARK_PATH)
 PY
 
 echo "== the window builds every page =="

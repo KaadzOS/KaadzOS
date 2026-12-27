@@ -28,6 +28,7 @@ fi
 
 for suite in test-search test-file-actions test-control test-settings \
              test-gui test-accent test-desktop-click test-desktop-icons \
+             test-osd test-lock test-wallpapers \
              test-welcome test-network test-packages test-opencode \
              test-install-steps; do
   echo "running ci/$suite.sh"

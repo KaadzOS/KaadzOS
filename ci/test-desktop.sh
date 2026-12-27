@@ -712,5 +712,133 @@ else
   fail "kaadzos-accent must restart the desktop icons"
 fi
 
+# Minimal desktop piece 6: one accent colour reaches the analog clock, the
+# popup, the lock screen, the borders, the notifications and the boot/login
+# art. The wallpaper grid keeps the seven shipped images and a file picker.
+wall_dir="$root/config/includes.chroot/usr/share/backgrounds/kaadzos"
+lock_sh="$root/config/includes.chroot/usr/local/bin/kaadzos-lock"
+lock_py="$root/config/includes.chroot/usr/local/libexec/kaadzos/kaadzos-lock-image.py"
+osd_sh="$root/config/includes.chroot/usr/local/bin/kaadzos-osd"
+osd_py="$root/config/includes.chroot/usr/local/libexec/kaadzos/kaadzos-osd.py"
+mako_conf="$root/config/includes.chroot/etc/skel/.config/mako/config"
+foot_conf="$root/config/includes.chroot/etc/skel/.config/foot/foot.ini"
+swaylock_conf="$root/config/includes.chroot/etc/skel/.config/swaylock/config"
+ply_script="$root/config/includes.chroot/usr/share/plymouth/themes/kaadzos/kaadzos.script"
+wallpaper_desktop="$root/config/includes.chroot/usr/share/applications/kaadzos-wallpaper.desktop"
+credits_file="$root/config/includes.chroot/usr/share/doc/kaadzos-desktop/wallpaper-credits.md"
+
+for script in "$lock_sh" "$osd_sh"; do
+  [ -x "$script" ] || fail "$(basename "$script") is not executable"
+  dash -n "$script" || fail "$(basename "$script") does not parse as POSIX sh"
+done
+for file in "$lock_py" "$osd_py" "$mako_conf" "$foot_conf" \
+            "$swaylock_conf" "$ply_script" "$wallpaper_desktop" \
+            "$credits_file"; do
+  [ -f "$file" ] || fail "piece 6 file is missing: $file"
+done
+for file in "$lock_py" "$osd_py"; do
+  python3 - "$file" <<'PY' || fail "a piece 6 Python helper does not parse"
+import ast, sys
+with open(sys.argv[1], encoding="utf-8") as handle:
+    ast.parse(handle.read(), sys.argv[1])
+PY
+done
+
+# The clock and the popup never take a click.
+grep -Fq 'cairo.Region(cairo.RectangleInt(0, 0, 0, 0))' "$icons_py" \
+  || fail "the analog clock must set an empty input region"
+grep -Fq 'RectangleInt(0, 0, 0, 0)' "$osd_py" \
+  || fail "the popup must set an empty input region"
+grep -Fq 'build_clock' "$icons_py" || fail "the clock window is missing"
+grep -Fq 'strftime("%a %d %b")' "$icons_py" \
+  || fail "the clock must print a lowercase day-month date"
+grep -Fq 'CLOCK_DIAMETER' "$icons_py" || fail "the clock size is missing"
+
+# Sway: orbital default, the lock wrapper, the faint unfocused edge and the
+# wallpaper shortcut.
+grep -Fq 'wallpapers/01-orbital.png fill' "$sway" \
+  || fail "Sway must use the orbital wallpaper by default"
+grep -Fqx 'set $lock /usr/local/bin/kaadzos-lock' "$sway" \
+  || fail "Sway must use the lock wrapper"
+grep -Eq '^client\.focused[[:space:]]+#ffffff #0a0a0a #ffffff #ffffff #ffffff' "$sway" \
+  || fail "the focused border must be 2px accent"
+grep -Eq '^client\.unfocused[[:space:]]+#141414 #000000 #8a8a8a #141414 #141414' "$sway" \
+  || fail "the unfocused border must be the faint line"
+count=$(grep -c 'bindsym \$mod+Shift+w exec kaadzos-settings wallpapers' "$sway" || true)
+[ "$count" -eq 1 ] || fail "Sway needs one Super+Shift+W wallpaper binding"
+
+grep -Fq 'bindsym \$mod+Shift+w exec kaadzos-settings wallpapers' \
+  "$root/theme/generate.sh" || fail "theme/generate.sh is missing Super+Shift+W"
+grep -Fq 'set \$lock /usr/local/bin/kaadzos-lock' "$root/theme/generate.sh" \
+  || fail "theme/generate.sh is missing the lock wrapper"
+
+# The wallpaper grid keeps the seven names, the desktop entry, the file picker
+# and the credits.
+for name in 01-orbital 02-alley 03-leaves 04-fuji 05-lamp 06-train 07-city; do
+  grep -Fq "$name.png" "$gui_py" || fail "the wallpaper grid is missing $name.png"
+done
+grep -Fq 'wallpaper-grid' "$gui_py" || fail "the appearance grid is missing"
+grep -Fq 'on_wallpaper' "$gui_py" || fail "the choose-file wallpaper action was lost"
+grep -qx 'Exec=kaadzos-settings wallpapers' "$wallpaper_desktop" \
+  || fail "the Wallpaper menu entry is wrong"
+for credit in parco-chan andrew-neel clay-banks eric-stoynov andre-benz \
+              andrew-schultz; do
+  grep -Fq "$credit" "$credits_file" || fail "the wallpaper credits miss $credit"
+done
+grep -Fq 'Original KaadzOS artwork' "$credits_file" \
+  || fail "the orbital credit is missing"
+
+# Mako: black card, accent edge marker and rounded corners. The task asks for
+# a left edge; mako can only draw a full border, so the limitation is recorded.
+grep -Fqx 'background-color=#000000' "$mako_conf" || fail "mako must be black"
+grep -Fqx 'border-color=#ffffff' "$mako_conf" \
+  || fail "mako needs an accent border marker"
+grep -Fqx 'border-radius=12' "$mako_conf" \
+  || fail "mako cards must be rounded"
+grep -Fq 'kaadzos-accent-begin' "$mako_conf" \
+  || fail "mako needs the accent marker block"
+grep -Fq 'write_mako' "$accent" || fail "kaadzos-accent must rewrite mako"
+grep -Fq 'makoctl reload' "$accent" || fail "kaadzos-accent must reload mako"
+
+# Lock: plain swaylock with a dimmed cached copy, accent focus edge and black
+# card. The choice is documented because swaylock has no clock here.
+grep -Fqx 'alpha=0.9' "$foot_conf" || fail "foot must use a 0.9 background"
+grep -Fqx 'daemonize' "$swaylock_conf" || fail "swaylock config is missing"
+grep -Fq 'scaling=fill' "$swaylock_conf" \
+  || fail "swaylock needs a scaling mode"
+grep -Fq 'source=' "$lock_sh" \
+  || fail "the lock must fall back to the raw wallpaper"
+grep -Fq 'kaadzos-accent-begin' "$swaylock_conf" \
+  || fail "swaylock needs the accent marker block"
+grep -Fq 'ring-color=ffffff' "$swaylock_conf" \
+  || fail "swaylock needs the accent focus ring"
+grep -Fq 'kaadzos-lock' "$control" || fail "control lock must use the wrapper"
+grep -Fq 'kaadzos-lock prep' "$sway" \
+  || fail "Sway must prepare the dimmed lock wallpaper"
+grep -Fq 'lock-wallpaper.png' "$lock_py" || fail "the lock cache path is missing"
+grep -Fq 'paint_with_alpha' "$lock_py" || fail "the lock helper must dim the image"
+grep -Fq 'write_swaylock' "$accent" || fail "kaadzos-accent must rewrite swaylock"
+
+# Volume and brightness call the popup, both from keys and from the sliders.
+for needle in 'kaadzos-osd' 'osd volume' 'osd brightness'; do
+  grep -Fq -- "$needle" "$control" || fail "control is missing: $needle"
+done
+grep -Fq 'XF86AudioRaiseVolume exec kaadzos-control volume-up' "$sway" \
+  || fail "the media keys must go through the popup"
+grep -Eq 'on-scroll-up.*kaadzos-control brightness-up' "$waybar" \
+  || fail "the bar brightness scroll must show the popup"
+
+# Boot and login: mark plus one thin line. The wordmark is small and the same
+# white line is the only decoration.
+grep -Fq 'line.png' "$ply_script" || fail "the boot splash needs the line"
+grep -Fq 'KAADZOS' "$root/config/includes.chroot/usr/local/bin/kaadzos-install-finalize" \
+  || fail "the login wordmark must be KAADZOS"
+grep -Fq 'mark' "$gui_py" || fail "the About window must use the mark"
+
+for package in python3-gi-cairo python3-cairo; do
+  grep -qx -- "$package" "$packages" \
+    || fail "base.list.chroot is missing: $package"
+done
+
 [ "$failed" -eq 0 ] || exit 1
 echo "desktop configuration is valid"

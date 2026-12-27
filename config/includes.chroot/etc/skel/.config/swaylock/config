@@ -3,20 +3,26 @@ daemonize
 show-failed-attempts
 ignore-empty-password
 font=Inter Tight 11
-image=/usr/share/backgrounds/kaadzos/wallpaper.png
+# Plain swaylock has no clock. kaadzos-lock passes the dimmed current
+# wallpaper with -i; without a cached copy it passes the raw wallpaper, and
+# without any wallpaper this stays a black card. No fixed image here, so a
+# missing default can never stop the lock.
 scaling=fill
 color=000000
-inside-color=0a0a0acc
-ring-color=292929
-key-hl-color=ffffff
-bs-hl-color=ff5c5c
-text-color=ffffff
-inside-clear-color=050505cc
-inside-ver-color=050505cc
+inside-color=000000ee
+inside-clear-color=000000ee
+inside-ver-color=000000ee
 inside-wrong-color=ff5c5ccc
-ring-clear-color=b8b8b8
-ring-ver-color=ffffff
-ring-wrong-color=ff5c5c
+text-color=ffffff
 text-ver-color=ffffff
 text-clear-color=ffffff
 text-wrong-color=000000
+bs-hl-color=ff5c5c
+ring-clear-color=b8b8b8
+ring-wrong-color=ff5c5c
+# kaadzos-accent-begin: rewritten by kaadzos-accent
+key-hl-color=ffffff
+ring-color=ffffff
+ring-ver-color=ffffff
+line-color=ffffff
+# kaadzos-accent-end

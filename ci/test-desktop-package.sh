@@ -26,7 +26,7 @@ test "$(dpkg-deb -f "$deb" Package)" = kaadzos-desktop
 test "$(dpkg-deb -f "$deb" Version)" = 0.5.5
 test "$(dpkg-deb -f "$deb" Architecture)" = all
 depends=$(dpkg-deb -f "$deb" Depends)
-for dep in python3-gi gir1.2-gtk-3.0 gir1.2-gtklayershell-0.1 \
+for dep in python3-gi python3-gi-cairo gir1.2-gtk-3.0 gir1.2-gtklayershell-0.1 \
            sway waybar foot fuzzel thunar epiphany-browser zenity mako-notifier; do
   case ", $depends," in
     *", $dep,"*) ;;
@@ -52,14 +52,37 @@ for path in \
   /etc/skel/.config/waybar/dock.json \
   /etc/skel/.config/waybar/dock.css \
   /usr/share/applications/kaadzos-settings.desktop \
+  /usr/share/applications/kaadzos-wallpaper.desktop \
   /usr/local/bin/kaadzos-desktop \
   /usr/local/bin/kaadzos-accent \
+  /usr/local/bin/kaadzos-lock \
+  /usr/local/bin/kaadzos-osd \
   /usr/local/bin/kaadzos-welcome \
   /usr/local/bin/kaadzos-desktop-app \
   /usr/local/libexec/kaadzos/desktop-icons.py \
   /usr/local/libexec/kaadzos/kaadzos-gui.py \
+  /usr/local/libexec/kaadzos/kaadzos-lock-image.py \
+  /usr/local/libexec/kaadzos/kaadzos-osd.py \
+  /usr/share/doc/kaadzos-desktop/wallpaper-credits.md \
+  /usr/share/plymouth/themes/kaadzos/line.png \
+  /usr/share/plymouth/themes/kaadzos/kaadzos.script \
   /usr/share/backgrounds/kaadzos/wallpaper.png; do
   [ -f "$tmp/root$path" ] || fail "$path is missing"
+done
+test -x "$tmp/root/usr/local/bin/kaadzos-lock" \
+  || fail "the lock wrapper must be executable"
+test -x "$tmp/root/usr/local/bin/kaadzos-osd" \
+  || fail "the OSD wrapper must be executable"
+test -x "$tmp/root/usr/local/libexec/kaadzos/kaadzos-osd.py" \
+  || fail "the OSD client must be executable"
+test -x "$tmp/root/usr/local/libexec/kaadzos/kaadzos-lock-image.py" \
+  || fail "the lock image helper must be executable"
+for name in 01-orbital 02-alley 03-leaves 04-fuji 05-lamp 06-train 07-city; do
+  src="$root/config/includes.chroot/usr/share/backgrounds/kaadzos/wallpapers/$name.png"
+  if [ -f "$src" ]; then
+    test -f "$tmp/root/usr/share/backgrounds/kaadzos/wallpapers/$name.png" \
+      || fail "the wallpaper $name.png is missing from the package"
+  fi
 done
 test -x "$tmp/root/usr/local/bin/kaadzos-desktop-app" \
   || fail "the icon wrapper must be executable"
@@ -80,9 +103,13 @@ echo "== the Sway config keeps the desktop autostart =="
 sway="$tmp/root/etc/skel/.config/sway/config"
 grep -q '^exec /usr/local/bin/kaadzos-desktop-app$' "$sway" \
   || fail "the Sway config must start the desktop icons"
+grep -q '^exec /usr/local/bin/kaadzos-lock prep$' "$sway" \
+  || fail "the Sway config must prepare the lock wallpaper"
 grep -q '^exec /usr/local/bin/kaadzos-desktop watch$' "$sway" \
   || fail "the Sway config must start the desktop-click watcher"
 grep -q 'dock.json' "$sway" || fail "the Sway config must start the dock"
+grep -Fq 'bindsym $mod+Shift+w exec kaadzos-settings wallpapers' "$sway" \
+  || fail "the Sway config must bind Super+Shift+W to the wallpaper grid"
 
 echo "== conffiles: the /etc files only =="
 conffiles=$(dpkg-deb -I "$deb" conffiles | sort)
