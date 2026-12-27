@@ -72,11 +72,12 @@ files=(
   usr/share/fonts/truetype/kaadzos/OFL.txt
   usr/share/backgrounds/kaadzos/wallpaper.png
   usr/share/backgrounds/kaadzos/wallpaper.svg
-  # Boot login line. The mark and the seven photos are added below when the
-  # source assets are present; the package still builds in a bare checkout.
+  # Boot login mark and line.
+  usr/share/plymouth/themes/kaadzos/logo.png
   usr/share/plymouth/themes/kaadzos/line.png
   usr/share/plymouth/themes/kaadzos/kaadzos.plymouth
   usr/share/plymouth/themes/kaadzos/kaadzos.script
+  usr/share/backgrounds/kaadzos/kaadzos-mark.png
   # Credits and desktop helpers.
   usr/share/doc/kaadzos-desktop/wallpaper-credits.md
   usr/local/bin/kaadzos-accent
@@ -92,21 +93,11 @@ files=(
   usr/local/libexec/kaadzos/kaadzos-osd.py
 )
 
-# The artwork assets are supplied separately. Include every file that exists
-# so the package can be built in a checkout where the PNGs are not yet added.
+# The seven final wallpapers are required source files. A missing asset must
+# stop the package build instead of producing a desktop without its artwork.
 for name in 01-orbital 02-alley 03-leaves 04-fuji 05-lamp 06-train 07-city; do
-  rel="usr/share/backgrounds/kaadzos/wallpapers/$name.png"
-  if [ -f "$src/$rel" ]; then
-    files+=("$rel")
-  else
-    echo "warning: $rel is not in the source tree; skipped" >&2
-  fi
+  files+=("usr/share/backgrounds/kaadzos/wallpapers/$name.png")
 done
-if [ -f "$src/usr/share/backgrounds/kaadzos/kaadzos-mark.png" ]; then
-  files+=("usr/share/backgrounds/kaadzos/kaadzos-mark.png")
-else
-  echo "warning: the kaadzos mark PNG is not in the source tree; skipped" >&2
-fi
 
 rm -rf "$pkg"
 mkdir -p "$pkg/DEBIAN"

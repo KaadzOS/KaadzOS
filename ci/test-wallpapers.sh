@@ -1,19 +1,18 @@
 #!/bin/sh
-# Checks for the seven wallpaper assets and the places that name them. The
-# final PNGs are supplied separately, so a checkout without them reports a
-# notice instead of failing every unrelated helper run. When the files are
-# present, this test checks their names, PNG headers and the credits table.
+# Checks for the seven wallpaper assets, the K mark and the places that name
+# them. The files are required: a missing asset fails the test and the package
+# build instead of leaving a desktop without its artwork.
 set -eu
 
 root=$(cd "$(dirname "$0")/.." && pwd)
 dir="$root/config/includes.chroot/usr/share/backgrounds/kaadzos"
 walls="$dir/wallpapers"
 sway="$root/config/includes.chroot/etc/skel/.config/sway/config"
-lock="$root/config/includes.chroot/etc/skel/.config/swaylock/config"
 gui="$root/config/includes.chroot/usr/local/libexec/kaadzos/kaadzos-gui.py"
 build="$root/ci/build-desktop-package.sh"
 credits="$root/config/includes.chroot/usr/share/doc/kaadzos-desktop/wallpaper-credits.md"
 mark="$dir/kaadzos-mark.png"
+plymouth="$root/config/includes.chroot/usr/share/plymouth/themes/kaadzos/logo.png"
 
 failed=0
 fail() {
@@ -21,45 +20,56 @@ fail() {
   failed=1
 }
 
-names='01-orbital 02-alley 03-leaves 04-fuji 05-lamp 06-train 07-city'
-missing=0
-for name in $names; do
-  path="$walls/$name.png"
-  if [ ! -f "$path" ]; then
-    missing=$((missing + 1))
-    continue
-  fi
-  head=$(dd if="$path" bs=8 count=1 2>/dev/null | od -An -tx1 | tr -d ' \n')
-  [ "$head" = "89504e470d0a1a0a" ] || fail "$name.png is not a PNG"
-done
-
-# The default and the fallback must both name the orbital image.
-grep -Fq 'wallpapers/01-orbital.png fill' "$sway" \
-  || fail "Sway must use the orbital wallpaper by default"
-grep -Fq 'source=' "$root/config/includes.chroot/usr/local/bin/kaadzos-lock" \
-  || fail "the lock must fall back to the raw wallpaper"
-grep -Fq '07-city.png' "$gui" || fail "the wallpaper grid must list all seven"
-
 for name in 01-orbital 02-alley 03-leaves 04-fuji 05-lamp 06-train 07-city; do
+  [ -f "$walls/$name.png" ] || fail "$name.png is missing"
+  grep -Fq "\"$name.png\"" "$gui" \
+    || fail "the wallpaper grid does not list $name.png"
   grep -Fq "$name" "$build" || fail "the package does not name $name.png"
 done
+[ -f "$mark" ] || fail "kaadzos-mark.png is missing"
+[ -f "$plymouth" ] || fail "the Plymouth logo is missing"
+
+# Every wallpaper must be the supplied 2560x1440 PNG. The mark must be a PNG
+# with an alpha channel.
+python3 - "$walls" "$mark" <<'PY' || failed=1
+import glob
+import os
+import struct
+import sys
+
+walls, mark = sys.argv[1], sys.argv[2]
+for path in sorted(glob.glob(os.path.join(walls, "*.png"))):
+    if os.path.basename(path) == "README.md":
+        continue
+    head = open(path, "rb").read(26)
+    if head[:8] != b"\x89PNG\r\n\x1a\n":
+        raise SystemExit("%s is not a PNG" % path)
+    width, height = struct.unpack(">II", head[16:24])
+    if (width, height) != (2560, 1440):
+        raise SystemExit("%s is %dx%d, not 2560x1440" % (path, width, height))
+
+head = open(mark, "rb").read(26)
+if head[:8] != b"\x89PNG\r\n\x1a\n":
+    raise SystemExit("kaadzos-mark.png is not a PNG")
+depth, color = head[24], head[25]
+if color != 6:
+    raise SystemExit("the mark has no alpha channel (colour type %d)" % color)
+print("seven 2560x1440 wallpapers and an alpha mark are valid")
+PY
+
+# The default must name the orbital image, and the grid must read the installed
+# folder. The old wallpaper paths stay in the package.
+grep -Fq 'wallpapers/01-orbital.png fill' "$sway" \
+  || fail "Sway must use the orbital wallpaper by default"
+grep -Fq 'WALLPAPER_DIR = "/usr/share/backgrounds/kaadzos/wallpapers"' "$gui" \
+  || fail "the grid must read the installed wallpaper folder"
 
 for credit in parco-chan andrew-neel clay-banks eric-stoynov andre-benz \
               andrew-schultz; do
   grep -Fq "$credit" "$credits" || fail "the credits are missing: $credit"
 done
 
-if [ ! -f "$mark" ]; then
-  echo "notice: the seven PNGs and the K mark are not in this tree yet ($missing/7 wallpapers)"
-  echo "notice: run this test again after the final assets are added"
-  [ "$failed" -eq 0 ] || exit 1
-  exit 0
-fi
-
-# The mark must be a PNG too. A transparent mark has an alpha channel, but the
-# package only needs the file to decode as PNG.
-head=$(dd if="$mark" bs=8 count=1 2>/dev/null | od -An -tx1 | tr -d ' \n')
-[ "$head" = "89504e470d0a1a0a" ] || fail "kaadzos-mark.png is not a PNG"
+cmp -s "$mark" "$plymouth" || fail "the Plymouth logo is not the K mark"
 
 [ "$failed" -eq 0 ] || exit 1
 echo "seven wallpapers and the K mark are valid"

@@ -64,8 +64,10 @@ for path in \
   /usr/local/libexec/kaadzos/kaadzos-lock-image.py \
   /usr/local/libexec/kaadzos/kaadzos-osd.py \
   /usr/share/doc/kaadzos-desktop/wallpaper-credits.md \
+  /usr/share/plymouth/themes/kaadzos/logo.png \
   /usr/share/plymouth/themes/kaadzos/line.png \
   /usr/share/plymouth/themes/kaadzos/kaadzos.script \
+  /usr/share/backgrounds/kaadzos/kaadzos-mark.png \
   /usr/share/backgrounds/kaadzos/wallpaper.png; do
   [ -f "$tmp/root$path" ] || fail "$path is missing"
 done
@@ -79,10 +81,9 @@ test -x "$tmp/root/usr/local/libexec/kaadzos/kaadzos-lock-image.py" \
   || fail "the lock image helper must be executable"
 for name in 01-orbital 02-alley 03-leaves 04-fuji 05-lamp 06-train 07-city; do
   src="$root/config/includes.chroot/usr/share/backgrounds/kaadzos/wallpapers/$name.png"
-  if [ -f "$src" ]; then
-    test -f "$tmp/root/usr/share/backgrounds/kaadzos/wallpapers/$name.png" \
-      || fail "the wallpaper $name.png is missing from the package"
-  fi
+  [ -f "$src" ] || fail "the source wallpaper $name.png is missing"
+  test -f "$tmp/root/usr/share/backgrounds/kaadzos/wallpapers/$name.png" \
+    || fail "the wallpaper $name.png is missing from the package"
 done
 test -x "$tmp/root/usr/local/bin/kaadzos-desktop-app" \
   || fail "the icon wrapper must be executable"
