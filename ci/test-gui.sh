@@ -1,0 +1,115 @@
+#!/bin/sh
+# Checks for the GTK 3 Settings and Control Centre window.
+#
+# The page table, the state parser, the settings reader and the stylesheet are
+# plain Python, so they are checked without a display. When python3-gi, GTK 3
+# and Xvfb are in the container, the test also builds every page in a real GTK
+# session, which catches a widget that no longer exists.
+set -eu
+
+root=$(cd "$(dirname "$0")/.." && pwd)
+gui="$root/config/includes.chroot/usr/local/libexec/kaadzos/kaadzos-gui.py"
+
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+
+fail() {
+  echo "FAIL: $*" >&2
+  exit 1
+}
+
+[ -r "$gui" ] || fail "kaadzos-gui.py is missing"
+
+python3 - "$gui" <<'PY' || fail "kaadzos-gui.py does not parse as Python"
+import ast, sys
+with open(sys.argv[1], encoding="utf-8") as handle:
+    ast.parse(handle.read(), sys.argv[1])
+PY
+
+export XDG_CONFIG_HOME="$tmp/config"
+mkdir -p "$XDG_CONFIG_HOME/kaadzos"
+printf 'accent=blue\n' > "$XDG_CONFIG_HOME/kaadzos/theme.conf"
+printf 'keyboard_layout=de\ntouchpad_tap=off\n' \
+  > "$XDG_CONFIG_HOME/kaadzos/settings.conf"
+
+echo "== both page tables are complete =="
+python3 "$gui" settings --list > "$tmp/settings.txt" \
+  || fail "the settings page table is invalid"
+python3 "$gui" control --list > "$tmp/control.txt" \
+  || fail "the control page table is invalid"
+
+for page in appearance input display network printers hardware bluetooth \
+            sound power packages opencode defaults about; do
+  grep -Fq -- "page	$page" "$tmp/settings.txt" \
+    || fail "the settings table is missing the $page page"
+done
+for page in network sound display bluetooth accent power printers session; do
+  grep -Fq -- "page	$page" "$tmp/control.txt" \
+    || fail "the control table is missing the $page page"
+done
+
+# Every row points at a command the image ships; the module refuses to start
+# otherwise, so a successful --list already proves it.
+echo "== the helpers keep the work =="
+for needle in \
+  "row	appearance	wallpaper	Wallpaper" \
+  "row	appearance	switch	Night light	kaadzos-control night-light" \
+  "row	input	switch	Touchpad tap" \
+  "row	hardware	show	System information	kaadzos-settings system-info" \
+  "row	printers	action	Printers: manage	kaadzos-settings printer-manager"; do
+  grep -Fq -- "$needle" "$tmp/settings.txt" \
+    || fail "the settings table is missing: $needle"
+done
+for needle in \
+  "row	sound	slider	Output volume	kaadzos-control volume-set" \
+  "row	display	slider	Brightness	kaadzos-control brightness-set" \
+  "row	power	choice	Power profile	kaadzos-control power-profile-set" \
+  "row	session	confirm	Restart	kaadzos-control reboot --force"; do
+  grep -Fq -- "$needle" "$tmp/control.txt" \
+    || fail "the control table is missing: $needle"
+done
+
+echo "== the accent and the state come from the user's files =="
+python3 - "$gui" <<'PY' || fail "the accent, state or settings helpers are wrong"
+import importlib.util
+import sys
+
+spec = importlib.util.spec_from_file_location("kaadzos_gui", sys.argv[1])
+module = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(module)
+
+if module.accent_name() != "blue":
+    raise SystemExit("theme.conf accent was not read: %r" % module.accent_name())
+if module.accent_hex() != "#3b82f6":
+    raise SystemExit("the blue accent hex is wrong: %r" % module.accent_hex())
+if module.accent_hex("/nonexistent/theme.conf") != "#ffffff":
+    raise SystemExit("the default accent must be white")
+
+state = module.parse_state("volume=35\nmuted=on\nnetwork=Connected to eth0\n")
+if state.get("volume") != "35" or state.get("network") != "Connected to eth0":
+    raise SystemExit("parse_state lost a value: %r" % state)
+
+settings = module.read_settings()
+if settings.get("keyboard_layout") != "de" or settings.get("touchpad_tap") != "off":
+    raise SystemExit("settings.conf was not read: %r" % settings)
+
+sheet = module.css("#22c55e")
+for needle in ("#22c55e", "Inter Tight", "switch:checked", "scale highlight",
+               "row:selected"):
+    if needle not in sheet:
+        raise SystemExit("the stylesheet is missing %r" % needle)
+if module.check_commands("settings") or module.check_commands("control"):
+    raise SystemExit("a row runs a command the image does not ship")
+PY
+
+echo "== the window builds every page =="
+if python3 -c 'import gi' 2>/dev/null && command -v xvfb-run >/dev/null 2>&1; then
+  for app in settings control; do
+    xvfb-run -a python3 "$gui" "$app" --self-test \
+      || fail "the $app window could not build its pages"
+  done
+else
+  echo "notice: python3-gi or xvfb-run is absent; page construction skipped"
+fi
+
+echo "gui test passed"

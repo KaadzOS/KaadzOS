@@ -4,7 +4,6 @@
     "height": 34,
     "spacing": 0,
     "modules-left": ["custom/apps", "sway/workspaces", "sway/mode"],
-    "modules-center": ["clock"],
     "modules-right": ["custom/install", "custom/packages", "custom/control", "network", "bluetooth", "backlight", "power-profiles-daemon", "pulseaudio", "idle_inhibitor", "battery", "tray"],
     "sway/workspaces": {
         "format": "{name}",
@@ -41,11 +40,6 @@
         "tooltip": true,
         "tooltip-format": "Control Centre\nAudio, devices, display and session",
         "on-click": "kaadzos-control"
-    },
-    "clock": {
-        "format": "{:%a %d %b  %H:%M}",
-        "tooltip-format": "<tt>{calendar}</tt>",
-        "calendar": { "mode": "month" }
     },
     "network": {
         "format-wifi": "\uf1eb {essid}",

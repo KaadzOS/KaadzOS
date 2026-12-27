@@ -17,13 +17,13 @@ fail() {
 }
 
 echo "== build the package =="
-bash "$root/ci/build-desktop-package.sh" 0.5.4 "$tmp/debs"
-deb="$tmp/debs/kaadzos-desktop_0.5.4_all.deb"
+bash "$root/ci/build-desktop-package.sh" 0.5.5 "$tmp/debs"
+deb="$tmp/debs/kaadzos-desktop_0.5.5_all.deb"
 test -f "$deb" || fail "the .deb was not built"
 
 echo "== check the control metadata =="
 test "$(dpkg-deb -f "$deb" Package)" = kaadzos-desktop
-test "$(dpkg-deb -f "$deb" Version)" = 0.5.4
+test "$(dpkg-deb -f "$deb" Version)" = 0.5.5
 test "$(dpkg-deb -f "$deb" Architecture)" = all
 depends=$(dpkg-deb -f "$deb" Depends)
 for dep in python3-gi gir1.2-gtk-3.0 gir1.2-gtklayershell-0.1 \
@@ -57,6 +57,7 @@ for path in \
   /usr/local/bin/kaadzos-welcome \
   /usr/local/bin/kaadzos-desktop-app \
   /usr/local/libexec/kaadzos/desktop-icons.py \
+  /usr/local/libexec/kaadzos/kaadzos-gui.py \
   /usr/share/backgrounds/kaadzos/wallpaper.png; do
   [ -f "$tmp/root$path" ] || fail "$path is missing"
 done
@@ -64,6 +65,8 @@ test -x "$tmp/root/usr/local/bin/kaadzos-desktop-app" \
   || fail "the icon wrapper must be executable"
 test -x "$tmp/root/usr/local/libexec/kaadzos/desktop-icons.py" \
   || fail "the icon client must be executable"
+test -x "$tmp/root/usr/local/libexec/kaadzos/kaadzos-gui.py" \
+  || fail "the settings window must be executable"
 
 echo "== live-only files stay out =="
 for path in \

@@ -81,6 +81,11 @@ for_window [app_id="foot" title="KaadzOS Terminal"] floating enable, resize set 
 # The first-login welcome is a plain floating dialog: centred, dismissable and
 # never fullscreen.
 for_window [title="Welcome to KaadzOS"] floating enable, resize set 640 480, move position center
+# Settings and the Control Centre are application windows, so they float at a
+# fixed size in the centre instead of tiling. The app_id comes from the GTK
+# application's program name (kaadzos-settings and kaadzos-control).
+for_window [app_id="kaadzos-settings"] floating enable, resize set 940 660, move position center
+for_window [app_id="kaadzos-control"] floating enable, resize set 900 640, move position center
 # Calamares runs on Wayland (app_id, sometimes reverse-DNS) or under XWayland
 # (class only), so match both. Sway criteria are regex, so a bare "calamares"
 # also matches io.calamares.calamares.
@@ -240,7 +245,6 @@ cat > "$cfg/waybar/config" <<WBAR
     "height": 34,
     "spacing": 0,
     "modules-left": ["custom/apps", "sway/workspaces", "sway/mode"],
-    "modules-center": ["clock"],
     "modules-right": ["custom/install", "custom/packages", "custom/control", "network", "bluetooth", "backlight", "power-profiles-daemon", "pulseaudio", "idle_inhibitor", "battery", "tray"],
     "sway/workspaces": {
         "format": "{name}",
@@ -277,11 +281,6 @@ cat > "$cfg/waybar/config" <<WBAR
         "tooltip": true,
         "tooltip-format": "Control Centre\nAudio, devices, display and session",
         "on-click": "kaadzos-control"
-    },
-    "clock": {
-        "format": "{:%a %d %b  %H:%M}",
-        "tooltip-format": "<tt>{calendar}</tt>",
-        "calendar": { "mode": "month" }
     },
     "network": {
         "format-wifi": "\uf1eb {essid}",

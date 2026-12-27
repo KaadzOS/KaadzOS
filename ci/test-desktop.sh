@@ -15,6 +15,7 @@ control="$root/config/includes.chroot/usr/local/bin/kaadzos-control"
 control_desktop="$root/config/includes.chroot/usr/share/applications/kaadzos-control.desktop"
 settings="$root/config/includes.chroot/usr/local/bin/kaadzos-settings"
 settings_desktop="$root/config/includes.chroot/usr/share/applications/kaadzos-settings.desktop"
+gui_py="$root/config/includes.chroot/usr/local/libexec/kaadzos/kaadzos-gui.py"
 packages_cli="$root/config/includes.chroot/usr/local/bin/kaadzos-packages"
 packages_desktop="$root/config/includes.chroot/usr/share/applications/kaadzos-packages.desktop"
 search="$root/config/includes.chroot/usr/local/bin/kaadzos-search"
@@ -220,6 +221,40 @@ grep -q 'KAADZOS_SETTINGS_MISSING' "$session_ready" \
 grep -Fq 'include ~/.config/sway/config.d/*.conf' "$session_ready" \
   || fail "kaadzos-session-ready must assert the config.d include"
 
+# Settings and the Control Centre are real GTK 3 windows, not zenity chains.
+# One Python application carries both windows, and each page row runs the same
+# helper subcommand a terminal uses, so the image needs no new package.
+[ -r "$gui_py" ] || fail "$gui_py is missing"
+python3 - "$gui_py" <<'PY' || fail "kaadzos-gui.py does not parse as Python"
+import ast, sys
+with open(sys.argv[1], encoding="utf-8") as handle:
+    ast.parse(handle.read(), sys.argv[1])
+PY
+for needle in 'kaadzos-gui.py' '--page'; do
+  grep -Fq -- "$needle" "$settings" \
+    || fail "kaadzos-settings does not open the window: $needle"
+  grep -Fq -- "$needle" "$control" \
+    || fail "kaadzos-control does not open the window: $needle"
+done
+for needle in 'kaadzos-gui.py' '"kind": "slider"' '"kind": "switch"' \
+              'Gtk.HeaderBar' 'Inter Tight' 'accent'; do
+  grep -Fq -- "$needle" "$gui_py" \
+    || fail "the window is missing: $needle"
+done
+if grep -Eq 'zenity --(list|scale|entry|info|question|file-selection)' \
+    "$settings" "$control"; then
+  fail "settings and control must not build zenity dialogs"
+fi
+for needle in 'for_window [app_id="kaadzos-settings"]' \
+              'for_window [app_id="kaadzos-control"]'; do
+  grep -Fq -- "$needle" "$sway" \
+    || fail "the Sway config must float the app window: $needle"
+  grep -Fq -- "$needle" "$root/theme/generate.sh" \
+    || fail "theme/generate.sh does not generate: $needle"
+done
+grep -Fq 'GLib.set_prgname' "$gui_py" \
+  || fail "the window must set its Wayland app_id"
+
 # Packages: one base helper, one desktop entry, one Sway binding, one Waybar
 # module and the Settings row. Synaptic itself stays in the admin pack.
 [ -x "$packages_cli" ] || fail "$packages_cli is not executable"
@@ -242,8 +277,8 @@ grep -q '"on-click": "kaadzos-packages"' "$waybar" \
 grep -q '#custom-packages' "$style" || fail "Waybar style is missing #custom-packages"
 grep -q '#custom-packages' "$root/theme/generate.sh" \
   || fail "theme/generate.sh does not generate #custom-packages"
-grep -Fq '"Packages" "Software and optional packs"' "$settings" \
-  || fail "kaadzos-settings is missing the Packages row"
+grep -Fq '"Packages", "Software and optional packs"' "$gui_py" \
+  || fail "the settings window is missing the Packages page"
 grep -Fq 'packages) packages' "$settings" \
   || fail "kaadzos-settings is missing the packages subcommand"
 [ -f "$root/packs/admin.pack" ] || fail "packs/admin.pack is missing"
@@ -265,22 +300,22 @@ for pack in printing hardware network; do
   grep -qx "hook=$pack" "$root/packs/$pack.pack" \
     || fail "$pack pack does not reference its hook"
 done
-grep -Fq 'Printers: manage' "$control" \
-  || fail "kaadzos-control is missing the printers entry"
-grep -Fq 'Hardware: tools' "$control" \
-  || fail "kaadzos-control is missing the hardware entry"
+grep -Fq 'Printers: manage' "$gui_py" \
+  || fail "the control window is missing the printers entry"
+grep -Fq 'Hardware: tools' "$gui_py" \
+  || fail "the control window is missing the hardware entry"
 grep -Fq 'kaadzos-settings printers' "$control" \
   || fail "control centre must delegate printers to settings"
 grep -Fq 'kaadzos-settings hardware' "$control" \
   || fail "control centre must delegate hardware to settings"
-grep -Fq '"Printers" "Printers, scanners and queue status"' "$settings" \
-  || fail "kaadzos-settings is missing the Printers row"
-grep -Fq '"Hardware" "Disks, firmware, SMART and sensors"' "$settings" \
-  || fail "kaadzos-settings is missing the Hardware row"
-grep -Fq 'printers) printers' "$settings" \
-  || fail "kaadzos-settings is missing the printers subcommand"
-grep -Fq 'hardware) hardware' "$settings" \
-  || fail "kaadzos-settings is missing the hardware subcommand"
+grep -Fq '"Printers", "Printers, scanners and queue status"' "$gui_py" \
+  || fail "the settings window is missing the Printers page"
+grep -Fq '"Hardware", "Disks, firmware, SMART and sensors"' "$gui_py" \
+  || fail "the settings window is missing the Hardware page"
+grep -Fq 'printers) open_page printers' "$settings" \
+  || fail "kaadzos-settings is missing the printers page"
+grep -Fq 'hardware) open_page hardware' "$settings" \
+  || fail "kaadzos-settings is missing the hardware page"
 grep -Fq 'Setting\tPrinters\tprinters' "$search" \
   || fail "kaadzos-search is missing the Printers setting"
 grep -Fq 'Setting\tHardware\thardware' "$search" \
@@ -424,14 +459,16 @@ grep -Fq 'kaadzos-accent-end' "$style" \
   || fail "Waybar style is missing the accent end marker"
 grep -Fq 'kaadzos-accent-begin' "$root/theme/generate.sh" \
   || fail "theme/generate.sh does not generate the accent block"
-grep -Fq 'Appearance: accent colour' "$settings" \
-  || fail "the settings appearance menu is missing the accent row"
+grep -Fq '"kind": "accent"' "$gui_py" \
+  || fail "the window is missing the accent row"
 grep -Fq 'accent) accent' "$settings" \
   || fail "kaadzos-settings is missing the accent subcommand"
-grep -Fq 'Accent colour' "$control" \
-  || fail "the control centre menu is missing the accent row"
+grep -Fq 'Accent colour' "$gui_py" \
+  || fail "the control centre is missing the accent page"
 grep -Fq 'accent) accent_picker' "$control" \
   || fail "kaadzos-control is missing the accent subcommand"
+grep -Fq 'accent-set) accent_set' "$control" \
+  || fail "kaadzos-control is missing the accent swatch action"
 
 # One plain black wallpaper field, and neither generator draws decoration.
 if grep -Eq '<path|<circle' "$wall_svg"; then
@@ -572,6 +609,18 @@ for command in foot thunar epiphany kaadzos-settings kaadzos-control; do
 done
 grep -Fq '"on-click": "kaadzos-desktop menu"' "$dock_json" \
   || fail "the dock clock must open the app menu"
+# One clock only. The dock keeps the date and time on its right; the top bar
+# carries the workspaces and the session modules.
+if grep -q '"modules-center": \["clock"\]' "$waybar"; then
+  fail "the top bar must not carry a clock; the dock clock is the only one"
+fi
+if grep -q '"modules-center": \["clock"\]' "$root/theme/generate.sh"; then
+  fail "theme/generate.sh still generates a top-bar clock"
+fi
+count=$(grep -c '"modules-right": \["clock"\]' "$dock_json" || true)
+[ "$count" -eq 1 ] || fail "the dock must keep the clock on its right side"
+count=$(grep -c '"modules-right": \["clock"\]' "$root/theme/generate.sh" || true)
+[ "$count" -eq 1 ] || fail "theme/generate.sh must generate one dock clock"
 grep -Fq 'kaadzos-accent-begin' "$dock_css" \
   || fail "the dock stylesheet is missing the accent block"
 grep -Fq '#custom-terminal:hover' "$dock_css" \

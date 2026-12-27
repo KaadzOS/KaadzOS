@@ -1,7 +1,9 @@
 #!/bin/sh
 # Functional checks for kaadzos-settings without touching the host session.
 # Every external command is a fake first in PATH, and XDG_CONFIG_HOME points
-# at a throwaway tree so overrides and settings.conf stay under the test.
+# at a throwaway tree so overrides and settings.conf stay under the test. The
+# window is stubbed through KAADZOS_GUI, so these checks cover the actions
+# behind every row.
 set -eu
 
 root=$(cd "$(dirname "$0")/.." && pwd)
@@ -22,6 +24,8 @@ export PATH="$bin:$PATH"
 export KAADZOS_TEST_LOG="$log"
 export KAADZOS_FILE_ACTION="$file_action"
 export KAADZOS_OS_RELEASE="$tmp/os-release"
+export KAADZOS_GUI="$bin/kaadzos-gui"
+export KAADZOS_PYTHON="$(command -v python3)"
 
 cat > "$tmp/os-release" <<'EOF'
 PRETTY_NAME="KaadzOS 0.4 test"
@@ -34,15 +38,15 @@ write_logger() {
 {
   printf '%s' '$name'
   for arg in "\$@"; do printf ' [%s]' "\$arg"; done
-  printf '\\n'
+  printf '\n'
 } >> "\$KAADZOS_TEST_LOG"
 EOF
   chmod +x "$bin/$name"
 }
 
 for command in gsettings xdg-settings xdg-mime swaymsg notify-send \
-                kaadzos-control kaadzos-network kaadzos-packages \
-                kaadzos-bluetooth opencode kaadzos-opencode kaadzos-accent nmcli \
+               kaadzos-control kaadzos-network kaadzos-packages \
+               kaadzos-bluetooth opencode kaadzos-opencode kaadzos-accent nmcli \
                pavucontrol wlr-randr system-config-printer lpstat simple-scan \
                scanimage gnome-firmware fwupdmgr gnome-disks gparted \
                gparted-pkexec gsmartcontrol sensors inxi; do
@@ -62,28 +66,17 @@ fi
 EOF
 chmod +x "$bin/gsettings"
 
-cat > "$bin/zenity" <<'EOF'
+# The settings window, stubbed: it records the page it was asked to open.
+cat > "$bin/kaadzos-gui" <<'EOF'
 #!/bin/sh
 {
-  printf 'zenity'
+  printf 'kaadzos-gui'
   for arg in "$@"; do printf ' [%s]' "$arg"; done
   printf '\n'
 } >> "$KAADZOS_TEST_LOG"
-if [ "${FAKE_ZENITY_CANCEL:-0}" = 1 ]; then
-  exit 1
-fi
-for arg in "$@"; do
-  case $arg in
-    --list) printf '%s\n' "${FAKE_ZENITY_CHOICE:-}"; exit 0 ;;
-    --entry) printf '%s\n' "${FAKE_ZENITY_ENTRY:-}"; exit 0 ;;
-    --file-selection) printf '%s\n' "${FAKE_ZENITY_FILE:-}"; exit 0 ;;
-    --info|--text-info) exit 0 ;;
-    --question) exit 0 ;;
-  esac
-done
 exit 0
 EOF
-chmod +x "$bin/zenity"
+chmod +x "$bin/kaadzos-gui"
 
 failed=0
 fail() {
@@ -101,6 +94,10 @@ expect() {
     fail "expected command: $1"
     sed 's/^/  got: /' "$log" >&2
   }
+}
+
+expect_window() {
+  expect "kaadzos-gui [settings] [--page] [$1]"
 }
 
 dash -n "$helper" || fail "kaadzos-settings does not parse as POSIX sh"
@@ -150,23 +147,34 @@ expect 'gsettings [set] [org.gnome.desktop.interface] [gtk-theme] [Adwaita]'
 run light-style
 expect 'gsettings [set] [org.gnome.desktop.interface] [color-scheme] [default]'
 
-FAKE_ZENITY_ENTRY='Inter Tight 12'
-export FAKE_ZENITY_ENTRY
-run font
+run font 'Inter Tight 12'
 expect 'gsettings [set] [org.gnome.desktop.interface] [font-name] [Inter Tight 12]'
+grep -Fq 'font=Inter Tight 12' "$state" \
+  || fail "the interface font was not persisted"
 
-FAKE_ZENITY_ENTRY=Adwaita
-export FAKE_ZENITY_ENTRY
-run icons
+run icons Adwaita
 expect 'gsettings [set] [org.gnome.desktop.interface] [icon-theme] [Adwaita]'
+
+# A row without a value opens the matching page instead of a dialog.
+run font
+expect_window appearance
+run icons
+expect_window appearance
+run appearance
+expect_window appearance
+run input
+expect_window input
+run wallpaper
+expect_window appearance
+run menu
+expect_window appearance
+run printers
+expect_window printers
+run hardware
+expect_window hardware
 
 run accent blue
 expect 'kaadzos-accent [blue]'
-
-FAKE_ZENITY_CHOICE='Appearance: accent colour'
-export FAKE_ZENITY_CHOICE
-run appearance
-expect 'kaadzos-accent []'
 
 run browser
 expect 'xdg-settings [set] [default-web-browser] [epiphany.desktop]'
@@ -174,39 +182,20 @@ expect 'xdg-settings [set] [default-web-browser] [epiphany.desktop]'
 run file-manager
 expect 'xdg-mime [default] [thunar.desktop] [inode/directory]'
 
-run about
-expect 'zenity [--info] [--no-markup] [--title=About KaadzOS]'
-grep -Fq 'KaadzOS 0.4 test' "$log" \
-  || fail "About did not read the os-release fixture"
+out=$("$helper" about 2>/dev/null || true)
+case $out in
+  *'KaadzOS 0.4 test'*) ;;
+  *) fail "About did not read the os-release fixture: $out" ;;
+esac
 
-FAKE_ZENITY_CHOICE=About
-export FAKE_ZENITY_CHOICE
-run
-expect 'zenity [--info] [--no-markup] [--title=About KaadzOS]'
-
-FAKE_ZENITY_CHOICE=Packages
-export FAKE_ZENITY_CHOICE
-run
+run packages
 expect 'kaadzos-packages'
 
-FAKE_ZENITY_CHOICE=OpenCode
-export FAKE_ZENITY_CHOICE
-run
+run opencode
 expect 'kaadzos-opencode'
-
-FAKE_ZENITY_CANCEL=1
-export FAKE_ZENITY_CANCEL
-: > "$log"
-run
-if grep -Fq 'gsettings [set]' "$log"; then
-  fail "a cancelled menu still changed a setting"
-fi
-
-unset FAKE_ZENITY_CANCEL
 
 run display
 expect 'wlr-randr'
-expect 'zenity [--text-info] [--title=Display]'
 write_logger wdisplays
 run display
 expect 'wdisplays'
@@ -219,68 +208,37 @@ expect 'kaadzos-network'
 rm -f "$bin/kaadzos-network"
 run network
 expect 'nmcli [device] [status]'
-expect 'zenity [--text-info] [--title=Network]'
 write_logger nm-connection-editor
 run network
 expect 'nm-connection-editor'
 
-FAKE_ZENITY_CHOICE=Printers
-export FAKE_ZENITY_CHOICE
-run
-expect 'zenity [--list] [--title=Printers and scanners]'
-
-FAKE_ZENITY_CHOICE='Printers: manage'
-export FAKE_ZENITY_CHOICE
-run printers
+# Printers and hardware use the same probed actions the old menus did.
+run printer-manager
 expect 'system-config-printer'
 
-FAKE_ZENITY_CHOICE='Printers: status'
-export FAKE_ZENITY_CHOICE
-run printers
+run printer-status
 expect 'lpstat [-t]'
-expect 'zenity [--text-info] [--title=Printers]'
 
-FAKE_ZENITY_CHOICE='Scanner: scan'
-export FAKE_ZENITY_CHOICE
-run printers
+run scanner
 expect 'simple-scan'
 
-FAKE_ZENITY_CHOICE=Hardware
-export FAKE_ZENITY_CHOICE
-run
-expect 'zenity [--list] [--title=Hardware]'
-
-FAKE_ZENITY_CHOICE='Hardware: disks'
-export FAKE_ZENITY_CHOICE
-run hardware
+run disks
 expect 'gnome-disks'
 
-FAKE_ZENITY_CHOICE='Hardware: partitions'
-export FAKE_ZENITY_CHOICE
-run hardware
+run partitions
 expect 'gparted-pkexec'
 
-FAKE_ZENITY_CHOICE='Hardware: firmware'
-export FAKE_ZENITY_CHOICE
-run hardware
+run firmware
 expect 'gnome-firmware'
 
-FAKE_ZENITY_CHOICE='Hardware: SMART'
-export FAKE_ZENITY_CHOICE
-run hardware
+run smart
 expect 'gsmartcontrol'
 
-FAKE_ZENITY_CHOICE='Hardware: sensors'
-export FAKE_ZENITY_CHOICE
-run hardware
+run sensors
 expect 'sensors'
-expect 'zenity [--text-info] [--title=Sensors]'
 
-FAKE_ZENITY_CHOICE='Hardware: system information'
-export FAKE_ZENITY_CHOICE
-run hardware
+run system-info
 expect 'inxi [-Fz]'
-expect 'zenity [--text-info] [--title=System information]'
 
 run bluetooth
 expect 'kaadzos-bluetooth [manager]'
@@ -291,8 +249,8 @@ expect 'pavucontrol'
 run power
 expect 'kaadzos-control [power]'
 
-run packages
-expect 'kaadzos-packages'
+run night-light
+expect 'kaadzos-control [night-light]'
 
 image="$tmp/wall paper.png"
 printf 'png' > "$image"

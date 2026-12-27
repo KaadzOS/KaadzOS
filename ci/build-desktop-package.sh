@@ -78,6 +78,7 @@ files=(
   usr/local/bin/kaadzos-welcome
   usr/local/bin/kaadzos-welcome-terminal
   usr/local/libexec/kaadzos/desktop-icons.py
+  usr/local/libexec/kaadzos/kaadzos-gui.py
 )
 
 rm -rf "$pkg"
@@ -94,7 +95,8 @@ done
 
 # The helpers stay executable; dpkg --root-owner-group sets the owner.
 chmod 0755 "$pkg/usr/local/bin/"* \
-  "$pkg/usr/local/libexec/kaadzos/desktop-icons.py"
+  "$pkg/usr/local/libexec/kaadzos/desktop-icons.py" \
+  "$pkg/usr/local/libexec/kaadzos/kaadzos-gui.py"
 
 cat > "$pkg/DEBIAN/postinst" <<'POSTINST'
 #!/bin/sh

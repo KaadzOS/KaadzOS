@@ -194,7 +194,8 @@ jobs:
         run: |
           sed -i 's/^Components: main$/Components: main contrib non-free-firmware/' /etc/apt/sources.list.d/debian.sources
           apt-get update
-          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends python3 shellcheck ripgrep
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+            python3 shellcheck ripgrep python3-gi gir1.2-gtk-3.0 xvfb xauth
 
       - name: Verify base package availability
         run: sh ci/test-base-list.sh

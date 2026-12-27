@@ -1,13 +1,15 @@
 #!/bin/sh
 # Functional checks for kaadzos-control without touching the host session.
 # Every external command is a fake first in PATH; the helper must call only
-# the fake, which records its arguments. This exercises the graphical pages
-# (Wi-Fi, sound, display, Bluetooth, power, session), their sliders, the menu
-# dispatch, the confirmation path and the direct action entry points.
+# the fake, which records its arguments. The window itself is stubbed through
+# KAADZOS_GUI, so these checks cover the headless actions behind every page
+# row: volume, brightness, Wi-Fi, Bluetooth, the power profile, the session
+# confirmation and the state probe.
 set -eu
 
 root=$(cd "$(dirname "$0")/.." && pwd)
 helper="$root/config/includes.chroot/usr/local/bin/kaadzos-control"
+gui_file="$root/config/includes.chroot/usr/local/libexec/kaadzos/kaadzos-gui.py"
 
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
@@ -20,12 +22,14 @@ export HOME="$home"
 export TMPDIR="$tmp"
 export KAADZOS_TEST_LOG="$log"
 export PATH="$bin:$PATH"
+export KAADZOS_GUI="$bin/kaadzos-gui"
+export KAADZOS_PYTHON="$(command -v python3)"
 
 write_logger() {
   name=$1
   cat > "$bin/$name" <<EOF
 #!/bin/sh
-printf '%s %s\\n' "$name" "\$*" >> "\$KAADZOS_TEST_LOG"
+printf '%s %s\n' "$name" "\$*" >> "\$KAADZOS_TEST_LOG"
 EOF
   chmod +x "$bin/$name"
 }
@@ -45,7 +49,7 @@ case ${1:-} in
 esac
 EOF
 
-# A fake battery, so the power page shows its graphical panel.
+# A fake battery, so the power page shows a real value.
 cat > "$bin/upower" <<'EOF'
 #!/bin/sh
 case ${1:-} in
@@ -54,60 +58,18 @@ case ${1:-} in
 esac
 EOF
 
-# The fake returns a different answer per window title, so a page can be
-# followed by its slider or its radio list in one run.
-cat > "$bin/zenity" <<'EOF'
+# The settings window, stubbed: it records the page it was asked to open and
+# answers the confirmation dialog from FAKE_CONFIRM (0 = Continue).
+cat > "$bin/kaadzos-gui" <<'EOF'
 #!/bin/sh
-printf 'zenity %s\n' "$*" >> "$KAADZOS_TEST_LOG"
-mode=
-title=
-for arg in "$@"; do
-  case $arg in
-    --question) mode=question ;;
-    --list) mode=list ;;
-    --radiolist) mode=radiolist ;;
-    --scale) mode=scale ;;
-    --title=*) title=${arg#--title=} ;;
-  esac
-done
-answer() {
-  printf '%s\n' "$1"
-}
-case $mode in
-  question)
-    [ "${FAKE_ZENITY_QUESTION:-1}" = 0 ] && exit 0
-    exit 1
-    ;;
-  list|radiolist)
-    [ "${FAKE_ZENITY_CANCEL:-0}" = 1 ] && exit 1
-    case $title in
-      *"Power profile"*) answer "${FAKE_PROFILE_CHOICE:-}" ;;
-      *Power*) answer "${FAKE_POWER_CHOICE:-}" ;;
-      *Sound*) answer "${FAKE_SOUND_CHOICE:-}" ;;
-      *Display*) answer "${FAKE_DISPLAY_CHOICE:-}" ;;
-      *Bluetooth*) answer "${FAKE_BLUETOOTH_CHOICE:-}" ;;
-      *Session*) answer "${FAKE_SESSION_CHOICE:-}" ;;
-      *Network*) answer "${FAKE_NETWORK_CHOICE:-}" ;;
-      *Printers*) answer "${FAKE_HARDWARE_CHOICE:-}" ;;
-      *) answer "${FAKE_ZENITY_CHOICE:-}" ;;
-    esac
-    exit 0
-    ;;
-  scale)
-    printf '%s\n' "${FAKE_ZENITY_SCALE:-60}"
-    exit 0
-    ;;
+printf 'kaadzos-gui %s\n' "$*" >> "$KAADZOS_TEST_LOG"
+case ${1:-} in
+  --confirm) exit "${FAKE_CONFIRM:-1}" ;;
 esac
 exit 0
 EOF
 
-cat > "$bin/fuzzel" <<'EOF'
-#!/bin/sh
-printf 'fuzzel %s\n' "$*" >> "$KAADZOS_TEST_LOG"
-printf '%s\n' "${FAKE_FUZZEL_CHOICE:-}"
-EOF
-
-chmod +x "$bin/powerprofilesctl" "$bin/zenity" "$bin/fuzzel"
+chmod +x "$bin/powerprofilesctl" "$bin/upower" "$bin/kaadzos-gui"
 
 failed=0
 fail() {
@@ -120,6 +82,26 @@ run() {
   "$helper" "$@" >/dev/null 2>&1 || fail "kaadzos-control $* exited nonzero"
 }
 
+run_fails() {
+  : > "$log"
+  if "$helper" "$@" >/dev/null 2>&1; then
+    fail "kaadzos-control $* must exit nonzero"
+  fi
+}
+
+wait_for() {
+  i=0
+  while [ "$i" -lt 30 ]; do
+    if grep -Fq -- "$1" "$log"; then
+      return 0
+    fi
+    sleep 0.1
+    i=$((i + 1))
+  done
+  fail "expected command: $1"
+  sed 's/^/  got: /' "$log" >&2
+}
+
 expect() {
   grep -Fqx -- "$1" "$log" || {
     fail "expected command: $1"
@@ -127,7 +109,22 @@ expect() {
   }
 }
 
+expect_absent() {
+  if grep -Fq -- "$1" "$log"; then
+    fail "unexpected command: $1"
+    sed 's/^/  got: /' "$log" >&2
+  fi
+}
+
+expect_stdout() {
+  if ! printf '%s\n' "$1" | grep -Fq -- "$2"; then
+    fail "expected output: $2"
+    printf '%s\n' "$1" | sed 's/^/  got: /' >&2
+  fi
+}
+
 dash -n "$helper" || fail "kaadzos-control does not parse as POSIX sh"
+[ -f "$gui_file" ] || fail "the settings window is missing"
 
 run audio-mute
 expect 'wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle'
@@ -141,131 +138,76 @@ expect 'wpctl set-volume -l 1.5 @DEFAULT_AUDIO_SINK@ 5%+'
 run volume-down
 expect 'wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-'
 
-# The volume page opens a slider and applies the chosen percentage.
-FAKE_ZENITY_CHOICE='Sound'
-FAKE_SOUND_CHOICE='Sound: volume'
-FAKE_ZENITY_SCALE=35
-export FAKE_ZENITY_CHOICE FAKE_SOUND_CHOICE FAKE_ZENITY_SCALE
-run
+# The volume and brightness sliders call the exact-percentage actions.
+run volume-set 35
 expect 'wpctl set-volume @DEFAULT_AUDIO_SINK@ 35%'
-if ! grep -Fq 'zenity --scale' "$log"; then
-  fail "the sound page must offer a volume slider"
-fi
+run_fails volume-set loud
+expect_absent 'wpctl set-volume'
 
-FAKE_SOUND_CHOICE='Sound: mute'
-export FAKE_SOUND_CHOICE
-run
-expect 'wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle'
-
-# The display page opens a brightness slider and applies the percentage.
-FAKE_ZENITY_CHOICE='Display'
-FAKE_DISPLAY_CHOICE='Display: brightness'
-FAKE_ZENITY_SCALE=45
-export FAKE_ZENITY_CHOICE FAKE_DISPLAY_CHOICE FAKE_ZENITY_SCALE
-run
+run brightness-set 45
 expect 'brightnessctl set 45%'
-if ! grep -Fq 'zenity --scale' "$log"; then
-  fail "the display page must offer a brightness slider"
-fi
+run brightness-up
+expect 'brightnessctl set 5%+'
+run brightness-down
+expect 'brightnessctl set 5%-'
 
-# Wi-Fi is one click away from the control centre and uses the network list.
-FAKE_ZENITY_CHOICE='Wi-Fi & Network'
-export FAKE_ZENITY_CHOICE
-run
+# Wi-Fi, status and the advanced editor are one click from the window.
+run wifi
 expect 'kaadzos-network connect'
 
-FAKE_ZENITY_CHOICE='Network status and advanced'
-FAKE_NETWORK_CHOICE='Network: status'
-export FAKE_ZENITY_CHOICE FAKE_NETWORK_CHOICE
-run
+run network-status
 expect 'kaadzos-network status'
 
-# Bluetooth page, power page and the radiolist for the power profile.
-FAKE_ZENITY_CHOICE='Bluetooth'
-FAKE_BLUETOOTH_CHOICE='Bluetooth: power'
-export FAKE_ZENITY_CHOICE FAKE_BLUETOOTH_CHOICE
-run
+run network-advanced
+expect 'kaadzos-network advanced'
+
+run bluetooth-toggle
 expect 'kaadzos-bluetooth toggle'
 
-FAKE_ZENITY_CHOICE='Power'
-FAKE_POWER_CHOICE='Power: profile'
-FAKE_PROFILE_CHOICE=performance
-export FAKE_ZENITY_CHOICE FAKE_POWER_CHOICE FAKE_PROFILE_CHOICE
-run
+# The power profile radio list and the two Waybar entry points.
+run power-profile-set performance
 expect 'powerprofilesctl set performance'
+run_fails power-profile-set turbo
+expect_absent 'powerprofilesctl set'
 
-FAKE_POWER_CHOICE='Power: battery'
-export FAKE_POWER_CHOICE
-run
-if ! grep -Fq 'zenity --info' "$log"; then
-  fail "the battery row must show a graphical battery panel"
-fi
-
-FAKE_ZENITY_CHOICE='Session'
-FAKE_SESSION_CHOICE='Session: reboot'
-FAKE_ZENITY_QUESTION=0
-export FAKE_ZENITY_CHOICE FAKE_SESSION_CHOICE FAKE_ZENITY_QUESTION
-run
-expect 'systemctl reboot'
-
-FAKE_ZENITY_QUESTION=1
-export FAKE_ZENITY_QUESTION
-run
-if grep -Fq 'systemctl reboot' "$log"; then
-  fail "a cancelled restart still called systemctl"
-fi
-
-FAKE_POWER_PROFILE=performance
-export FAKE_POWER_PROFILE
 run power-profile
-if ! grep -Fq 'zenity --list --radiolist' "$log"; then
-  fail "the power profile entry point must open a graphical list"
-fi
+expect 'kaadzos-gui control --page power'
 
-FAKE_ZENITY_QUESTION=0
-export FAKE_ZENITY_QUESTION
+run power
+expect 'kaadzos-gui control --page power'
+
+# Restart and shutdown ask first; the window passes --force after its own
+# dialog, so a binding or a script still gets exactly one question.
+FAKE_CONFIRM=1
+export FAKE_CONFIRM
+run reboot
+expect 'kaadzos-gui --confirm Restart the computer?'
+expect_absent 'systemctl reboot'
+
+FAKE_CONFIRM=0
+export FAKE_CONFIRM
 run reboot
 expect 'systemctl reboot'
 
-FAKE_ZENITY_QUESTION=1
-export FAKE_ZENITY_QUESTION
+run reboot --force
+expect 'systemctl reboot'
+
+FAKE_CONFIRM=1
+export FAKE_CONFIRM
 run poweroff
-if grep -Fq 'systemctl poweroff' "$log"; then
-  fail "cancelled poweroff still called systemctl"
-fi
+expect_absent 'systemctl poweroff'
 
-# Legacy action labels stay dispatchable, so an older binding or search entry
-# still works after the pages were reorganised.
-FAKE_ZENITY_CHOICE='Audio: mute output'
-export FAKE_ZENITY_CHOICE
-run
-expect 'wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle'
+FAKE_CONFIRM=0
+export FAKE_CONFIRM
+run poweroff
+expect 'systemctl poweroff'
 
-FAKE_ZENITY_CHOICE='Session: lock'
-export FAKE_ZENITY_CHOICE
-run
-expect 'swaylock -f'
+run sound-mixer
+# The mixer is started in the background, so wait for its fake to write.
+wait_for 'pavucontrol '
 
-FAKE_ZENITY_CHOICE='Printers: manage'
-export FAKE_ZENITY_CHOICE
-run
-expect 'kaadzos-settings printers'
-
-FAKE_ZENITY_CHOICE='Hardware: tools'
-export FAKE_ZENITY_CHOICE
-run
-expect 'kaadzos-settings hardware'
-
-# The accent colour row opens the shared picker.
-FAKE_ZENITY_CHOICE='Accent colour'
-export FAKE_ZENITY_CHOICE
-run
-expect 'kaadzos-accent '
-
-FAKE_ZENITY_CHOICE='Network: connections'
-export FAKE_ZENITY_CHOICE
-run
-expect 'kaadzos-network '
+run accent-set blue
+expect 'kaadzos-accent blue'
 
 run printers
 expect 'kaadzos-settings printers'
@@ -273,25 +215,29 @@ expect 'kaadzos-settings printers'
 run hardware
 expect 'kaadzos-settings hardware'
 
-run network
-expect 'kaadzos-network '
-
-FAKE_SOUND_CHOICE='Sound: mixer'
-export FAKE_SOUND_CHOICE
+# Every page opens in the one window.
+run menu
+expect 'kaadzos-gui control --page network'
 run sound
-expect 'pavucontrol '
+expect 'kaadzos-gui control --page sound'
+run brightness
+expect 'kaadzos-gui control --page display'
+run bluetooth
+expect 'kaadzos-gui control --page bluetooth'
+run volume
+expect 'kaadzos-gui control --page sound'
 
-run wifi
-expect 'kaadzos-network connect'
+# The state probe feeds the switches and sliders.
+FAKE_POWER_PROFILE=performance
+export FAKE_POWER_PROFILE
+out=$("$helper" status 2>/dev/null || true)
+for line in 'volume=' 'muted=' 'mic_muted=' 'brightness=' 'night=' \
+            'network=' 'bluetooth=' 'accent=' 'battery=Battery 80%' \
+            'profile=performance'; do
+  expect_stdout "$out" "$line"
+done
 
-FAKE_ZENITY_CHOICE=''
-FAKE_ZENITY_CANCEL=1
-export FAKE_ZENITY_CHOICE FAKE_ZENITY_CANCEL
-run
-if grep -Fq 'wpctl set-' "$log"; then
-  fail "cancelled menu still performed an action"
-fi
-
+# No optional command and no window: nothing runs, nothing fails.
 saved_path=$PATH
 for stub in "$bin"/*; do
   rm -f "$stub"
@@ -300,7 +246,7 @@ PATH="$bin"
 export PATH
 : > "$log"
 run audio-mute
-run sound
+run sound-mixer
 run power-profile
 run brightness-up
 run night-light

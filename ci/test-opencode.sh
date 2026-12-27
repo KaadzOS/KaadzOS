@@ -163,7 +163,7 @@ fi
 grep -q '^Exec=kaadzos-opencode$' "$desktop" || fail "the desktop entry is miswired"
 grep -q 'opencode.desktop' "$hook" || fail "the hook does not install the desktop entry"
 grep -q 'OpenCode' "$settings" || fail "Settings has no OpenCode row"
-grep -q 'OpenCode) opencode ;;' "$settings" || fail "Settings does not dispatch OpenCode"
+grep -q 'opencode) opencode ' "$settings" || fail "Settings does not dispatch OpenCode"
 grep -Fq 'Setting\tOpenCode\topencode' "$search" \
   || fail "Search has no OpenCode candidate"
 

@@ -1,9 +1,19 @@
 #!/bin/sh
-# KaadzOS settings. A small zenity front end over the session tools that are
-# already present: swaymsg, gsettings, xdg-settings, nmcli, pavucontrol and
-# the kaadzos helpers. Every optional tool is probed so a missing editor or
-# daemon disables one row instead of breaking the whole application.
+# KaadzOS settings. The window is the GTK 3 application in kaadzos-gui.py: a
+# title bar, a page sidebar and grouped rows with real switches, sliders and
+# entries. This script keeps the work behind it, over the session tools that
+# are already present: swaymsg, gsettings, xdg-settings, nmcli, pavucontrol and
+# the kaadzos helpers. Every page row runs one of the subcommands below, so a
+# terminal, a binding and the window use the same path.
+#
+# Every optional tool is probed, so a missing editor or daemon disables one row
+# instead of breaking the whole application. Wallpaper, keyboard and touchpad
+# overrides go through kaadzos-file-action and atomic config.d files; the other
+# preferences live in ~/.config/kaadzos/settings.conf.
 set -eu
+
+gui=${KAADZOS_GUI:-/usr/local/libexec/kaadzos/kaadzos-gui.py}
+python=${KAADZOS_PYTHON:-python3}
 
 have() {
   command -v "$1" >/dev/null 2>&1
@@ -21,18 +31,21 @@ error() {
   return 1
 }
 
-require_zenity() {
-  if ! have zenity; then
-    error "Settings" "zenity is not installed."
-    exit 1
-  fi
-}
-
 config_home=${XDG_CONFIG_HOME:-${HOME:-/tmp}/.config}
 state_dir=$config_home/kaadzos
 state_file=$state_dir/settings.conf
 sway_dir=$config_home/sway/config.d
 file_action=${KAADZOS_FILE_ACTION:-kaadzos-file-action}
+
+open_page() {
+  # The window is the only page renderer. Without python3-gi or a session the
+  # helper says so and exits cleanly instead of drawing a dialog.
+  if ! have "$python" || [ ! -x "$gui" ]; then
+    printf 'kaadzos-settings: the window needs a desktop session and python3-gi.\n' >&2
+    return 0
+  fi
+  exec "$gui" settings --page "$1"
+}
 
 read_setting() {
   rs_key=$1
@@ -80,11 +93,9 @@ write_override() {
 wallpaper() {
   path=${1:-}
   if [ -z "$path" ]; then
-    require_zenity
-    path=$(zenity --file-selection --title="Choose a wallpaper" \
-      --file-filter="Images | *.png *.jpg *.jpeg *.webp *.svg") || exit 0
+    open_page appearance
+    return 0
   fi
-  [ -n "$path" ] || exit 0
   if ! "$file_action" wallpaper "$path"; then
     error "Wallpaper" "Could not apply $path."
     return 1
@@ -96,13 +107,9 @@ wallpaper() {
 keyboard() {
   layout=${1:-}
   if [ -z "$layout" ]; then
-    require_zenity
-    current=$(read_setting keyboard_layout us)
-    layout=$(zenity --entry --title="Keyboard layout" \
-      --text="XKB layout (for example us, de or us,ru):" \
-      --entry-text="$current") || exit 0
+    open_page input
+    return 0
   fi
-  [ -n "$layout" ] || exit 0
   case $layout in
     *[!abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_,+-]*)
       error "Keyboard" "Invalid layout: $layout"
@@ -127,17 +134,8 @@ keyboard() {
 touchpad() {
   state=${1:-}
   if [ -z "$state" ]; then
-    require_zenity
-    choice=$(zenity --list --title="Touchpad" --hide-header \
-      --print-column=1 --column="Action" --column="Detail" \
-      --width=520 --height=260 \
-      "Touchpad: enable tap" "Tap the pad to click" \
-      "Touchpad: disable tap" "Require a physical press") || exit 0
-    case $choice in
-      'Touchpad: enable tap') state=on ;;
-      'Touchpad: disable tap') state=off ;;
-      *) exit 0 ;;
-    esac
+    open_page input
+    return 0
   fi
   case $state in
     on) value=enabled ;;
@@ -200,13 +198,11 @@ font() {
     error "Appearance" "gsettings is not installed."
     return 1
   fi
-  require_zenity
-  current=$(gsettings get org.gnome.desktop.interface font-name 2>/dev/null \
-    | sed "s/^'//; s/'$//")
-  [ -n "$current" ] || current="Inter Tight 11"
-  value=$(zenity --entry --title="Interface font" \
-    --text="Font family and size:" --entry-text="$current") || exit 0
-  [ -n "$value" ] || exit 0
+  value=${1:-}
+  if [ -z "$value" ]; then
+    open_page appearance
+    return 0
+  fi
   case $value in
     *[[:cntrl:]]*|*\'*|*\"*)
       error "Appearance" "Refusing a font value with quotes or control characters."
@@ -215,6 +211,7 @@ font() {
   esac
   gsettings set org.gnome.desktop.interface font-name "$value" \
     || { error "Appearance" "Could not set the interface font."; return 1; }
+  write_setting font "$value"
   notify "Appearance" "Interface font set to $value."
 }
 
@@ -223,13 +220,11 @@ icons() {
     error "Appearance" "gsettings is not installed."
     return 1
   fi
-  require_zenity
-  current=$(gsettings get org.gnome.desktop.interface icon-theme 2>/dev/null \
-    | sed "s/^'//; s/'$//")
-  [ -n "$current" ] || current=Adwaita
-  value=$(zenity --entry --title="Icon theme" \
-    --text="Icon theme name:" --entry-text="$current") || exit 0
-  [ -n "$value" ] || exit 0
+  value=${1:-}
+  if [ -z "$value" ]; then
+    open_page appearance
+    return 0
+  fi
   case $value in
     *[[:cntrl:]]*|*\'*|*\"*)
       error "Appearance" "Refusing an icon value with quotes or control characters."
@@ -238,6 +233,7 @@ icons() {
   esac
   gsettings set org.gnome.desktop.interface icon-theme "$value" \
     || { error "Appearance" "Could not set the icon theme."; return 1; }
+  write_setting icons "$value"
   notify "Appearance" "Icon theme set to $value."
 }
 
@@ -248,44 +244,6 @@ night_light() {
   error "Night light" "kaadzos-control is not installed."
 }
 
-appearance() {
-  require_zenity
-  choice=$(zenity --list --title="Appearance" --hide-header \
-    --print-column=1 --column="Action" --column="Detail" \
-    --width=560 --height=420 \
-    "Appearance: wallpaper" "Choose a background image" \
-    "Appearance: accent colour" "Highlight colour for borders and menus" \
-    "Appearance: night light" "Toggle warm colours" \
-    "Appearance: dark style" "Use the dark interface" \
-    "Appearance: light style" "Use the default interface" \
-    "Appearance: UI font" "Change the interface font" \
-    "Appearance: icon theme" "Change the icon theme") || exit 0
-  case $choice in
-    'Appearance: wallpaper') wallpaper ;;
-    'Appearance: accent colour') accent ;;
-    'Appearance: night light') night_light ;;
-    'Appearance: dark style') dark_style ;;
-    'Appearance: light style') light_style ;;
-    'Appearance: UI font') font ;;
-    'Appearance: icon theme') icons ;;
-    *) exit 0 ;;
-  esac
-}
-
-input_menu() {
-  require_zenity
-  choice=$(zenity --list --title="Input" --hide-header \
-    --print-column=1 --column="Action" --column="Detail" \
-    --width=520 --height=260 \
-    "Input: keyboard layout" "Set the XKB layout" \
-    "Input: touchpad tap" "Enable or disable tap to click") || exit 0
-  case $choice in
-    'Input: keyboard layout') keyboard ;;
-    'Input: touchpad tap') touchpad ;;
-    *) exit 0 ;;
-  esac
-}
-
 display() {
   if have nwg-displays; then
     exec nwg-displays
@@ -294,13 +252,8 @@ display() {
     exec wdisplays
   fi
   if have wlr-randr; then
-    tmp=${TMPDIR:-/tmp}/kaadzos-display.txt
-    wlr-randr > "$tmp" 2>&1 || true
-    if have zenity; then
-      exec zenity --text-info --title="Display" --filename="$tmp" \
-        --width=640 --height=360
-    fi
-    require_zenity
+    wlr-randr 2>&1 || true
+    return 0
   fi
   error "Display" "Install wdisplays or nwg-displays to change outputs."
   return 1
@@ -314,12 +267,8 @@ network() {
     exec nm-connection-editor
   fi
   if have nmcli; then
-    tmp=${TMPDIR:-/tmp}/kaadzos-network.txt
-    nmcli device status > "$tmp" 2>&1 || true
-    if have zenity; then
-      exec zenity --text-info --title="Network" --filename="$tmp" \
-        --width=640 --height=320
-    fi
+    nmcli device status 2>&1 || true
+    return 0
   fi
   error "Network" "Install nm-connection-editor or nmcli to manage connections."
   return 1
@@ -327,14 +276,9 @@ network() {
 
 show_output() {
   so_title=$1
-  so_file=$2
-  shift 2
-  "$@" > "$so_file" 2>&1 || true
-  if have zenity; then
-    exec zenity --text-info --title="$so_title" --filename="$so_file" \
-      --width=720 --height=420
-  fi
-  cat "$so_file"
+  shift
+  printf '%s\n' "$so_title"
+  "$@" 2>&1 || true
 }
 
 open_tool() {
@@ -352,10 +296,6 @@ printer_manager() {
   if have system-config-printer; then
     exec system-config-printer
   fi
-  if have lpstat; then
-    show_output "Printers" "${TMPDIR:-/tmp}/kaadzos-printers.txt" lpstat -t
-    return 0
-  fi
   error "Printers" "Install the printing pack (kaadzos add printing)."
   return 1
 }
@@ -365,7 +305,7 @@ printer_status() {
     error "Printers" "Install the printing pack (kaadzos add printing)."
     return 1
   fi
-  show_output "Printers" "${TMPDIR:-/tmp}/kaadzos-printers.txt" lpstat -t
+  lpstat -t 2>&1 || true
 }
 
 scanner() {
@@ -373,40 +313,15 @@ scanner() {
     exec simple-scan
   fi
   if have scanimage; then
-    show_output "Scanner" "${TMPDIR:-/tmp}/kaadzos-scanner.txt" scanimage -L
+    scanimage -L 2>&1 || true
     return 0
   fi
   error "Scanner" "Install the printing pack (kaadzos add printing)."
   return 1
 }
 
-printers() {
-  require_zenity
-  choice=$(zenity --list --title="Printers and scanners" --hide-header \
-    --print-column=1 --column="Action" --column="Detail" \
-    --width=560 --height=320 \
-    "Printers: manage" "Open the printer configuration" \
-    "Printers: status" "Show the CUPS queue state" \
-    "Scanner: scan" "Open Simple Scan") || exit 0
-  case $choice in
-    'Printers: manage') printer_manager ;;
-    'Printers: status') printer_status ;;
-    'Scanner: scan') scanner ;;
-    *) exit 0 ;;
-  esac
-}
-
-firmware() {
-  if have gnome-firmware; then
-    exec gnome-firmware
-  fi
-  if have fwupdmgr; then
-    show_output "Firmware" "${TMPDIR:-/tmp}/kaadzos-firmware.txt" \
-      fwupdmgr get-devices
-    return 0
-  fi
-  error "Firmware" "Install the hardware pack (kaadzos add hardware)."
-  return 1
+disks() {
+  open_tool gnome-disks "Disks" hardware
 }
 
 partitions() {
@@ -419,44 +334,38 @@ partitions() {
   open_tool gparted "Partitions" hardware
 }
 
+firmware() {
+  if have gnome-firmware; then
+    exec gnome-firmware
+  fi
+  if have fwupdmgr; then
+    fwupdmgr get-devices 2>&1 || true
+    return 0
+  fi
+  error "Firmware" "Install the hardware pack (kaadzos add hardware)."
+  return 1
+}
+
+smart() {
+  open_tool gsmartcontrol "SMART" hardware
+}
+
 hardware_sensors() {
   if have sensors; then
-    show_output "Sensors" "${TMPDIR:-/tmp}/kaadzos-sensors.txt" sensors
+    sensors 2>&1 || true
     return 0
   fi
   error "Sensors" "Install the hardware pack (kaadzos add hardware)."
   return 1
 }
 
-hardware_info() {
+system_info() {
   if have inxi; then
-    show_output "System information" "${TMPDIR:-/tmp}/kaadzos-inxi.txt" inxi -Fz
+    inxi -Fz 2>&1 || true
     return 0
   fi
   error "Hardware" "Install the hardware pack (kaadzos add hardware)."
   return 1
-}
-
-hardware() {
-  require_zenity
-  choice=$(zenity --list --title="Hardware" --hide-header \
-    --print-column=1 --column="Action" --column="Detail" \
-    --width=560 --height=440 \
-    "Hardware: disks" "Open GNOME Disks" \
-    "Hardware: partitions" "Open GParted with polkit" \
-    "Hardware: firmware" "Open GNOME Firmware" \
-    "Hardware: SMART" "Open GSmartControl" \
-    "Hardware: sensors" "Show lm-sensors output" \
-    "Hardware: system information" "Show the inxi summary") || exit 0
-  case $choice in
-    'Hardware: disks') open_tool gnome-disks Disks hardware ;;
-    'Hardware: partitions') partitions ;;
-    'Hardware: firmware') firmware ;;
-    'Hardware: SMART') open_tool gsmartcontrol SMART hardware ;;
-    'Hardware: sensors') hardware_sensors ;;
-    'Hardware: system information') hardware_info ;;
-    *) exit 0 ;;
-  esac
 }
 
 bluetooth() {
@@ -535,60 +444,18 @@ about() {
   fi
   [ -n "$name" ] || name=KaadzOS
   kernel=$(uname -r 2>/dev/null || printf 'unknown')
-  text=$(printf '%s\nKernel: %s\nSession: %s' \
-    "$name" "$kernel" "${XDG_CURRENT_DESKTOP:-unknown}")
-  if have zenity; then
-    exec zenity --info --no-markup --title="About KaadzOS" --text="$text"
-  fi
-  notify "About KaadzOS" "$text"
-}
-
-main_menu() {
-  require_zenity
-  choice=$(zenity --list --title="KaadzOS Settings" --hide-header \
-    --print-column=1 --column="Section" --column="Detail" \
-    --width=620 --height=620 \
-    "Appearance" "Wallpaper, style, font and night light" \
-    "Input" "Keyboard layout and touchpad" \
-    "Display" "Arrange outputs" \
-    "Network" "Wired, wireless and VPN connections" \
-    "Printers" "Printers, scanners and queue status" \
-    "Hardware" "Disks, firmware, SMART and sensors" \
-    "Bluetooth" "Devices and adapter power" \
-    "Sound" "Volume mixer" \
-    "Power" "Battery, profile and session" \
-    "Packages" "Software and optional packs" \
-    "OpenCode" "Opt-in coding agent (first run asks for consent)" \
-    "Default browser" "Use GNOME Web" \
-    "Default file manager" "Use Thunar" \
-    "About" "Version and session") || exit 0
-  case $choice in
-    Appearance) appearance ;;
-    Input) input_menu ;;
-    Display) display ;;
-    Network) network ;;
-    Printers) printers ;;
-    Hardware) hardware ;;
-    Bluetooth) bluetooth ;;
-    Sound) sound ;;
-    Power) power ;;
-    Packages) packages ;;
-    OpenCode) opencode ;;
-    'Default browser') browser ;;
-    'Default file manager') file_manager ;;
-    About) about ;;
-    *) error "Settings" "Unknown section: $choice"; exit 2 ;;
-  esac
+  printf '%s\nKernel: %s\nSession: %s\n' \
+    "$name" "$kernel" "${XDG_CURRENT_DESKTOP:-unknown}"
 }
 
 case "${1:-menu}" in
-  menu) main_menu ;;
-  appearance) appearance ;;
-  input) input_menu ;;
+  menu) open_page appearance ;;
+  appearance) open_page appearance ;;
+  input) open_page input ;;
   display) display ;;
   network) network ;;
-  printers) printers ;;
-  hardware) hardware ;;
+  printers) open_page printers ;;
+  hardware) open_page hardware ;;
   bluetooth) bluetooth ;;
   sound) sound ;;
   power) power ;;
@@ -603,11 +470,20 @@ case "${1:-menu}" in
   accent) accent "${2:-}" ;;
   dark-style) dark_style ;;
   light-style) light_style ;;
-  font) font ;;
-  icons) icons ;;
+  font) font "${2:-}" ;;
+  icons) icons "${2:-}" ;;
   night-light) night_light ;;
+  printer-manager) printer_manager ;;
+  printer-status) printer_status ;;
+  scanner) scanner ;;
+  disks) disks ;;
+  partitions) partitions ;;
+  firmware) firmware ;;
+  smart) smart ;;
+  sensors) hardware_sensors ;;
+  system-info) system_info ;;
   *)
-    echo "usage: kaadzos-settings [menu|appearance|input|display|network|printers|hardware|bluetooth|sound|power|packages|opencode [DIR]|browser|file-manager|about|wallpaper [PATH]|keyboard [LAYOUT]|touchpad [on|off]|accent [COLOUR]|dark-style|light-style|font|icons|night-light]" >&2
+    echo "usage: kaadzos-settings [menu|appearance|input|display|network|printers|hardware|bluetooth|sound|power|packages|opencode [DIR]|browser|file-manager|about|wallpaper [PATH]|keyboard [LAYOUT]|touchpad [on|off]|accent [COLOUR]|dark-style|light-style|font [VALUE]|icons [VALUE]|night-light|printer-manager|printer-status|scanner|disks|partitions|firmware|smart|sensors|system-info]" >&2
     exit 2
     ;;
 esac
