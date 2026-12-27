@@ -343,7 +343,7 @@ sudo dd if=KaadzOS-trixie-amd64.iso \
       </div>
 
       <h3 id="desktop-bar">Waybar</h3>
-      <p>The bar carries workspaces, the clock, network state, volume, and a white <strong>Install</strong> button. The button is hidden on an installed system. The bar is themed from the same palette as every other surface; there is no separate configuration to keep in sync.</p>
+      <p>The bar carries workspaces, the Apps button, network state, volume, the Bluetooth, backlight and power-profile modules, and a white <strong>Install</strong> button. It has no clock: the bottom dock is the only place that shows the time. The button is hidden on an installed system. The bar is themed from the same palette as every other surface; there is no separate configuration to keep in sync.</p>
 
       <h3 id="desktop-capture">Screenshots and recording</h3>
       <ul>
@@ -617,7 +617,11 @@ kaadzos-bluetooth status</code></pre>
 
     <section id="control" aria-labelledby="control-title">
       <h2 id="control-title"><mark class="sel">Control centre</mark></h2>
-      <p><code>kaadzos-control</code> is one POSIX-sh helper behind the gear in Waybar, <kbd>Super</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd> and the <strong>Control Centre</strong> desktop entry. It adds no daemon of its own. The main window shows the current state of every row and opens a graphical page per section: the Wi-Fi list with its password prompt, a volume slider, a brightness slider, switches for Bluetooth and night light, a radio list for the power profile and a session page. Every optional command is probed before a row is offered, so a missing tool disables one item instead of breaking the window.</p>
+      <p><code>kaadzos-control</code> is a real GTK 3 application window behind the gear in Waybar, <kbd>Super</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd> and the <strong>Control Centre</strong> desktop entry. A title bar with the window title and a close button sits above a left sidebar of pages and grouped rows on the right, with switches and sliders that show their real state. The window is pure black with Inter Tight and white text, and the accent colour from <code>~/.config/kaadzos/theme.conf</code> paints the selected sidebar row, the switches and the sliders. It adds no daemon of its own and needs no new package: it is Python 3 with PyGObject and plain GTK 3, which the image already ships.</p>
+
+      <p>The pages are network (status, the Wi-Fi list with its password prompt and the advanced editor), sound (volume slider, mute, microphone mute and the mixer), display (brightness slider and night light), Bluetooth (adapter switch and Blueman), accent colour (five swatches), power (battery, the three power profiles and the session actions), printers and hardware, and session. Every optional command is probed before a row is offered, so a missing tool disables one item instead of breaking the window.</p>
+
+      <p>The helper behind the window keeps every action a terminal can call: <code>kaadzos-control volume-set 35</code>, <code>brightness-set 45</code>, <code>power-profile-set performance</code>, <code>status</code> for the values the window draws, and the older action names. Waybar's battery click and power-profile click open the power page.</p>
 
       <div class="table-wrap">
         <table class="docs-table">
@@ -630,7 +634,7 @@ kaadzos-bluetooth status</code></pre>
             <tr><td>Night light</td><td><code>wlsunset</code></td></tr>
             <tr><td>Battery</td><td><code>upower</code></td></tr>
             <tr><td>Bluetooth</td><td>Blueman / <code>kaadzos-bluetooth</code></td></tr>
-            <tr><td>Session</td><td>Reboot and power off, confirmed with zenity</td></tr>
+            <tr><td>Session</td><td>Reboot and power off, confirmed in a GTK dialog</td></tr>
           </tbody>
         </table>
       </div>
@@ -640,16 +644,16 @@ kaadzos-bluetooth status</code></pre>
 
     <section id="settings" aria-labelledby="settings-title">
       <h2 id="settings-title"><mark class="sel">Settings</mark></h2>
-      <p><code>kaadzos-settings</code> is the single zenity-backed settings helper behind <kbd>Super</kbd>+<kbd>,</kbd> and the <strong>Settings</strong> desktop entry. It covers appearance (wallpaper, accent colour, night light, dark/light style, interface font, icon theme), input (keyboard layout, touchpad tap), display, network, Bluetooth, sound, power, default browser/file manager and About. Each row probes its command before it is shown. Display prefers <code>nwg-displays</code>, then the base <code>wdisplays</code>, then <code>wlr-randr</code>; Network prefers <code>kaadzos-network</code>, then <code>nm-connection-editor</code>, then <code>nmcli</code>.</p>
+      <p><code>kaadzos-settings</code> is the same GTK 3 window in its settings mode, behind <kbd>Super</kbd>+<kbd>,</kbd> and the <strong>Settings</strong> desktop entry. A sidebar lists thirteen pages and grouped rows hold real switches, sliders, entries, a GTK wallpaper chooser and the accent swatches. It covers appearance (wallpaper, accent colour, night light, dark/light style, interface font, icon theme), input (keyboard layout, touchpad tap), display, network, printers, hardware, Bluetooth, sound, power, packages, OpenCode, defaults and About. Each row probes its command before it is shown. Display prefers <code>nwg-displays</code>, then the base <code>wdisplays</code>, then <code>wlr-randr</code>; Network prefers <code>kaadzos-network</code>, then <code>nm-connection-editor</code>, then <code>nmcli</code>.</p>
 
       <h3 id="settings-storage">Where changes are stored</h3>
       <p>Wallpaper, keyboard and touchpad overrides are written atomically through <code>kaadzos-file-action</code> into <code>~/.config/sway/config.d/</code>. Only <code>*.conf</code> files are included; an inert README and default file explain the directory. Preferences such as style and night-light state live in <code>~/.config/kaadzos/settings.conf</code>. Regenerating the theme never overwrites these user overrides.</p>
 
       <h3 id="settings-accent">Accent colour</h3>
-      <p><strong>Appearance → Accent colour</strong> — also a Control Centre row and the <code>kaadzos-accent</code> command — offers five highlights: white, green, yellow, orange and blue. White is the default. One choice repaints the Sway window borders, the Waybar accent rules, the fuzzel prompt, match and selection colours, and the zenity widgets behind Settings and the Control Centre. The choice is stored per user in <code>~/.config/kaadzos/theme.conf</code>; the borders, the bar and the menus change at once, and text on the accent stays black.</p>
+      <p><strong>Appearance → Accent colour</strong> — also a Control Centre row and the <code>kaadzos-accent</code> command — offers five highlights: white, green, yellow, orange and blue. White is the default. One choice repaints the Sway window borders, the Waybar accent rules, the fuzzel prompt, match and selection colours, the zenity widgets used by the network, packages and welcome windows, and the Settings and Control Centre window itself (its selected sidebar row, switches and sliders). The choice is stored per user in <code>~/.config/kaadzos/theme.conf</code>; the borders, the bar and the menus change at once, and text on the accent stays black.</p>
 
       <h3 id="desktop-elements">Dock and clock</h3>
-      <p>An empty workspace is not a blank screen. A dock on the bottom edge carries terminal, files, browser, Settings and the Control Centre, with the date and time on its right. The dock is a second Waybar instance with its own config and stylesheet: it needs no extra package, it reserves its own strip so it never covers a window and never overlaps the top bar, and it takes the accent colour on hover. The clock is always visible; a left click on it opens the same app menu as a left click on the wallpaper. The first item in the top bar is an <strong>Apps</strong> button with the same menu.</p>
+      <p>An empty workspace is not a blank screen. A dock on the bottom edge carries terminal, files, browser, Settings and the Control Centre, with the date and time on its right. The dock is a second Waybar instance with its own config and stylesheet: it needs no extra package, it reserves its own strip so it never covers a window and never overlaps the top bar, and it takes the accent colour on hover. The clock is always visible; a left click on it opens the same app menu as a left click on the wallpaper. The first item in the top bar is an <strong>Apps</strong> button with the same menu. The top bar has no clock of its own, so the screen never shows two times.</p>
       <p>Three shortcut icons sit on the left of the empty desktop: Terminal, Files and Browser. They come from a small GTK 3 + gtk-layer-shell client in the base image. It draws on the bottom layer, so an open window always covers the icons and they never cover a window, and it reserves no space. Only the icon tiles take pointer input, so a click on the wallpaper still opens the application menu, and a click on an icon starts its app without opening the menu. The tiles use the accent colour on hover. They are fixed shortcuts, not a view of your home folder; Thunar remains the file manager.</p>
 
       <h3 id="welcome">First login</h3>
