@@ -62,7 +62,9 @@ while [ "$tries" -lt 40 ] && [ ! -f "$ready" ]; do
 done
 [ -p "$fifo" ] || exit 0
 
-# A bounded write keeps a dying daemon from holding a key press.
+# A bounded write keeps a dying daemon from holding a key press. Running the
+# redirection inside sh -c ensures timeout covers opening the FIFO too.
+# shellcheck disable=SC2016
 timeout 1 sh -c 'printf "%s %s\n" "$1" "$2" > "$3"' sh \
   "$kind" "$level" "$fifo" >/dev/null 2>&1 || true
 exit 0

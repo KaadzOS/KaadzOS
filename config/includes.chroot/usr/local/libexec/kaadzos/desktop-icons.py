@@ -256,18 +256,23 @@ def build_clock(Gtk, GtkLayerShell, Gdk, cairo):
 
     state = {"accent": accent_hex()}
 
-    def redraw(_widget=None, _event=None):
-        now = datetime.datetime.now()
-        context = drawing.get_window().cairo_create()
-        draw_clock(context, CLOCK_DIAMETER, state["accent"], now)
-        date.set_text(now.strftime("%a %d %b").lower())
+    def update_date(now):
+        text = now.strftime("%a %d %b").lower()
+        if date.get_text() != text:
+            date.set_text(text)
+
+    def redraw(_widget, cr):
+        draw_clock(cr, CLOCK_DIAMETER, state["accent"],
+                   datetime.datetime.now())
         return False
 
     def tick():
         state["accent"] = accent_hex()
+        update_date(datetime.datetime.now())
         drawing.queue_draw()
         return True
 
+    update_date(datetime.datetime.now())
     drawing.connect("draw", redraw)
     window.connect("map", lambda _w: make_click_through(window, cairo))
     window.realize()
