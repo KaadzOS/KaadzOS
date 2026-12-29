@@ -432,6 +432,20 @@ packages() {
   error "Packages" "kaadzos-packages is not installed."
 }
 
+updates() {
+  if ! have kaadzos-update; then
+    error "Updates" "kaadzos-update is not installed."
+    return 1
+  fi
+  if ! kaadzos-update check; then
+    error "Updates" "The update check failed. Try again later."
+    return 1
+  fi
+  state=${KAADZOS_CACHE_DIR:-${XDG_CACHE_HOME:-${HOME:-/tmp}/.cache}/kaadzos}/update-state
+  message=$(sed -n 's/^message=//p' "$state" 2>/dev/null | head -n 1)
+  notify "Updates" "${message:-KaadzOS is up to date.}"
+}
+
 opencode() {
   if ! have opencode; then
     error "OpenCode" "OpenCode is not installed. Run 'kaadzos add opencode' first."
@@ -488,6 +502,7 @@ case "${1:-menu}" in
   sound) sound ;;
   power) power ;;
   packages) packages ;;
+  updates) updates ;;
   opencode) opencode "${2:-}" ;;
   browser) browser ;;
   file-manager) file_manager ;;
@@ -512,7 +527,7 @@ case "${1:-menu}" in
   sensors) hardware_sensors ;;
   system-info) system_info ;;
   *)
-    echo "usage: kaadzos-settings [menu|appearance|input|display|network|printers|hardware|bluetooth|sound|power|packages|opencode [DIR]|browser|file-manager|about|wallpaper [PATH]|wallpapers|keyboard [LAYOUT]|touchpad [on|off]|accent [COLOUR]|dark-style|light-style|font [VALUE]|icons [VALUE]|night-light|desktop-clock [on|off]|printer-manager|printer-status|scanner|disks|partitions|firmware|smart|sensors|system-info]" >&2
+    echo "usage: kaadzos-settings [menu|appearance|input|display|network|printers|hardware|bluetooth|sound|power|packages|updates|opencode [DIR]|browser|file-manager|about|wallpaper [PATH]|wallpapers|keyboard [LAYOUT]|touchpad [on|off]|accent [COLOUR]|dark-style|light-style|font [VALUE]|icons [VALUE]|night-light|desktop-clock [on|off]|printer-manager|printer-status|scanner|disks|partitions|firmware|smart|sensors|system-info]" >&2
     exit 2
     ;;
 esac

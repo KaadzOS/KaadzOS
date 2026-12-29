@@ -103,6 +103,7 @@ files=(
   usr/local/bin/kaadzos-sway-keyboard
   usr/local/bin/kaadzos-session-ready
   usr/local/bin/kaadzos-clipboard
+  usr/local/bin/kaadzos-update
   usr/local/libexec/kaadzos/desktop-icons.py
   usr/local/libexec/kaadzos/kaadzos-gui.py
   usr/local/libexec/kaadzos/kaadzos-lock-image.py

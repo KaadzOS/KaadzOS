@@ -17,13 +17,13 @@ fail() {
 }
 
 echo "== build the package =="
-bash "$root/ci/build-desktop-package.sh" 0.5.6 "$tmp/debs"
-deb="$tmp/debs/kaadzos-desktop_0.5.6_all.deb"
+bash "$root/ci/build-desktop-package.sh" 0.5.7 "$tmp/debs"
+deb="$tmp/debs/kaadzos-desktop_0.5.7_all.deb"
 test -f "$deb" || fail "the .deb was not built"
 
 echo "== check the control metadata =="
 test "$(dpkg-deb -f "$deb" Package)" = kaadzos-desktop
-test "$(dpkg-deb -f "$deb" Version)" = 0.5.6
+test "$(dpkg-deb -f "$deb" Version)" = 0.5.7
 test "$(dpkg-deb -f "$deb" Architecture)" = all
 depends=$(dpkg-deb -f "$deb" Depends)
 for dep in python3-gi python3-gi-cairo gir1.2-gtk-3.0 gir1.2-gtklayershell-0.1 \
@@ -100,6 +100,7 @@ for path in \
   /usr/local/bin/kaadzos-control \
   /usr/local/bin/kaadzos-file-action \
   /usr/local/bin/kaadzos-clipboard \
+  /usr/local/bin/kaadzos-update \
   /usr/local/libexec/kaadzos/kaadzos-gui.py; do
   [ -f "$tmp/root$path" ] || fail "$path is missing"
 done
@@ -109,6 +110,8 @@ test -x "$tmp/root/usr/local/bin/kaadzos-control" \
   || fail "kaadzos-control must be executable"
 test -x "$tmp/root/usr/local/bin/kaadzos-clipboard" \
   || fail "kaadzos-clipboard must be executable"
+test -x "$tmp/root/usr/local/bin/kaadzos-update" \
+  || fail "kaadzos-update must be executable"
 grep -Fq 'kaadzos-gui.py' "$tmp/root/usr/local/bin/kaadzos-settings" \
   || fail "the packaged kaadzos-settings must open the GTK window"
 
@@ -128,6 +131,8 @@ grep -q '^exec /usr/local/bin/kaadzos-lock prep$' "$sway" \
   || fail "the Sway config must prepare the lock wallpaper"
 grep -q '^exec /usr/local/bin/kaadzos-desktop watch$' "$sway" \
   || fail "the Sway config must start the desktop-click watcher"
+grep -q '^exec /usr/local/bin/kaadzos-update daemon$' "$sway" \
+  || fail "the Sway config must start the update checker"
 grep -q 'dock.json' "$sway" || fail "the Sway config must start the dock"
 grep -Fq 'bindsym $mod+Shift+w exec kaadzos-settings wallpapers' "$sway" \
   || fail "the Sway config must bind Super+Shift+W to the wallpaper grid"

@@ -133,6 +133,9 @@ exec /usr/local/bin/kaadzos-desktop-app
 # Super+Shift+V can show them. It adds no package: wl-clipboard and
 # fuzzel are already in the image.
 exec /usr/local/bin/kaadzos-clipboard watch
+# Updates: a login and daily check for a newer KaadzOS desktop and package
+# upgrades. It never asks for a password and never reboots or logs out.
+exec /usr/local/bin/kaadzos-update daemon
 exec /usr/local/bin/kaadzos-lock prep
 # Welcome window: once per user, on an installed system only.
 exec /usr/local/bin/kaadzos-welcome

@@ -90,6 +90,10 @@ exec /usr/local/bin/kaadzos-desktop-app
 # Super+Shift+V can show them. It adds no package: wl-clipboard and
 # fuzzel are already in the image.
 exec /usr/local/bin/kaadzos-clipboard watch
+# Updates: check for a newer KaadzOS desktop at login and once a day. The
+# check never asks for a password, and base packages wait for the user in
+# Settings > Updates. It never reboots and never logs out.
+exec /usr/local/bin/kaadzos-update daemon
 exec /usr/local/bin/kaadzos-lock prep
 # Welcome window: once per user, on an installed system only.
 exec /usr/local/bin/kaadzos-welcome
@@ -116,6 +120,7 @@ bindsym $mod+Shift+s exec kaadzos-control
 bindsym $mod+comma exec kaadzos-settings
 # Wallpaper grid: the same Appearance page, one key away.
 bindsym $mod+Shift+w exec kaadzos-settings wallpapers
+# Updates: Settings > Updates checks and installs, so there is no key for it.
 # Clipboard history: pick a clip to copy it back. Super+V stays splitv.
 bindsym $mod+Shift+v exec kaadzos-clipboard pick
 # Packages: Synaptic, optional packs and the signed APT archive.

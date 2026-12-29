@@ -27,10 +27,14 @@ with open(sys.argv[1], encoding="utf-8") as handle:
 PY
 
 export XDG_CONFIG_HOME="$tmp/config"
+export XDG_CACHE_HOME="$tmp/cache"
 mkdir -p "$XDG_CONFIG_HOME/kaadzos"
 printf 'accent=blue\n' > "$XDG_CONFIG_HOME/kaadzos/theme.conf"
 printf 'keyboard_layout=de\ntouchpad_tap=off\n' \
   > "$XDG_CONFIG_HOME/kaadzos/settings.conf"
+mkdir -p "$XDG_CACHE_HOME/kaadzos"
+printf 'status=update-available\nlatest_version=0.5.8\nupgrade_count=2\n' \
+  > "$XDG_CACHE_HOME/kaadzos/update-state"
 
 echo "== both page tables are complete =="
 python3 "$gui" settings --list > "$tmp/settings.txt" \
@@ -39,11 +43,11 @@ python3 "$gui" control --list > "$tmp/control.txt" \
   || fail "the control page table is invalid"
 
 for page in appearance input display network printers hardware bluetooth \
-            sound power packages opencode defaults about; do
+            sound power packages updates opencode defaults about; do
   grep -Fq -- "page	$page" "$tmp/settings.txt" \
     || fail "the settings table is missing the $page page"
 done
-for page in network sound display bluetooth accent power printers session; do
+for page in network sound display bluetooth accent power printers updates session; do
   grep -Fq -- "page	$page" "$tmp/control.txt" \
     || fail "the control table is missing the $page page"
 done
@@ -58,7 +62,11 @@ for needle in \
   "row	appearance	switch	Desktop clock" \
   "row	input	switch	Touchpad tap" \
   "row	hardware	show	System information	kaadzos-settings system-info" \
-  "row	printers	action	Printers: manage	kaadzos-settings printer-manager"; do
+  "row	printers	action	Printers: manage	kaadzos-settings printer-manager" \
+  "row	updates	value	KaadzOS version" \
+  "row	updates	update	Check for updates	kaadzos-update check" \
+  "row	updates	update	Install updates	kaadzos-update install" \
+  "row	updates	update-status	Status"; do
   grep -Fq -- "$needle" "$tmp/settings.txt" \
     || fail "the settings table is missing: $needle"
 done
@@ -110,6 +118,12 @@ if module.WALLPAPER_DIR != "/usr/share/backgrounds/kaadzos/wallpapers":
     raise SystemExit("the wallpaper folder changed: %r" % module.WALLPAPER_DIR)
 if not module.MARK_PATH.endswith("/kaadzos-mark.png"):
     raise SystemExit("the About mark path is wrong: %r" % module.MARK_PATH)
+
+update = module.read_update_state()
+if update.get("status") != "update-available":
+    raise SystemExit("the update state was not read: %r" % update)
+if update.get("latest_version") != "0.5.8":
+    raise SystemExit("the update version was lost: %r" % update)
 PY
 
 echo "== the window builds every page =="

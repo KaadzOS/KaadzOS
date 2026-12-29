@@ -772,6 +772,15 @@ grep -Fqx 'exec /usr/local/bin/kaadzos-clipboard watch' \
 grep -Fq 'bindsym \$mod+Shift+v exec kaadzos-clipboard pick' \
   "$root/theme/generate.sh" \
   || fail "theme/generate.sh does not generate the clipboard binding"
+# Updates: the Sway config starts the login and daily check, and the helper
+# exists and parses.
+grep -Fqx 'exec /usr/local/bin/kaadzos-update daemon' "$sway" \
+  || fail "Sway must start the update checker"
+grep -Fq 'exec /usr/local/bin/kaadzos-update daemon' \
+  "$root/theme/generate.sh" \
+  || fail "theme/generate.sh does not generate the update checker"
+[ -x "$root/config/includes.chroot/usr/local/bin/kaadzos-update" ] \
+  || fail "kaadzos-update is missing or not executable"
 grep -Fqx 'set $lock /usr/local/bin/kaadzos-lock' "$sway" \
   || fail "Sway must use the lock wrapper"
 grep -Eq '^client\.focused[[:space:]]+#ffffff #0a0a0a #ffffff #ffffff #ffffff' "$sway" \

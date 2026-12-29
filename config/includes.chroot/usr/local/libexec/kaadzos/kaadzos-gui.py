@@ -22,6 +22,7 @@ import os
 import re
 import subprocess
 import sys
+import threading
 
 # The five accent names from kaadzos-accent. The default is white.
 ACCENTS = (
@@ -51,6 +52,7 @@ MARK_PATH = "/usr/share/backgrounds/kaadzos/kaadzos-mark.png"
 
 SETTINGS_CMD = "kaadzos-settings"
 CONTROL_CMD = "kaadzos-control"
+UPDATE_CMD = "kaadzos-update"
 
 # Every command a row may run, so the test can prove the window never calls
 # anything the image does not ship.
@@ -62,6 +64,7 @@ ALLOWED = {
     "kaadzos-bluetooth",
     "kaadzos-packages",
     "kaadzos-opencode",
+    "kaadzos-update",
     "swaylock",
     "swaymsg",
     "systemctl",
@@ -124,6 +127,26 @@ def parse_state(text):
         if key:
             state[key] = value.strip()
     return state
+
+
+def read_update_state(path=None):
+    """Parse the state file that `kaadzos-update check` writes."""
+    if path is None:
+        cache = os.environ.get("XDG_CACHE_HOME") or os.path.join(
+            os.path.expanduser("~"), ".cache")
+        path = os.path.join(cache, "kaadzos", "update-state")
+    values = {}
+    try:
+        with open(path, encoding="utf-8") as handle:
+            for line in handle:
+                line = line.strip()
+                if "=" not in line:
+                    continue
+                key, value = line.split("=", 1)
+                values[key.strip()] = value.strip()
+    except OSError:
+        pass
+    return values
 
 
 def os_release(path=None):
@@ -255,6 +278,24 @@ def pages(app):
              "detail": "Software, packs and Synaptic",
              "command": [SETTINGS_CMD, "packages"]},
         ]),
+        ("updates", "Updates", "KaadzOS and package updates", [
+            {"kind": "value", "label": "KaadzOS version",
+             "key": "update_installed"},
+            {"kind": "value", "label": "Latest available",
+             "key": "update_latest"},
+            {"kind": "value", "label": "Package upgrades",
+             "key": "update_count"},
+            {"kind": "update", "label": "Check for updates",
+             "detail": "Refresh the package lists and look for a newer KaadzOS desktop",
+             "button": "Check now",
+             "task": "check", "command": [UPDATE_CMD, "check"]},
+            {"kind": "update", "label": "Install updates",
+             "detail": "Install the desktop and package upgrades, then log out or reboot",
+             "button": "Install",
+             "task": "install", "command": [UPDATE_CMD, "install"]},
+            {"kind": "update-status", "label": "Status",
+             "key": "update_message"},
+        ]),
         ("opencode", "OpenCode", "Opt-in coding agent", [
             {"kind": "action", "label": "OpenCode",
              "detail": "First run asks for consent",
@@ -355,6 +396,24 @@ def pages(app):
             {"kind": "action", "label": "Hardware: tools",
              "detail": "Disks, firmware, SMART and sensors",
              "command": [SETTINGS_CMD, "hardware"]},
+        ]),
+        ("updates", "Updates", "KaadzOS and package updates", [
+            {"kind": "value", "label": "KaadzOS version",
+             "key": "update_installed"},
+            {"kind": "value", "label": "Latest available",
+             "key": "update_latest"},
+            {"kind": "value", "label": "Package upgrades",
+             "key": "update_count"},
+            {"kind": "update", "label": "Check for updates",
+             "detail": "Look for a newer KaadzOS desktop and new package upgrades",
+             "button": "Check now",
+             "task": "check", "command": [UPDATE_CMD, "check"]},
+            {"kind": "update", "label": "Install updates",
+             "detail": "Install them, then log out or reboot",
+             "button": "Install",
+             "task": "install", "command": [UPDATE_CMD, "install"]},
+            {"kind": "update-status", "label": "Status",
+             "key": "update_message"},
         ]),
         ("session", "Session", "Lock and end the session",
          power_session),
@@ -683,6 +742,9 @@ class AppWindow:
                 self.state = {}
                 self._slider_timeout = 0
                 self._extra_windows = []
+                self._update_running = False
+                self.update_status = None
+                self.status_label = None
 
                 body = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=0)
                 self.add(body)
@@ -741,6 +803,18 @@ class AppWindow:
                 # The desktop clock is on unless settings.conf says off.
                 clock = str(state.get("desktop_clock", "on")).lower()
                 state["desktop_clock"] = "off" if clock == "off" else "on"
+                # The update helper writes its result to a small state file,
+                # so this page never waits for apt.
+                update = read_update_state()
+                fallback = os_release().get("VERSION_ID") or "Unknown"
+                state["update_installed"] = (
+                    update.get("installed_version") or fallback)
+                state["update_latest"] = (
+                    update.get("latest_version") or "Not checked")
+                state["update_count"] = (
+                    update.get("upgrade_count") or "0")
+                state["update_message"] = (
+                    update.get("message") or "Not checked yet.")
                 return state
 
             def refresh_state(self):
@@ -760,6 +834,7 @@ class AppWindow:
                 if page is None:
                     return
                 self.refresh_state()
+                self.status_label = None
                 pid, title, subtitle, rows = page
                 heading = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL,
                                   spacing=12)
@@ -830,6 +905,15 @@ class AppWindow:
                     return outer
                 elif kind == "wallpaper":
                     line.pack_start(self.wallpaper_widget(), False, False, 0)
+                elif kind == "update":
+                    line.pack_start(self.update_widget(row), False, False, 0)
+                elif kind == "update-status":
+                    text = self.update_status or self.state.get(
+                        row.get("key", ""), "Not checked yet.")
+                    widget = Gtk.Label(label=text, xalign=1)
+                    widget.get_style_context().add_class("row-detail")
+                    self.status_label = widget
+                    line.pack_start(widget, False, False, 0)
                 elif kind == "info":
                     line.pack_start(self.info_widget(row), False, False, 0)
                 elif kind == "value":
@@ -1144,6 +1228,43 @@ class AppWindow:
                 widget = Gtk.Label(label=value, xalign=1)
                 widget.get_style_context().add_class("row-detail")
                 return widget
+
+            def update_widget(self, row):
+                from gi.repository import Gtk
+                label = row.get("button") or "Check now"
+                button = Gtk.Button(label=label)
+                button.connect("clicked", self.on_update, row)
+                return button
+
+            def on_update(self, button, row):
+                """Run the update helper off the main loop, then reload."""
+                from gi.repository import GLib
+                if self._update_running:
+                    return
+                task = row.get("task") or "check"
+                command = command_for(row) or [UPDATE_CMD, task]
+                self._update_running = True
+                self.update_status = "Checking..." if task == "check" \
+                    else "Installing..."
+                if self.status_label is not None:
+                    self.status_label.set_text(self.update_status)
+                button.set_sensitive(False)
+
+                def work():
+                    try:
+                        subprocess.run(list(command), capture_output=True,
+                                       text=True, timeout=3600)
+                    except (OSError, subprocess.SubprocessError):
+                        pass
+                    GLib.idle_add(self.update_finished)
+
+                threading.Thread(target=work, daemon=True).start()
+
+            def update_finished(self):
+                self._update_running = False
+                self.update_status = None
+                self.reload()
+                return False
 
             # ----------------------------------------------------------- extras
             def after_action(self):

@@ -1,0 +1,357 @@
+#!/bin/sh
+# KaadzOS update helper.
+#
+# `check` refreshes the package lists and compares the installed
+# kaadzos-desktop version with the candidate from the KaadzOS APT archive. It
+# also counts the other available upgrades. The result goes into one small
+# state file, so the Settings window and the notifier never wait for apt.
+#
+# `install` upgrades kaadzos-desktop and then the rest of the system. It keeps
+# existing configuration files, and it never touches ~/.config/sway/config.d,
+# settings.conf, theme.conf, grub or the partitions.
+#
+# `notify` shows a notification when the last check found an update, and does
+# nothing when the system is up to date.
+#
+# `daemon` is started from the Sway config: it checks at login and then once a
+# day. It uses the package lists that apt already refreshed, so it never asks
+# for a password at login. If the desktop package can be updated without a
+# password prompt it does that quietly and tells the user; base packages wait
+# for the user to press Install updates. It never reboots and never logs out.
+set -eu
+
+pkg=kaadzos-desktop
+cache=${KAADZOS_CACHE_DIR:-${XDG_CACHE_HOME:-${HOME:-/tmp}/.cache}/kaadzos}
+state=$cache/update-state
+log=$cache/update-apt.log
+interval=${KAADZOS_UPDATE_INTERVAL:-86400}
+delay=${KAADZOS_UPDATE_DELAY:-20}
+
+have() {
+  command -v "$1" >/dev/null 2>&1
+}
+
+notify() {
+  have notify-send || return 0
+  notify-send -a KaadzOS "$@" >/dev/null 2>&1 || true
+}
+
+fail() {
+  printf 'kaadzos-update: %s\n' "$1" >&2
+  return 1
+}
+
+ensure_cache() {
+  mkdir -p "$cache" 2>/dev/null || true
+}
+
+# write_state KEY=VALUE ... replaces the state file in one step, so a reader
+# never sees half a file.
+write_state() {
+  ensure_cache
+  tmp=$state.$$
+  : >"$tmp" || return 1
+  for line in "$@"; do
+    printf '%s\n' "$line" >>"$tmp"
+  done
+  mv -f "$tmp" "$state" 2>/dev/null || {
+    rm -f "$tmp"
+    return 1
+  }
+}
+
+read_state() {
+  [ -r "$state" ] || return 0
+  sed -n "s/^$1=//p" "$state" | head -n 1
+}
+
+installed_version() {
+  have dpkg-query || return 0
+  dpkg-query -W -f='${Version}' "$pkg" 2>/dev/null || :
+}
+
+candidate_version() {
+  have apt-cache || return 0
+  apt-cache policy "$pkg" 2>/dev/null |
+    sed -n 's/^  Candidate: //p' | head -n 1
+}
+
+upgrade_count() {
+  count=0
+  if have apt-get; then
+    listing=$(apt-get -s -o Debug::NoLocking=1 upgrade 2>/dev/null || :)
+    count=$(printf '%s\n' "$listing" |
+      sed -n 's/^\([0-9][0-9]*\) upgraded.*/\1/p' | tail -n 1)
+  fi
+  [ -n "$count" ] || count=0
+  printf '%s\n' "$count"
+}
+
+# newer VERSION CANDIDATE: true when the candidate is a newer version.
+newer() {
+  if [ -z "$2" ]; then
+    return 1
+  fi
+  if [ -z "$1" ]; then
+    return 0
+  fi
+  if have dpkg; then
+    dpkg --compare-versions "$2" gt "$1"
+  else
+    [ "$2" != "$1" ]
+  fi
+}
+
+# run_apt passes every apt argument as one argv. The privileged call goes
+# through pkexec, with a passwordless sudo fallback; the GUI never asks for a
+# password itself.
+run_apt() {
+  ensure_cache
+  if [ "$(id -u)" = 0 ]; then
+    DEBIAN_FRONTEND=noninteractive apt-get "$@" >"$log" 2>&1
+  elif have pkexec; then
+    pkexec env DEBIAN_FRONTEND=noninteractive apt-get "$@" >"$log" 2>&1
+  elif have sudo && sudo -n true >/dev/null 2>&1; then
+    sudo -n -E env DEBIAN_FRONTEND=noninteractive apt-get "$@" >"$log" 2>&1
+  else
+    fail "Install the admin pack for pkexec, or use a passwordless sudo session."
+    return 1
+  fi
+}
+
+apt_failure() {
+  if grep -Eqi 'could not get lock|unable to acquire the dpkg frontend lock|is another process using it' "$log" 2>/dev/null; then
+    fail "Another package manager is running. Close it and try again."
+  elif grep -Eqi 'temporary failure resolving|network is unreachable|could not resolve|failed to fetch' "$log" 2>/dev/null; then
+    fail "The package archive is unreachable. Check the network and try again."
+  else
+    fail "apt-get failed. See $log."
+  fi
+}
+
+# check_core REFRESH writes the state file. REFRESH=update runs apt-get update
+# first; REFRESH=cached reads the lists apt already has.
+check_core() {
+  refresh=$1
+  if [ "$refresh" = update ]; then
+    write_state \
+      "status=checking" \
+      "message=Checking..." \
+      "installed_version=$(installed_version)" \
+      "latest_version=$(candidate_version)" \
+      "upgrade_count=0" \
+      "checked_at=$(date +%s)"
+    if ! run_apt update; then
+      write_state \
+        "status=error" \
+        "message=Could not refresh the package lists." \
+        "installed_version=$(installed_version)" \
+        "latest_version=" \
+        "upgrade_count=0" \
+        "checked_at=$(date +%s)"
+      apt_failure || true
+      return 1
+    fi
+  fi
+
+  installed=$(installed_version)
+  latest=$(candidate_version)
+  count=$(upgrade_count)
+  stamp=$(date +%s)
+
+  if newer "$installed" "$latest"; then
+    if [ -n "$installed" ]; then
+      message="KaadzOS $latest is available (installed $installed)."
+    else
+      message="KaadzOS $latest is available to install."
+    fi
+    write_state \
+      "status=update-available" \
+      "message=$message" \
+      "installed_version=$installed" \
+      "latest_version=$latest" \
+      "upgrade_count=$count" \
+      "checked_at=$stamp"
+    return 0
+  fi
+
+  if [ "$count" -gt 0 ] 2>/dev/null; then
+    message="KaadzOS is up to date. $count package upgrades are available."
+  else
+    message="KaadzOS is up to date."
+  fi
+  write_state \
+    "status=up-to-date" \
+    "message=$message" \
+    "installed_version=$installed" \
+    "latest_version=$latest" \
+    "upgrade_count=$count" \
+    "checked_at=$stamp"
+  return 0
+}
+
+check() {
+  check_core update
+}
+
+# A GUI installer owns the package database and the user's attention.
+installer_running() {
+  have pgrep || return 1
+  pgrep -x calamares >/dev/null 2>&1
+}
+
+# install_core MODE REFRESH installs the desktop package and, for MODE=full,
+# the rest of the upgrades. REFRESH=update runs apt-get update first; the
+# background path reads the lists apt already has, so it never asks for a
+# password. Configuration files stay as they are.
+install_core() {
+  mode=$1
+  refresh=${2:-update}
+  ensure_cache
+  if installer_running; then
+    fail "The installer is running. Try again when it has finished."
+    return 1
+  fi
+
+  installed=$(installed_version)
+  write_state \
+    "status=installing" \
+    "message=Installing..." \
+    "installed_version=$installed" \
+    "latest_version=$(candidate_version)" \
+    "upgrade_count=$(upgrade_count)" \
+    "checked_at=$(date +%s)"
+
+  if [ "$refresh" = update ] && ! run_apt update; then
+    write_state \
+      "status=error" \
+      "message=Could not refresh the package lists." \
+      "installed_version=$installed" \
+      "latest_version=" \
+      "upgrade_count=0" \
+      "checked_at=$(date +%s)"
+    apt_failure || true
+    return 1
+  fi
+
+  candidate=$(candidate_version)
+  base_before=$(upgrade_count)
+  desktop_changed=no
+
+  if newer "$installed" "$candidate"; then
+    if ! run_apt install -y \
+      -o Dpkg::Options::=--force-confdef \
+      -o Dpkg::Options::=--force-confold "$pkg"; then
+      write_state \
+        "status=error" \
+        "message=The KaadzOS desktop update failed." \
+        "installed_version=$(installed_version)" \
+        "latest_version=$candidate" \
+        "upgrade_count=$base_before" \
+        "checked_at=$(date +%s)"
+      apt_failure || true
+      return 1
+    fi
+    desktop_changed=yes
+  fi
+
+  if [ "$mode" = full ] && [ "$base_before" -gt 0 ] 2>/dev/null; then
+    if ! run_apt upgrade -y \
+      -o Dpkg::Options::=--force-confdef \
+      -o Dpkg::Options::=--force-confold; then
+      write_state \
+        "status=error" \
+        "message=The package upgrade failed." \
+        "installed_version=$(installed_version)" \
+        "latest_version=$candidate" \
+        "upgrade_count=$base_before" \
+        "checked_at=$(date +%s)"
+      apt_failure || true
+      return 1
+    fi
+  fi
+
+  now=$(installed_version)
+  after=$(upgrade_count)
+  stamp=$(date +%s)
+
+  if [ "$desktop_changed" = yes ] || { [ "$mode" = full ] && [ -n "$base_before" ] && [ "$base_before" -gt 0 ] 2>/dev/null; }; then
+    if [ "$mode" = full ] && [ "$base_before" -gt 0 ] 2>/dev/null; then
+      message="Restart to finish: reboot to load the new base packages."
+    else
+      message="Restart to finish: log out and back in."
+    fi
+    write_state \
+      "status=installed" \
+      "message=$message" \
+      "installed_version=$now" \
+      "latest_version=$candidate" \
+      "upgrade_count=$after" \
+      "checked_at=$stamp"
+  else
+    write_state \
+      "status=up-to-date" \
+      "message=KaadzOS is up to date." \
+      "installed_version=$now" \
+      "latest_version=$candidate" \
+      "upgrade_count=$after" \
+      "checked_at=$stamp"
+  fi
+  return 0
+}
+
+install() {
+  install_core full
+}
+
+notify_update() {
+  status=$(read_state status)
+  [ "$status" = update-available ] || return 0
+  latest=$(read_state latest_version)
+  if [ -n "$latest" ]; then
+    notify "KaadzOS $latest is ready" \
+      "Open Settings > Updates to install it."
+  else
+    notify "A KaadzOS update is ready" \
+      "Open Settings > Updates to install it."
+  fi
+}
+
+# auto_desktop installs only the desktop package, and only when sudo needs no
+# password. On a normal installed system it does nothing, so the user gets a
+# notification instead of a password prompt at login.
+auto_desktop() {
+  [ "$(read_state status)" = update-available ] || return 0
+  [ "$(id -u)" != 0 ] || return 0
+  have sudo || return 0
+  sudo -n true >/dev/null 2>&1 || return 0
+  install_core desktop cached || return 0
+  notify "KaadzOS desktop updated" \
+    "The new desktop applies after the next login."
+}
+
+daemon() {
+  # The live session runs in RAM and never updates itself; the same rule as
+  # the apt-daily and unattended-upgrades drop-ins.
+  marker=${KAADZOS_INSTALLED_MARKER:-/etc/kaadzos/installed}
+  [ -e "$marker" ] || exit 0
+  # Give mako and the session a moment to start before the first message.
+  sleep "$delay" 2>/dev/null || true
+  while :; do
+    check_core cached || true
+    auto_desktop || true
+    notify_update || true
+    sleep "$interval" || break
+  done
+}
+
+case "${1:-check}" in
+  check) check ;;
+  install) install ;;
+  notify) notify_update ;;
+  daemon) daemon ;;
+  *)
+    echo "usage: kaadzos-update [check|install|notify|daemon]" >&2
+    exit 2
+    ;;
+esac
