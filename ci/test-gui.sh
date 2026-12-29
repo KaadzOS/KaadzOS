@@ -55,6 +55,7 @@ for needle in \
   "row	appearance	wallpaper-grid	Wallpapers" \
   "row	appearance	wallpaper	Wallpaper" \
   "row	appearance	switch	Night light	kaadzos-control night-light" \
+  "row	appearance	switch	Desktop clock" \
   "row	input	switch	Touchpad tap" \
   "row	hardware	show	System information	kaadzos-settings system-info" \
   "row	printers	action	Printers: manage	kaadzos-settings printer-manager"; do
@@ -103,6 +104,8 @@ if module.check_commands("settings") or module.check_commands("control"):
     raise SystemExit("a row runs a command the image does not ship")
 if len(module.WALLPAPERS) != 7:
     raise SystemExit("the wallpaper grid must list seven images")
+if module.DEFAULT_WALLPAPER != "04-fuji.png":
+    raise SystemExit("the default wallpaper is wrong: %r" % module.DEFAULT_WALLPAPER)
 if module.WALLPAPER_DIR != "/usr/share/backgrounds/kaadzos/wallpapers":
     raise SystemExit("the wallpaper folder changed: %r" % module.WALLPAPER_DIR)
 if not module.MARK_PATH.endswith("/kaadzos-mark.png"):

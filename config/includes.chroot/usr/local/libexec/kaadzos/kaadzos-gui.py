@@ -34,8 +34,9 @@ ACCENTS = (
 ACCENT_HEX = dict(ACCENTS)
 ACCENT_RE = re.compile(r"^#[0-9a-fA-F]{6}$")
 
-# The seven shipped wallpapers. The orbital image is the default; the other
-# six are dark photographs. The label is what the Appearance grid shows.
+# The seven shipped wallpapers. The mountain photo (04-fuji.png) is the
+# default; the others stay in the grid. The label is what the grid shows.
+DEFAULT_WALLPAPER = "04-fuji.png"
 WALLPAPERS = (
     ("01-orbital.png", "Orbital"),
     ("02-alley.png", "Alley"),
@@ -153,6 +154,11 @@ def pages(app):
              "detail": "Choose any image file"},
             {"kind": "accent", "label": "Accent colour",
              "detail": "Borders, menus and highlights"},
+            {"kind": "switch", "label": "Desktop clock",
+             "detail": "Show the analog clock in the middle of the desktop",
+             "key": "desktop_clock",
+             "on": [SETTINGS_CMD, "desktop-clock", "on"],
+             "off": [SETTINGS_CMD, "desktop-clock", "off"]},
             {"kind": "switch", "label": "Night light",
              "detail": "Warm colours after dark", "key": "night",
              "command": [CONTROL_CMD, "night-light"]},
@@ -509,11 +515,17 @@ def check_commands(app):
     unknown = []
     for _page, _title, _subtitle, rows in pages(app):
         for row in rows:
+            commands = []
             command = command_for(row)
-            if not command:
-                continue
-            if command[0] not in ALLOWED:
-                unknown.append(command[0])
+            if command:
+                commands.append(command)
+            # A switch may name one command per state (on and off).
+            for key in ("on", "off"):
+                if row.get(key):
+                    commands.append(row[key])
+            for item in commands:
+                if item[0] not in ALLOWED:
+                    unknown.append(item[0])
     return unknown
 
 
@@ -726,6 +738,9 @@ class AppWindow:
                 touchpad = state.get("touchpad") or read_settings().get(
                     "touchpad_tap", "on")
                 state["touchpad"] = "on" if touchpad in ("on", "enabled") else "off"
+                # The desktop clock is on unless settings.conf says off.
+                clock = str(state.get("desktop_clock", "on")).lower()
+                state["desktop_clock"] = "off" if clock == "off" else "on"
                 return state
 
             def refresh_state(self):
@@ -1031,7 +1046,7 @@ class AppWindow:
                     "wallpaper")
                 if value and os.path.isfile(value):
                     return value
-                return os.path.join(WALLPAPER_DIR, WALLPAPERS[0][0])
+                return os.path.join(WALLPAPER_DIR, DEFAULT_WALLPAPER)
 
             def wallpaper_grid_widget(self, row):
                 """A four-column thumbnail grid; one click applies the choice."""

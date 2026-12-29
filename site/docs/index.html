@@ -16,7 +16,7 @@
   <meta property="og:site_name" content="KaadzOS">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="canonical" href="https://kaadzos.pages.dev/docs/">
-  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/favicon.png" type="image/png">
   <link rel="preload" href="/fonts/inter-tight-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/style.css">
   <link rel="stylesheet" href="/docs/docs.css">
@@ -29,7 +29,7 @@
 
 <header class="masthead" id="top">
   <div class="shell masthead-row">
-    <a class="wordmark" href="/">KAADZOS</a>
+    <a class="wordmark" href="/"><img class="wordmark__mark" src="/mark.png" alt="" width="39" height="26">KAADZOS</a>
     <p class="mono masthead-meta">Documentation · Debian 13 · trixie · amd64</p>
     <nav class="mono masthead-nav" aria-label="Primary">
       <a href="/docs/" aria-current="page">Docs</a>
@@ -346,7 +346,7 @@ sudo dd if=KaadzOS-trixie-amd64.iso \
       <p>The bar carries workspaces, the Apps button, network state, volume, the Bluetooth, backlight and power-profile modules, and a white <strong>Install</strong> button. It has no bar clock: the bottom dock keeps the date and time, and the empty desktop carries a centered analog clock with thin white marks, three accent hands and a lowercase date line. The button is hidden on an installed system. The bar is themed from the same palette as every other surface; there is no separate configuration to keep in sync.</p>
 
       <h3 id="desktop-wallpaper">Wallpapers</h3>
-      <p>Seven wallpapers ship in <code>/usr/share/backgrounds/kaadzos/wallpapers/</code>: the default orbital artwork and six dark photographs. Open Settings → Appearance, the <strong>Wallpaper</strong> desktop entry or press <kbd>Super</kbd>+<kbd>Shift</kbd>+<kbd>W</kbd> to see a four-column thumbnail grid; one click applies and persists the choice. <strong>Choose file</strong> keeps the arbitrary-image path. The old <code>wallpaper.png</code> and <code>wallpaper.svg</code> paths still work. Credits for the Unsplash photographers are in <code>/usr/share/doc/kaadzos-desktop/wallpaper-credits.md</code>.</p>
+      <p>Seven wallpapers ship in <code>/usr/share/backgrounds/kaadzos/wallpapers/</code>: the default mountain photograph and six more (the orbital artwork by Kaadz, then five dark photographs). Open Settings → Appearance, the <strong>Wallpaper</strong> desktop entry or press <kbd>Super</kbd>+<kbd>Shift</kbd>+<kbd>W</kbd> to see a four-column thumbnail grid; one click applies and persists the choice. <strong>Choose file</strong> keeps the arbitrary-image path. The old <code>wallpaper.png</code> and <code>wallpaper.svg</code> paths still work. Credits for the Unsplash photographers are in <code>/usr/share/doc/kaadzos-desktop/wallpaper-credits.md</code>. The same page has a <strong>Desktop clock</strong> switch: it shows or hides the analog clock in the middle of the desktop at once and keeps the choice in <code>~/.config/kaadzos/settings.conf</code>.</p>
 
       <h3 id="desktop-volume">Volume and brightness</h3>
       <p>The media keys and the Waybar backlight scroll show a black rounded popup at the bottom center with one thin accent level bar. It fades in, holds for two seconds and fades out, re-reads the accent on every show, and never takes a click.</p>

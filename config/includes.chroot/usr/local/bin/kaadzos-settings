@@ -165,6 +165,29 @@ touchpad() {
   notify "Touchpad" "Tap to click is $value."
 }
 
+# The desktop clock lives in desktop-icons.py, which reads this key every
+# second, so the switch shows or hides the clock at once.
+desktop_clock() {
+  state=${1:-}
+  if [ -z "$state" ]; then
+    open_page appearance
+    return 0
+  fi
+  case $state in
+    on|off) ;;
+    *)
+      error "Desktop clock" "Expected on or off, got: $state"
+      return 1
+      ;;
+  esac
+  write_setting desktop_clock "$state"
+  if [ "$state" = on ]; then
+    notify "Desktop clock" "The desktop clock is shown."
+  else
+    notify "Desktop clock" "The desktop clock is hidden."
+  fi
+}
+
 accent() {
   if have kaadzos-accent; then
     exec kaadzos-accent "${1:-}"
@@ -478,6 +501,7 @@ case "${1:-menu}" in
   font) font "${2:-}" ;;
   icons) icons "${2:-}" ;;
   night-light) night_light ;;
+  desktop-clock) desktop_clock "${2:-}" ;;
   printer-manager) printer_manager ;;
   printer-status) printer_status ;;
   scanner) scanner ;;
@@ -488,7 +512,7 @@ case "${1:-menu}" in
   sensors) hardware_sensors ;;
   system-info) system_info ;;
   *)
-    echo "usage: kaadzos-settings [menu|appearance|input|display|network|printers|hardware|bluetooth|sound|power|packages|opencode [DIR]|browser|file-manager|about|wallpaper [PATH]|wallpapers|keyboard [LAYOUT]|touchpad [on|off]|accent [COLOUR]|dark-style|light-style|font [VALUE]|icons [VALUE]|night-light|printer-manager|printer-status|scanner|disks|partitions|firmware|smart|sensors|system-info]" >&2
+    echo "usage: kaadzos-settings [menu|appearance|input|display|network|printers|hardware|bluetooth|sound|power|packages|opencode [DIR]|browser|file-manager|about|wallpaper [PATH]|wallpapers|keyboard [LAYOUT]|touchpad [on|off]|accent [COLOUR]|dark-style|light-style|font [VALUE]|icons [VALUE]|night-light|desktop-clock [on|off]|printer-manager|printer-status|scanner|disks|partitions|firmware|smart|sensors|system-info]" >&2
     exit 2
     ;;
 esac

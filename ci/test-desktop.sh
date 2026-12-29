@@ -754,10 +754,10 @@ grep -Fq 'strftime("%a %d %b")' "$icons_py" \
   || fail "the clock must print a lowercase day-month date"
 grep -Fq 'CLOCK_DIAMETER' "$icons_py" || fail "the clock size is missing"
 
-# Sway: orbital default, the lock wrapper, the faint unfocused edge and the
+# Sway: fuji default, the lock wrapper, the faint unfocused edge and the
 # wallpaper shortcut.
-grep -Fq 'wallpapers/01-orbital.png fill' "$sway" \
-  || fail "Sway must use the orbital wallpaper by default"
+grep -Fq 'wallpapers/04-fuji.png fill' "$sway" \
+  || fail "Sway must use the fuji wallpaper by default"
 grep -Fqx 'set $lock /usr/local/bin/kaadzos-lock' "$sway" \
   || fail "Sway must use the lock wrapper"
 grep -Eq '^client\.focused[[:space:]]+#ffffff #0a0a0a #ffffff #ffffff #ffffff' "$sway" \

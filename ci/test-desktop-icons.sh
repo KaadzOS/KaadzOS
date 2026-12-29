@@ -49,6 +49,28 @@ assert module.CLOCK_DIAMETER >= 200
 print("helpers ok")
 PY
 
+# The desktop clock setting: a missing key means on, and only off hides it.
+XDG_CONFIG_HOME="$tmp/home/.config" python3 - "$py" <<'PY' \
+  || fail "the desktop clock setting is wrong"
+import importlib.util
+import os
+import sys
+
+spec = importlib.util.spec_from_file_location("kaadzos_icons", sys.argv[1])
+module = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(module)
+
+path = os.path.join(module.config_home(), "kaadzos", "settings.conf")
+assert module.desktop_clock_enabled() is True, "a missing key must mean on"
+with open(path, "w", encoding="utf-8") as handle:
+    handle.write("accent=blue\ndesktop_clock=off\n")
+assert module.desktop_clock_enabled() is False, "off must hide the clock"
+with open(path, "w", encoding="utf-8") as handle:
+    handle.write("desktop_clock=on\n")
+assert module.desktop_clock_enabled() is True, "on must show the clock"
+print("clock setting ok")
+PY
+
 # An unknown accent name must fall back to white.
 printf 'accent=purple\n' > "$tmp/home/.config/kaadzos/theme.conf"
 XDG_CONFIG_HOME="$tmp/home/.config" python3 - "$py" <<'PY' || fail "an unknown accent must fall back to white"
@@ -79,6 +101,16 @@ grep -Fq 'KeyboardMode.NONE' "$py" \
   || fail "the icons must not take the keyboard"
 grep -Fq 'cairo.Region(cairo.RectangleInt(0, 0, 0, 0))' "$py" \
   || fail "the clock must set an empty input region"
+grep -Fq 'get_window()' "$py" \
+  || fail "the clock must set the input region on its Wayland surface"
+grep -Fq 'size-allocate' "$py" \
+  || fail "the clock must reapply its input region after a resize"
+grep -Fq 'button-press-event' "$py" \
+  || fail "the clock must open the app menu when a click reaches it"
+grep -Fq 'launch(("kaadzos-desktop", "menu"))' "$py" \
+  || fail "the clock must start kaadzos-desktop menu"
+grep -Fq 'desktop_clock_enabled' "$py" \
+  || fail "the clock must follow the desktop clock setting"
 grep -Fq 'strftime("%a %d %b")' "$py" \
   || fail "the clock date must be the lowercase day-month form"
 grep -Fq 'kaadzos/desktop-icons\.py' "$wrapper" \

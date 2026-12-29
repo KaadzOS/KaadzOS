@@ -50,9 +50,9 @@ set \$browser xdg-open
 
 font pango:${KAADZ_FONT_UI} ${KAADZ_FONT_SIZE}
 
-# Wallpaper + idle behaviour. The orbital image is the default, and the
+# Wallpaper + idle behaviour. The mountain photo is the default, and the
 # current wallpaper is also dimmed for the lock screen by kaadzos-lock prep.
-output * bg ${wall_guest}/wallpapers/01-orbital.png fill
+output * bg ${wall_guest}/wallpapers/04-fuji.png fill
 exec swayidle -w timeout 600 'kaadzos-lock' lock 'kaadzos-lock' before-sleep 'kaadzos-lock'
 
 # Input

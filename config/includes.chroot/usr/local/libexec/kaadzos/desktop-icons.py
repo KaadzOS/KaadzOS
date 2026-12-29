@@ -67,6 +67,26 @@ def accent_hex(path=None):
     return ACCENTS["white"]
 
 
+def desktop_clock_enabled(path=None):
+    """Return False only when settings.conf asks for no desktop clock.
+
+    The key is `desktop_clock` in ~/.config/kaadzos/settings.conf and the
+    default is on, so a missing file or key keeps the clock. Settings ->
+    Appearance writes it through `kaadzos-settings desktop-clock`.
+    """
+    if path is None:
+        path = os.path.join(config_home(), "kaadzos", "settings.conf")
+    try:
+        with open(path, encoding="utf-8") as handle:
+            for line in handle:
+                if line.startswith("desktop_clock="):
+                    value = line.split("=", 1)[1].strip().lower()
+                    return value != "off"
+    except OSError:
+        pass
+    return True
+
+
 def css(accent):
     """Stylesheet for the tile column, with the accent substituted in."""
     if not ACCENT_RE.match(accent or ""):
@@ -196,15 +216,34 @@ def transparent_window(Gtk, title):
 
 
 def make_click_through(window, cairo):
-    """Set an empty Wayland input region so the window never eats a click."""
+    """Set an empty input region so the clock never keeps a click.
+
+    GTK 3 applies a widget input region through its GdkWindow, and the Wayland
+    backend may ignore it. Setting both, and again after every map and resize,
+    is what keeps the middle of the desktop clickable. build_clock also opens
+    the app menu when a click still reaches the clock, so the middle always
+    opens fuzzel.
+    """
     try:
         empty = cairo.Region(cairo.RectangleInt(0, 0, 0, 0))
-        window.input_shape_combine_region(empty)
-        return True
     except Exception as exc:  # pragma: no cover - depends on the GDK backend
-        print("kaadzos desktop: could not set a click-through clock: %s" % exc,
+        print("kaadzos desktop: could not make the clock click-through: %s" % exc,
               file=sys.stderr)
         return False
+    applied = False
+    try:
+        window.input_shape_combine_region(empty)
+        applied = True
+    except Exception:
+        pass
+    gdk_window = window.get_window()
+    if gdk_window is not None:
+        try:
+            gdk_window.input_shape_combine_region(empty)
+            applied = True
+        except Exception:
+            pass
+    return applied
 
 
 def build_icons(Gtk, GtkLayerShell, Gdk):
@@ -270,11 +309,29 @@ def build_clock(Gtk, GtkLayerShell, Gdk, cairo):
         state["accent"] = accent_hex()
         update_date(datetime.datetime.now())
         drawing.queue_draw()
+        # Settings -> Appearance writes desktop_clock at once; follow it
+        # without a logout.
+        if desktop_clock_enabled():
+            if not window.get_visible():
+                window.show_all()
+                make_click_through(window, cairo)
+        elif window.get_visible():
+            window.hide()
+        return True
+
+    def open_menu(_widget, event):
+        """A click that still reaches the clock opens the app menu."""
+        if event.button != 1:
+            return False
+        launch(("kaadzos-desktop", "menu"))
         return True
 
     update_date(datetime.datetime.now())
     drawing.connect("draw", redraw)
+    window.connect("button-press-event", open_menu)
     window.connect("map", lambda _w: make_click_through(window, cairo))
+    window.connect("size-allocate",
+                   lambda _w, _rect: make_click_through(window, cairo))
     window.realize()
     make_click_through(window, cairo)
     from gi.repository import GLib
@@ -325,7 +382,9 @@ def main():
     icons.connect("destroy", Gtk.main_quit)
     clock.connect("destroy", Gtk.main_quit)
     icons.show_all()
-    clock.show_all()
+    # The clock starts only when the setting is on; tick follows later changes.
+    if desktop_clock_enabled():
+        clock.show_all()
 
     Gtk.main()
     return 0

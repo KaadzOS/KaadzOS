@@ -11,11 +11,18 @@ theme regenerates matching artwork.
 """
 
 import math
+import os
 import struct
 import sys
 import zlib
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import markpng  # noqa: E402 - the helper sits next to this script
+
 wall_dir, cal_brand = sys.argv[1], sys.argv[2]
+
+# The single KaadzOS K mark. It is the source of every logo the OS draws.
+MARK_PATH = os.path.join(wall_dir, 'kaadzos-mark.png')
 BG, BG_ALT, SURFACE, BORDER, FG, FG_ALT, FG_MUTED, ACCENT, ACCENT_ALT = [
     tuple(int(h.lstrip('#')[i:i + 2], 16) for i in (0, 2, 4))
     for h in sys.argv[3:12]
@@ -304,6 +311,31 @@ def composite_mask(canvas, mask, color, alpha):
                 canvas.put(x, y, color, alpha * coverage)
 
 
+def draw_mark(canvas, box_w, box_h, alpha=1.0, centre=None):
+    """Draw the white K mark from kaadzos-mark.png, fitted into a box.
+
+    Returns False when the mark file is absent, so the caller can fall back to
+    a drawn shape instead of writing a blank logo.
+    """
+    if not os.path.isfile(MARK_PATH):
+        print('missing', MARK_PATH, '- falling back to a drawn mark')
+        return False
+    width, height, coverage = markpng.scaled_mark(MARK_PATH, box_w, box_h)
+    if centre is None:
+        left = (canvas.w - width) // 2
+        top = (canvas.h - height) // 2
+    else:
+        left = int(centre[0]) - width // 2
+        top = int(centre[1]) - height // 2
+    for y in range(height):
+        row = y * width
+        for x in range(width):
+            value = coverage[row + x] / 255.0 * alpha
+            if value > 0.0:
+                canvas.put(left + x, top + y, FG, value)
+    return True
+
+
 def mix(color_a, color_b, amount):
     return tuple(int(color_a[i] + (color_b[i] - color_a[i]) * amount) for i in range(3))
 
@@ -323,25 +355,20 @@ wall = Canvas(1920, 1080, 3, BG)
 write_png(wall_dir + '/wallpaper.png', wall)
 
 # ------------------------------------------------------------------------ logo
-# A flat square frame with the white "K" mark; shown at 80x80 in the Calamares
-# sidebar and as the window icon, so the hairline stays visible when scaled.
+# The KaadzOS K mark (kaadzos-mark.png), white on transparency, fitted into a
+# 512x512 square. Calamares shows it at about 80x80 in the sidebar and as the
+# window icon, so the square keeps the mark centred at every scale.
 S = 512
-logo = Canvas(S, S, 3, BG)
-margin = int(S * 0.075)
-border = int(S * 0.012)
-stem = S * 0.09
-stem_x = S * 0.355
-arm_top = (S * 0.70, S * 0.28)
-arm_bottom = (S * 0.70, S * 0.72)
-for y in range(margin, S - margin):
-    for x in range(margin, S - margin):
-        if (x < margin + border or x >= S - margin - border
-                or y < margin + border or y >= S - margin - border):
-            logo.put(x, y, ACCENT, 1.0)
-stem_path = [[(stem_x, S * 0.25), (stem_x, S * 0.75)]]
-arm_paths = [[(stem_x, S * 0.50), arm_top], [(stem_x, S * 0.50), arm_bottom]]
-composite_mask(logo, mask_strokes(S, S, stem_path, stem), FG, 1.0)
-composite_mask(logo, mask_strokes(S, S, arm_paths, stem), FG, 1.0)
+logo = Canvas(S, S, 4)
+if not draw_mark(logo, S * 0.88, S * 0.88):
+    # Fallback for a tree without the mark asset: the flat palette frame.
+    margin = int(S * 0.075)
+    border = int(S * 0.012)
+    for y in range(margin, S - margin):
+        for x in range(margin, S - margin):
+            if (x < margin + border or x >= S - margin - border
+                    or y < margin + border or y >= S - margin - border):
+                logo.put(x, y, ACCENT, 1.0)
 write_png(cal_brand + '/logo.png', logo)
 
 # --------------------------------------------------------------- welcome image
@@ -378,15 +405,25 @@ write_png(cal_brand + '/welcome.png', welcome)
 # central 1000x650 area that Calamares' image slideshow actually shows.
 slide = Canvas(1600, 900, 3, BG)
 
-mark_x, mark_y, mark_size = 1130, 460, 520
-mark_stem = mark_size * 0.09
-mark_left = mark_x - mark_size * 0.18
-mark_stem_path = [[(mark_left, mark_y - mark_size * 0.23),
-                   (mark_left, mark_y + mark_size * 0.23)]]
-mark_arm_paths = [
-    [(mark_left, mark_y), (mark_x + mark_size * 0.24, mark_y - mark_size * 0.20)],
-    [(mark_left, mark_y), (mark_x + mark_size * 0.24, mark_y + mark_size * 0.20)],
-]
-composite_mask(slide, mask_strokes(1600, 900, mark_stem_path + mark_arm_paths, mark_stem),
-               ACCENT, 0.28)
+# The K mark from kaadzos-mark.png, faint on the right of the safe area.
+draw_mark(slide, 520, 400, alpha=0.28, centre=(1163, 460))
 write_png(cal_brand + '/slide.png', slide)
+
+# The committed slide-install.png bakes the install copy on its left side.
+# Keep that text band and put the new artwork behind it, so the mark stays
+# current even on a machine without Pillow (theme/render-slides.py).
+install_path = cal_brand + '/slide-install.png'
+if os.path.isfile(install_path):
+    iw, ih, ich, ipix = markpng.read_png(install_path)
+    if (iw, ih) == (1600, 900) and ich in (3, 4):
+        out = bytearray(slide.buf)
+        for y in range(900):
+            row = y * 1600 * 3
+            irow = y * 1600 * ich
+            for x in range(1000):
+                i = irow + x * ich
+                if ipix[i] or ipix[i + 1] or ipix[i + 2]:
+                    o = row + x * 3
+                    out[o:o + 3] = ipix[i:i + 3]
+        slide.buf = out
+        write_png(install_path, slide)

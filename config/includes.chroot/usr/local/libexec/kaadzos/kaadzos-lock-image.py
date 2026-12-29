@@ -15,7 +15,7 @@ import re
 import sys
 
 DEFAULT_CANDIDATES = (
-    "/usr/share/backgrounds/kaadzos/wallpapers/01-orbital.png",
+    "/usr/share/backgrounds/kaadzos/wallpapers/04-fuji.png",
     "/usr/share/backgrounds/kaadzos/wallpaper.png",
 )
 BG_RE = re.compile(r'^output\s+\*\s+bg\s+"((?:\\.|[^"\\])*)"\s+fill\s*$')

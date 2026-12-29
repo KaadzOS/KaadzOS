@@ -140,6 +140,20 @@ expect 'swaymsg [input] [type:touchpad] [tap] [disabled]'
 grep -Fq 'tap disabled' "$sway_dir/20-touchpad.conf" \
   || fail "touchpad override was not updated"
 
+# The desktop clock switch writes the key the icons client reads.
+run desktop-clock off
+grep -Fq 'desktop_clock=off' "$state" \
+  || fail "the desktop clock switch was not persisted"
+if [ "$(grep -c '^desktop_clock=' "$state")" -ne 1 ]; then
+  fail "a repeated desktop clock setting duplicated its key"
+fi
+run desktop-clock on
+grep -Fq 'desktop_clock=on' "$state" \
+  || fail "the desktop clock switch did not turn back on"
+if "$helper" desktop-clock maybe >/dev/null 2>&1; then
+  fail "an invalid desktop clock value must be rejected"
+fi
+
 run dark-style
 expect 'gsettings [set] [org.gnome.desktop.interface] [color-scheme] [prefer-dark]'
 expect 'gsettings [set] [org.gnome.desktop.interface] [gtk-theme] [Adwaita]'

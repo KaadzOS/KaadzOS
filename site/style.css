@@ -343,9 +343,19 @@ img { max-width: 100%; }
 }
 
 .wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
   font-weight: 800;
   font-size: 0.95rem;
   letter-spacing: 0.1em;
+}
+
+/* The KaadzOS K mark, white on transparency, from /mark.png. */
+.wordmark__mark {
+  width: 39px;
+  height: 26px;
+  display: block;
 }
 
 .masthead-meta {

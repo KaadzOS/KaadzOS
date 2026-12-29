@@ -127,7 +127,7 @@ npm run build      # writes site/dist/ and site/dist/docs/
 ```
 
 `site/public/` holds the files that must land at the deployment root:
-`_headers`, `favicon.svg`, `fonts/` and `shots/`. `site/public/_headers` sets
+`_headers`, `favicon.png`, `fonts/` and `shots/`. `site/public/_headers` sets
 `default-src 'none'`, `script-src 'self'`, `style-src 'self' 'unsafe-inline'`
 (the components set inline styles), `font-src 'self'` and `img-src 'self'`
 (the screenshots and Open Graph image are served from the site itself), along

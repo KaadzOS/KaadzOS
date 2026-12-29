@@ -24,8 +24,10 @@ export KAADZOS_TEST_DIR="$trees"
 export KAADZOS_TEST_STATE="$state"
 mkdir -p "$HOME"
 
-# Sway's pretty JSON puts "focused" before "type" in a node, so the fixtures
-# keep that order.
+# Sway's pretty JSON puts "type" before "focused" in a node, because the
+# node is described field by field. The fixtures keep that order: a parser
+# that expects "type" after "focused" finds nothing and leaves the pointer
+# binding off, which is the desktop-click bug this test guards.
 cat > "$trees/tree.1.json" <<'EOF'
 {
   "id": 1,
@@ -39,13 +41,13 @@ cat > "$trees/tree.1.json" <<'EOF'
       "nodes": [
         {
           "id": 3,
+          "type": "workspace",
           "name": "1",
           "focused": true,
           "nodes": [
           ],
           "floating_nodes": [
-          ],
-          "type": "workspace"
+          ]
         }
       ]
     }
@@ -66,21 +68,21 @@ cat > "$trees/tree.2.json" <<'EOF'
       "nodes": [
         {
           "id": 3,
+          "type": "workspace",
           "name": "1",
           "focused": false,
           "nodes": [
             {
               "id": 4,
+              "type": "con",
               "app_id": "foot",
               "focused": true,
               "nodes": [
               ],
               "floating_nodes": [
-              ],
-              "type": "con"
+              ]
             }
-          ],
-          "type": "workspace"
+          ]
         }
       ]
     }
@@ -171,6 +173,34 @@ fi
 mv "$trees/tree.1.json" "$trees/tree.2.json"
 mv "$trees/tree.empty.json" "$trees/tree.1.json"
 rm -f "$trees/tree.1.json.bak"
+
+# The desktop clock switch goes through kaadzos-settings, so the clock and
+# its stored key cannot drift apart.
+cat > "$bin/kaadzos-settings" <<'EOF'
+#!/bin/sh
+{
+  printf 'kaadzos-settings'
+  for arg in "$@"; do printf ' [%s]' "$arg"; done
+  printf '\n'
+} >> "$KAADZOS_TEST_LOG"
+EOF
+chmod +x "$bin/kaadzos-settings"
+: > "$log"
+"$helper" clock off >/dev/null 2>&1 \
+  || fail "kaadzos-desktop clock off exited nonzero"
+grep -Fq 'kaadzos-settings [desktop-clock] [off]' "$log" \
+  || {
+    fail "the clock switch must write the setting through kaadzos-settings"
+    sed 's/^/  got: /' "$log" >&2
+  }
+: > "$log"
+"$helper" clock on >/dev/null 2>&1 \
+  || fail "kaadzos-desktop clock on exited nonzero"
+grep -Fq 'kaadzos-settings [desktop-clock] [on]' "$log" \
+  || fail "the clock switch must pass on"
+if "$helper" clock maybe >/dev/null 2>&1; then
+  fail "an invalid clock value must be refused"
+fi
 
 # The menu entry point is the plain fuzzel launcher, not dmenu mode.
 : > "$log"

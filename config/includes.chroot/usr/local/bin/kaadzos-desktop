@@ -29,24 +29,39 @@ notify() {
 binding='bindsym --whole-window button1 exec kaadzos-desktop menu'
 
 # Print the type of the focused node (workspace, con or output). The tree is
-# sway's pretty JSON: "focused": true is unique, and the "type" of that same
-# object is the first "type" key at the same indentation after it.
+# sway's pretty JSON, and every node prints "type" before "focused", so the
+# type is kept per indentation and reported when the focused node appears. A
+# parser that looked for a "type" after "focused" found nothing, which left
+# the pointer binding off and the empty desktop dead.
 focused_node_type() {
   swaymsg -t get_tree 2>/dev/null | awk '
     {
       line = $0
-      sub(/^[ \t]+/, "", line)
-      indent = length($0) - length(line)
-      if (!found && $0 ~ /"focused"[ ]*:[ ]*true/) {
-        focus_indent = indent
-        found = 1
+      stripped = line
+      sub(/^[ \t]+/, "", stripped)
+      indent = length(line) - length(stripped)
+      if (stripped ~ /^"type"[ \t]*:/) {
+        value = stripped
+        sub(/^"type"[ \t]*:[ \t]*"/, "", value)
+        sub(/\".*$/, "", value)
+        types[indent] = value
         next
       }
-      if (found && indent == focus_indent && line ~ /^"type"[ ]*:/) {
-        value = line
-        sub(/^"type"[ ]*:[ ]*"/, "", value)
-        sub(/".*$/, "", value)
-        print value
+      if (!found && stripped ~ /^"focused"[ \t]*:[ \t]*true/) {
+        found = 1
+        if (indent in types) {
+          print types[indent]
+          exit
+        }
+        best = -1
+        for (key in types) {
+          if (key + 0 < indent && key + 0 > best) {
+            best = key + 0
+          }
+        }
+        if (best >= 0) {
+          print types[best]
+        }
         exit
       }
     }
@@ -59,6 +74,25 @@ menu() {
   fi
   notify -u critical "App menu" "fuzzel is not installed."
   return 1
+}
+
+# The desktop clock is drawn by the icons client, which reads the setting
+# every second. This writes the key through kaadzos-settings, so the clock
+# shows or hides at once and the next login keeps the choice.
+clock() {
+  case ${1:-} in
+    on|off)
+      if have kaadzos-settings; then
+        exec kaadzos-settings desktop-clock "$1"
+      fi
+      notify -u critical "Desktop clock" "kaadzos-settings is not installed."
+      return 1
+      ;;
+    *)
+      echo "usage: kaadzos-desktop clock [on|off]" >&2
+      return 2
+      ;;
+  esac
 }
 
 watch() {
@@ -102,8 +136,12 @@ watch() {
 case ${1:-menu} in
   menu|'') menu ;;
   watch) watch ;;
+  clock)
+    shift
+    clock "${1:-}"
+    ;;
   *)
-    echo "usage: kaadzos-desktop [menu|watch]" >&2
+    echo "usage: kaadzos-desktop [menu|watch|clock on|clock off]" >&2
     exit 2
     ;;
 esac
