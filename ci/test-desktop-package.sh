@@ -17,13 +17,13 @@ fail() {
 }
 
 echo "== build the package =="
-bash "$root/ci/build-desktop-package.sh" 0.5.5 "$tmp/debs"
-deb="$tmp/debs/kaadzos-desktop_0.5.5_all.deb"
+bash "$root/ci/build-desktop-package.sh" 0.5.6 "$tmp/debs"
+deb="$tmp/debs/kaadzos-desktop_0.5.6_all.deb"
 test -f "$deb" || fail "the .deb was not built"
 
 echo "== check the control metadata =="
 test "$(dpkg-deb -f "$deb" Package)" = kaadzos-desktop
-test "$(dpkg-deb -f "$deb" Version)" = 0.5.5
+test "$(dpkg-deb -f "$deb" Version)" = 0.5.6
 test "$(dpkg-deb -f "$deb" Architecture)" = all
 depends=$(dpkg-deb -f "$deb" Depends)
 for dep in python3-gi python3-gi-cairo gir1.2-gtk-3.0 gir1.2-gtklayershell-0.1 \
@@ -91,6 +91,23 @@ test -x "$tmp/root/usr/local/libexec/kaadzos/desktop-icons.py" \
   || fail "the icon client must be executable"
 test -x "$tmp/root/usr/local/libexec/kaadzos/kaadzos-gui.py" \
   || fail "the settings window must be executable"
+
+echo "== the action helpers ship with the window =="
+# The window is only the front end: the helpers behind every row must ship
+# in the same package, or an installed system keeps its old ISO copies.
+for path in \
+  /usr/local/bin/kaadzos-settings \
+  /usr/local/bin/kaadzos-control \
+  /usr/local/bin/kaadzos-file-action \
+  /usr/local/libexec/kaadzos/kaadzos-gui.py; do
+  [ -f "$tmp/root$path" ] || fail "$path is missing"
+done
+test -x "$tmp/root/usr/local/bin/kaadzos-settings" \
+  || fail "kaadzos-settings must be executable"
+test -x "$tmp/root/usr/local/bin/kaadzos-control" \
+  || fail "kaadzos-control must be executable"
+grep -Fq 'kaadzos-gui.py' "$tmp/root/usr/local/bin/kaadzos-settings" \
+  || fail "the packaged kaadzos-settings must open the GTK window"
 
 echo "== live-only files stay out =="
 for path in \

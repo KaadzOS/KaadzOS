@@ -87,6 +87,21 @@ files=(
   usr/local/bin/kaadzos-osd
   usr/local/bin/kaadzos-welcome
   usr/local/bin/kaadzos-welcome-terminal
+  # Desktop action helpers. The GTK window calls these, so an installed
+  # system that upgrades from a zenity build must get them too: without
+  # them dpkg keeps the old /usr/local/bin copies from the ISO.
+  usr/local/bin/kaadzos-settings
+  usr/local/bin/kaadzos-control
+  usr/local/bin/kaadzos-file-action
+  usr/local/bin/kaadzos-network
+  usr/local/bin/kaadzos-bluetooth
+  usr/local/bin/kaadzos-packages
+  usr/local/bin/kaadzos-search
+  usr/local/bin/kaadzos-screenshot
+  usr/local/bin/kaadzos-record
+  usr/local/bin/kaadzos-opencode
+  usr/local/bin/kaadzos-sway-keyboard
+  usr/local/bin/kaadzos-session-ready
   usr/local/libexec/kaadzos/desktop-icons.py
   usr/local/libexec/kaadzos/kaadzos-gui.py
   usr/local/libexec/kaadzos/kaadzos-lock-image.py
