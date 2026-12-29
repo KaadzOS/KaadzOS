@@ -86,6 +86,10 @@ exec /usr/local/bin/kaadzos-desktop-app
 # Prepare the dimmed lock-screen copy of the current wallpaper once at login.
 # It is harmless when the wallpaper is missing: swaylock falls back to its
 # normal image and the card never delays the lock.
+# Clipboard history: one watcher keeps the last 50 text clips, so
+# Super+Shift+V can show them. It adds no package: wl-clipboard and
+# fuzzel are already in the image.
+exec /usr/local/bin/kaadzos-clipboard watch
 exec /usr/local/bin/kaadzos-lock prep
 # Welcome window: once per user, on an installed system only.
 exec /usr/local/bin/kaadzos-welcome
@@ -112,6 +116,8 @@ bindsym $mod+Shift+s exec kaadzos-control
 bindsym $mod+comma exec kaadzos-settings
 # Wallpaper grid: the same Appearance page, one key away.
 bindsym $mod+Shift+w exec kaadzos-settings wallpapers
+# Clipboard history: pick a clip to copy it back. Super+V stays splitv.
+bindsym $mod+Shift+v exec kaadzos-clipboard pick
 # Packages: Synaptic, optional packs and the signed APT archive.
 bindsym $mod+Shift+p exec kaadzos-packages
 bindsym $mod+q kill

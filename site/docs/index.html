@@ -364,7 +364,9 @@ sudo dd if=KaadzOS-trixie-amd64.iso \
 
     <section id="keyboard" aria-labelledby="keyboard-title">
       <h2 id="keyboard-title"><mark class="sel">Keyboard shortcuts</mark></h2>
-      <p><kbd>Super</kbd> is the modifier. The bindings are generated into <code>~/.config/sway/config</code>; editing that file directly is fine, but a theme regeneration will overwrite it.</p>
+      <p><kbd>Super</kbd>+<kbd>Shift</kbd>+<kbd>V</kbd> shows the clipboard history: the last 50 text clips, newest first, in a fuzzel list. Picking one copies it back, and the last row clears the history. <kbd>Super</kbd>+<kbd>V</kbd> still splits the layout. The history lives in <code>~/.cache/kaadzos/clipboard.history</code> and holds text only.</p>
+
+<p><kbd>Super</kbd> is the modifier. The bindings are generated into <code>~/.config/sway/config</code>; editing that file directly is fine, but a theme regeneration will overwrite it.</p>
 
       <h3 id="keyboard-launch">Launch and system</h3>
       <div class="table-wrap">
@@ -377,6 +379,7 @@ sudo dd if=KaadzOS-trixie-amd64.iso \
             <tr><td>Installer</td><td><kbd>Super</kbd>+<kbd>I</kbd></td></tr>
             <tr><td>Wi-Fi &amp; network</td><td><kbd>Super</kbd>+<kbd>N</kbd></td></tr>
             <tr><td>Wallpaper grid</td><td><kbd>Super</kbd>+<kbd>Shift</kbd>+<kbd>W</kbd></td></tr>
+            <tr><td>Clipboard history</td><td><kbd>Super</kbd>+<kbd>Shift</kbd>+<kbd>V</kbd></td></tr>
             <tr><td>Close window</td><td><kbd>Super</kbd>+<kbd>Q</kbd></td></tr>
             <tr><td>Lock session</td><td><kbd>Super</kbd>+<kbd>Shift</kbd>+<kbd>X</kbd></td></tr>
             <tr><td>Reload config</td><td><kbd>Super</kbd>+<kbd>Shift</kbd>+<kbd>C</kbd></td></tr>

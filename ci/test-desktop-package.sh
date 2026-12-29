@@ -99,6 +99,7 @@ for path in \
   /usr/local/bin/kaadzos-settings \
   /usr/local/bin/kaadzos-control \
   /usr/local/bin/kaadzos-file-action \
+  /usr/local/bin/kaadzos-clipboard \
   /usr/local/libexec/kaadzos/kaadzos-gui.py; do
   [ -f "$tmp/root$path" ] || fail "$path is missing"
 done
@@ -106,6 +107,8 @@ test -x "$tmp/root/usr/local/bin/kaadzos-settings" \
   || fail "kaadzos-settings must be executable"
 test -x "$tmp/root/usr/local/bin/kaadzos-control" \
   || fail "kaadzos-control must be executable"
+test -x "$tmp/root/usr/local/bin/kaadzos-clipboard" \
+  || fail "kaadzos-clipboard must be executable"
 grep -Fq 'kaadzos-gui.py' "$tmp/root/usr/local/bin/kaadzos-settings" \
   || fail "the packaged kaadzos-settings must open the GTK window"
 

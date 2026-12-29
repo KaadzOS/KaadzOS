@@ -1,0 +1,134 @@
+#!/bin/sh
+# KaadzOS clipboard history.
+#
+# A desktop has no way to look at the clipboard, so the last 50 text clips are
+# kept in one per-user file. Super+Shift+V shows them in a fuzzel list, newest
+# first; picking one copies it back so the next paste uses it. The same list
+# clears the history.
+#
+# Text only: wl-paste is asked for text, so a clipboard that holds an image or
+# another type is ignored without an error. Empty clips and a clip that
+# repeats the newest entry are dropped, so the list stays short and useful.
+#
+# wl-clipboard and fuzzel are already in the image; this helper adds no
+# package. `watch` runs from the Sway config and `pick` is the keybinding.
+set -eu
+
+max_clips=50
+clear_label='Clear clipboard history'
+
+have() {
+  command -v "$1" >/dev/null 2>&1
+}
+
+notify() {
+  if have notify-send; then
+    notify-send -a KaadzOS "$@" >/dev/null 2>&1 || true
+  fi
+}
+
+history_file() {
+  cache=${XDG_CACHE_HOME:-${HOME:-/tmp}/.cache}
+  printf '%s/kaadzos/clipboard.history\n' "$cache"
+}
+
+# One clip per line, base64-encoded, so a clip with newlines stays one record.
+# Store reads the clip from standard input and keeps the file newest first.
+store() {
+  history=$(history_file)
+  clip=$(cat) || exit 0
+  [ -n "$clip" ] || exit 0
+  encoded=$(printf '%s' "$clip" | base64 | tr -d '\n')
+  [ -n "$encoded" ] || exit 0
+  mkdir -p "${history%/*}" || exit 1
+  if [ -f "$history" ] && [ "$(head -n 1 "$history")" = "$encoded" ]; then
+    exit 0
+  fi
+  tmp=$history.tmp.$$
+  trap 'rm -f "$tmp"' 0 1 2 15
+  {
+    printf '%s\n' "$encoded"
+    if [ -f "$history" ]; then
+      head -n $((max_clips - 1)) "$history"
+    fi
+  } > "$tmp" || exit 1
+  mv -f "$tmp" "$history" || exit 1
+  trap - 0 1 2 15
+  exit 0
+}
+
+# The text as the list shows it: one line, so fuzzel can select it.
+display_text() {
+  # A corrupt record shows as empty instead of stopping the picker.
+  { printf '%s' "$1" | base64 -d 2>/dev/null || true; } | tr '\n\t' '  '
+}
+
+watch() {
+  if ! have wl-paste; then
+    printf 'kaadzos-clipboard: wl-clipboard is not installed.\n' >&2
+    exit 0
+  fi
+  # A clipboard with no text stops wl-paste with an error; the session must
+  # not care, so the watcher always exits cleanly.
+  wl-paste --type text --no-newline --watch "$0" store >/dev/null 2>&1 || exit 0
+  exit 0
+}
+
+pick() {
+  history=$(history_file)
+  if ! have wl-copy; then
+    printf 'kaadzos-clipboard: wl-clipboard is not installed.\n' >&2
+    exit 1
+  fi
+  if ! have fuzzel; then
+    printf 'kaadzos-clipboard: fuzzel is not installed.\n' >&2
+    exit 1
+  fi
+  if [ ! -s "$history" ]; then
+    notify 'Clipboard history' 'The clipboard history is empty.'
+    exit 0
+  fi
+  list=$history.list.$$
+  trap 'rm -f "$list"' 0 1 2 15
+  while IFS= read -r entry; do
+    text=$(display_text "$entry")
+    [ -n "$text" ] || continue
+    printf '%s\n' "$text"
+  done < "$history" > "$list"
+  printf '%s\n' "$clear_label" >> "$list"
+  choice=$(fuzzel --dmenu --prompt 'Clipboard > ' < "$list") || exit 0
+  [ -n "$choice" ] || exit 0
+  if [ "$choice" = "$clear_label" ]; then
+    rm -f "$history" "$list"
+    notify 'Clipboard history' 'The clipboard history is cleared.'
+    exit 0
+  fi
+  # Newest first: copy the first record that shows the chosen text.
+  while IFS= read -r entry; do
+    text=$(display_text "$entry")
+    if [ "$text" = "$choice" ]; then
+      printf '%s' "$entry" | base64 -d 2>/dev/null | wl-copy || exit 1
+      notify 'Clipboard' 'Copied to the clipboard.'
+      exit 0
+    fi
+  done < "$history"
+  exit 0
+}
+
+clear() {
+  history=$(history_file)
+  rm -f "$history" || exit 1
+  notify 'Clipboard history' 'The clipboard history is cleared.'
+  exit 0
+}
+
+case ${1:-pick} in
+  watch) watch ;;
+  store) store ;;
+  pick|menu) pick ;;
+  clear) clear ;;
+  *)
+    echo "usage: kaadzos-clipboard [watch|pick|clear]" >&2
+    exit 2
+    ;;
+esac

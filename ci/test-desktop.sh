@@ -758,6 +758,20 @@ grep -Fq 'CLOCK_DIAMETER' "$icons_py" || fail "the clock size is missing"
 # wallpaper shortcut.
 grep -Fq 'wallpapers/04-fuji.png fill' "$sway" \
   || fail "Sway must use the fuji wallpaper by default"
+# Clipboard history: one watcher at login and Super+Shift+V to pick;
+# Super+V must stay the split command.
+grep -Fqx 'exec /usr/local/bin/kaadzos-clipboard watch' "$sway" \
+  || fail "Sway must start the clipboard watcher"
+grep -Fqx 'bindsym $mod+Shift+v exec kaadzos-clipboard pick' "$sway" \
+  || fail "Sway must bind Super+Shift+V to the clipboard history"
+grep -Fqx 'bindsym $mod+v splitv' "$sway" \
+  || fail "Super+V must stay the split binding"
+grep -Fqx 'exec /usr/local/bin/kaadzos-clipboard watch' \
+  "$root/theme/generate.sh" \
+  || fail "theme/generate.sh does not generate the clipboard watcher"
+grep -Fq 'bindsym \$mod+Shift+v exec kaadzos-clipboard pick' \
+  "$root/theme/generate.sh" \
+  || fail "theme/generate.sh does not generate the clipboard binding"
 grep -Fqx 'set $lock /usr/local/bin/kaadzos-lock' "$sway" \
   || fail "Sway must use the lock wrapper"
 grep -Eq '^client\.focused[[:space:]]+#ffffff #0a0a0a #ffffff #ffffff #ffffff' "$sway" \
