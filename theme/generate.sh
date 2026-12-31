@@ -389,7 +389,7 @@ cat > "$cfg/waybar/style.css" <<WCSS
     font-size: ${KAADZ_FONT_SIZE}px;
     min-height: 0;
 }
-# Semi-transparent dark so the wallpaper shows through (Sway has no blur).
+/* Semi-transparent dark so the wallpaper shows through (Sway has no blur). */
 window#waybar {
     background: rgba(5, 5, 5, 0.75);
     color: ${KAADZ_FG};
@@ -525,7 +525,7 @@ cat > "$cfg/waybar/dock.css" <<DOCKCSS
     font-size: ${KAADZ_FONT_SIZE}px;
     min-height: 0;
 }
-# Semi-transparent dark so the wallpaper shows through (Sway has no blur).
+/* Semi-transparent dark so the wallpaper shows through (Sway has no blur). */
 window#waybar {
     background: rgba(5, 5, 5, 0.75);
     color: ${KAADZ_FG};
