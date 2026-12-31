@@ -80,5 +80,34 @@ grep -q 'tail -n +1 -f --pid="\$cal_pid"' "$driver" \
   || fail "the CI driver must relay the Calamares log to the serial console"
 grep -q 'stop_relay' "$driver" || fail "the CI driver must stop the log relay"
 
+# The bar must be gone before navigation, so no click can land on the dock.
+grep -q 'pkill -x waybar' "$driver" \
+  || fail "the CI driver must stop Waybar before navigation"
+bar_line=$(grep -n 'pkill -x waybar' "$driver" | head -n 1 | cut -d: -f1)
+step_line=$(grep -n 'KAADZOS_CI_STEP welcome' "$driver" | head -n 1 | cut -d: -f1)
+if [ -z "$bar_line" ] || [ -z "$step_line" ] || [ "$bar_line" -ge "$step_line" ]; then
+  fail "Waybar must be stopped before the first navigation step"
+fi
+
+# The Next click must come from the Calamares window rectangle, never from
+# the output corner where the dock was.
+grep -q 'calamares_rect' "$driver" \
+  || fail "the CI driver must derive the click from the Calamares window"
+grep -Fq 'wx + ww - 90' "$driver" \
+  || fail "the Next click must be 90 px from the window's right edge"
+grep -Fq 'wy + wh - 18' "$driver" \
+  || fail "the Next click must be 18 px from the window's bottom edge"
+if grep -Eq 'get_outputs|Current mode' "$driver"; then
+  fail "the CI driver must not click a fixed output corner"
+fi
+
+# A page that does not change after a click must stop the run quickly.
+grep -q 'KAADZOS_CI_STUCK' "$driver" \
+  || fail "the CI driver must emit the KAADZOS_CI_STUCK marker"
+grep -q 'grim -t ppm' "$driver" \
+  || fail "the CI driver must compare page screenshots"
+grep -q 'KAADZOS_CI_STUCK' "$root/ci/test-install.sh" \
+  || fail "the install test must fail fast on KAADZOS_CI_STUCK"
+
 [ "$failed" -eq 0 ] || exit 1
 echo "installer step timing is valid"

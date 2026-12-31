@@ -139,39 +139,226 @@ swaymsg '[class="calamares"] fullscreen enable' >/dev/null 2>&1 || true
 swaymsg '[class="calamares"] focus' >/dev/null 2>&1 || true
 sleep 6
 
+# The bottom Waybar dock sits over the output corner where the Next button
+# is, and its clock module opens the App menu on click. Kill both Waybar
+# instances for this CI install session so every synthetic click can only
+# reach Calamares. This driver already exited unless the VM shows the
+# KAADZOS-CI-INSTALL DMI product name.
+pkill -x waybar 2>/dev/null || true
+sleep 1
+
+# Print "x y width height" of the Calamares window from the Sway tree,
+# using the fullscreen node's rect when there is one. Empty output means the
+# window could not be found.
+calamares_rect() {
+  swaymsg -t get_tree 2>/dev/null | python3 -c '
+import json
+import sys
+
+
+def walk(node):
+    found = []
+    if isinstance(node, dict):
+        if node.get("type") in ("con", "floating_con"):
+            found.append(node)
+        for key in ("nodes", "floating_nodes"):
+            for child in node.get(key) or []:
+                found.extend(walk(child))
+    return found
+
+
+def mentions_calamares(node):
+    for key in ("app_id", "class", "instance", "name"):
+        value = str(node.get(key) or "").lower()
+        if "calamares" in value or "kaadzos" in value:
+            return True
+    return False
+
+
+try:
+    tree = json.load(sys.stdin)
+except Exception:
+    sys.exit(0)
+nodes = walk(tree)
+hits = [node for node in nodes if mentions_calamares(node)]
+fullscreen_hits = [node for node in hits if node.get("fullscreen_mode") == 1]
+all_fullscreen = [node for node in nodes if node.get("fullscreen_mode") == 1]
+node = None
+for group in (fullscreen_hits, hits, all_fullscreen):
+    if group:
+        node = group[0]
+        break
+if node is not None:
+    rect = node.get("rect") or {}
+    width = int(rect.get("width") or 0)
+    height = int(rect.get("height") or 0)
+    if width > 0 and height > 0:
+        print(int(rect.get("x") or 0), int(rect.get("y") or 0), width, height)
+' 2>/dev/null
+}
+
+# Capture the screen as a PPM for the page-change check. Nonzero when grim
+# is missing or the capture failed.
+grab_page() {
+  command -v grim >/dev/null 2>&1 || return 1
+  grim -t ppm - > "$1" 2>/dev/null || return 1
+  [ -s "$1" ] || return 1
+}
+
+# page_same <before.ppm> <after.ppm>: exit 0 when less than 2% of the
+# sampled pixels changed, 1 when the page changed, 2 when the two files could
+# not be compared. The 2% floor ignores a blinking text caret or a focus
+# ring, while a page change repaints far more than that.
+page_same() {
+  python3 - "$1" "$2" <<'PY' 2>/dev/null
+import sys
+
+
+def load(path):
+    with open(path, "rb") as handle:
+        data = handle.read()
+    if not data.startswith(b"P6"):
+        raise ValueError("not a binary PPM")
+    pos = 2
+    fields = []
+    while len(fields) < 3:
+        while pos < len(data) and data[pos:pos + 1].isspace():
+            pos += 1
+        if data[pos:pos + 1] == b"#":
+            while pos < len(data) and data[pos:pos + 1] not in (b"\n", b"\r"):
+                pos += 1
+            continue
+        start = pos
+        while pos < len(data) and not data[pos:pos + 1].isspace():
+            pos += 1
+        fields.append(int(data[start:pos]))
+    pos += 1
+    width, height, _maxval = fields
+    return width, height, data[pos:pos + width * height * 3]
+
+
+try:
+    wa, ha, a = load(sys.argv[1])
+    wb, hb, b = load(sys.argv[2])
+except Exception:
+    sys.exit(2)
+if (wa, ha) != (wb, hb):
+    sys.exit(1)
+total = 0
+changed = 0
+for y in range(0, ha, 2):
+    row = y * wa * 3
+    for x in range(0, wa, 2):
+        i = row + x * 3
+        total += 1
+        if abs(a[i] - b[i]) > 12 or abs(a[i + 1] - b[i + 1]) > 12 or abs(a[i + 2] - b[i + 2]) > 12:
+            changed += 1
+if total == 0:
+    sys.exit(2)
+sys.exit(0 if changed * 100 < total * 2 else 1)
+PY
+}
+
+# Stop quickly when a click does not advance the page, instead of waiting
+# out the watchdog. The marker is mirrored into the CI check annotations.
+stuck() {
+  mark "KAADZOS_CI_STUCK $1"
+  stop_relay
+  kill "$cal_pid" 2>/dev/null || true
+  sleep 2
+  kill -9 "$cal_pid" 2>/dev/null || true
+  mark "KAADZOS_CI_LOG_BEGIN"
+  tail -n 120 "$log" > "$serial" 2>&1 || true
+  mark "KAADZOS_CI_LOG_END"
+  sync
+  sudo -n poweroff -f 2>/dev/null || true
+  exit 1
+}
+
 # Navigation. Do not use Calamares' Alt+N mnemonic: several pages focus a
 # combo box (the Welcome page focuses the language selector), and that widget
 # consumes "n" as type-ahead instead of letting the mnemonic reach the Next
 # button. That is timing-dependent under emulation, which is how a UEFI run
 # once ended up on the Norwegian language with the page never advancing.
 # Sway can dispatch a synthetic left click, so click the standard bottom-right
-# Next/Install button instead. Its centre is 90 px from the right edge and
-# 18 px from the bottom edge at the CI resolution (1280x800); derive the
-# resolution from the output mode so the click survives a future mode change.
+# Next/Install button instead. The click is derived from the Calamares window
+# rectangle, not from the output, so a bar or another surface at the output
+# corner can never take it. Its centre is about 90 px from the right edge and
+# 18 px from the bottom edge of that window.
+# After the click the screen must change: Calamares 3.3.14 logs no page
+# activation, so an unchanged screen is the reliable sign that the click
+# missed. A mismatch stops the run with KAADZOS_CI_STUCK <page>.
 click_next() {
-  width=1280
-  height=800
-  # -p keeps the human-readable output when stdout is a pipe; swaymsg defaults
-  # to JSON for non-terminals.
-  mode=$(swaymsg -p -t get_outputs 2>/dev/null \
-    | sed -n 's/^[[:space:]]*Current mode: \([0-9][0-9]*\)x\([0-9][0-9]*\).*/\1 \2/p' \
-    | head -n 1)
-  if [ -n "$mode" ]; then
-    width=${mode%% *}
-    height=${mode##* }
+  page=$1
+  rect=
+  i=0
+  while [ "$i" -lt 10 ]; do
+    rect=$(calamares_rect)
+    [ -n "$rect" ] && break
+    i=$((i + 1))
+    sleep 1
+  done
+  if [ -z "$rect" ]; then
+    stuck "$page"
   fi
-  x=$((width - 90))
-  y=$((height - 18))
-  mark "KAADZOS_CI_CLICK x=$x y=$y"
+  # shellcheck disable=SC2086
+  set -- $rect
+  wx=$1
+  wy=$2
+  ww=$3
+  wh=$4
+  x=$((wx + ww - 90))
+  y=$((wy + wh - 18))
+  if [ "$x" -lt $((wx + 10)) ]; then
+    x=$((wx + 10))
+  fi
+  if [ "$y" -lt $((wy + 10)) ]; then
+    y=$((wy + 10))
+  fi
+  mark "KAADZOS_CI_CLICK page=$page x=$x y=$y"
+  before=/tmp/kaadzos-ci-before.ppm
+  after=/tmp/kaadzos-ci-after.ppm
+  rm -f "$before" "$after"
   swaymsg seat - cursor set "$x" "$y" >/dev/null 2>&1 || true
+  # Let the hover state settle so the baseline already includes it.
   sleep 1
+  if ! grab_page "$before"; then
+    before=
+  fi
   swaymsg seat - cursor press button1 >/dev/null 2>&1 || true
   swaymsg seat - cursor release button1 >/dev/null 2>&1 || true
-  sleep 1
+  advanced=0
+  i=0
+  while [ "$i" -lt 40 ]; do
+    sleep 1
+    i=$((i + 1))
+    if [ -z "$before" ]; then
+      advanced=1
+      break
+    fi
+    if ! kill -0 "$cal_pid" 2>/dev/null; then
+      advanced=1
+      break
+    fi
+    if ! grab_page "$after"; then
+      before=
+      advanced=1
+      break
+    fi
+    page_same "$before" "$after"
+    rc=$?
+    if [ "$rc" -eq 1 ] || [ "$rc" -eq 2 ]; then
+      advanced=1
+      break
+    fi
+  done
+  if [ "$advanced" -ne 1 ]; then
+    stuck "$page"
+  fi
 }
 
 mark "KAADZOS_CI_STEP welcome"
-click_next
+click_next welcome
 sleep 4
 
 # The Location page is the only place the locale map is visible. The test
@@ -179,17 +366,17 @@ sleep 4
 # screenshot before advancing.
 mark "KAADZOS_CI_STEP locale"
 sleep 8
-click_next
+click_next locale
 sleep 3
 
 mark "KAADZOS_CI_STEP keyboard"
-click_next
+click_next keyboard
 # Give the partition module time to finish its device scan before Next is
 # enabled on that page.
 sleep 40
 
 mark "KAADZOS_CI_STEP partition"
-click_next
+click_next partition
 sleep 4
 
 # Users page: onActivate() focuses the full name field. Full name, login name
@@ -205,13 +392,13 @@ sleep 1
 wtype -k Tab
 wtype 'kaadzos2026'
 sleep 2
-click_next
+click_next users
 sleep 4
 
 mark "KAADZOS_CI_STEP summary"
 # Hold the Summary page so the CI can capture it, then start the install.
 sleep 8
-click_next
+click_next summary
 
 # 40 minute watchdog. Under TCG a full unpackfs + initramfs run is slow.
 deadline=$(( $(date +%s) + 2400 ))

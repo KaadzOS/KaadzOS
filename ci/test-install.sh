@@ -134,6 +134,12 @@ cleanup() {
 annotate_guest_markers() { # <serial log>
   local file=$1 line
   [[ -s "$file" ]] || return 0
+  # The install driver's page and stuck markers can sit far above the final
+  # log tail, so always mirror them explicitly.
+  grep -E 'KAADZOS_CI_(STUCK|CLICK|STEP)' "$file" 2>/dev/null | tail -n 20 | \
+    while IFS= read -r line; do
+      printf '::error::%s\n' "$line" >&2
+    done
   grep -E 'KAADZOS_[A-Z_]+' "$file" 2>/dev/null | tail -n 30 | \
     while IFS= read -r line; do
       printf '::error::%s\n' "$line" >&2
@@ -235,6 +241,13 @@ while (( SECONDS < deadline )); do
     && grep -q 'KAADZOS_INSTALL_EXEC_BEGIN' "$install_serial" 2>/dev/null; then
     sleep 8
     screendump "$install_monitor" "$install_exec_ppm" "$install_exec_png"
+  fi
+
+  if grep -q 'KAADZOS_CI_STUCK' "$install_serial" 2>/dev/null; then
+    extract_calamares_tail
+    dump_serial_tail "$install_serial"
+    echo "The unattended driver got stuck on a Calamares page under $firmware" >&2
+    exit 1
   fi
 
   if grep -q 'KAADZOS_INSTALL_WATCHDOG' "$install_serial" 2>/dev/null; then
