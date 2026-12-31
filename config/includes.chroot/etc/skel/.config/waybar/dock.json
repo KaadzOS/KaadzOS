@@ -1,6 +1,7 @@
 {
     "layer": "top",
     "position": "bottom",
+    "mode": "hide",
     "height": 44,
     "spacing": 0,
     "modules-left": [],

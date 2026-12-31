@@ -180,6 +180,27 @@ grep -q 'have kaadzos-network' "$settings" \
   || fail "kaadzos-settings must route Network to kaadzos-network"
 grep -q 'exec kaadzos-network' "$control" \
   || fail "kaadzos-control must route Network to kaadzos-network"
+# The Wi-Fi front end is our own GTK 3 window, like the Settings window.
+network_gui="$root/config/includes.chroot/usr/local/libexec/kaadzos/kaadzos-network-gui.py"
+bluetooth_gui="$root/config/includes.chroot/usr/local/libexec/kaadzos/kaadzos-bluetooth-gui.py"
+for file in "$network_gui" "$bluetooth_gui"; do
+  [ -r "$file" ] || fail "$file is missing"
+  [ -x "$file" ] || fail "$file is not executable"
+  python3 - "$file" <<'PY' || fail "$(basename "$file") does not parse as Python"
+import ast, sys
+with open(sys.argv[1], encoding="utf-8") as handle:
+    ast.parse(handle.read(), sys.argv[1])
+PY
+done
+grep -Fq 'kaadzos-network-gui.py' "$network" \
+  || fail "kaadzos-network must open the GTK Wi-Fi window"
+grep -Fq 'kaadzos-bluetooth-gui.py' "$helper" \
+  || fail "kaadzos-bluetooth must open the GTK Bluetooth page"
+grep -Fq 'blueman-manager' "$bluetooth_gui" \
+  || fail "the Bluetooth page must keep Blueman as the Advanced fallback"
+if grep -Eq '^[[:space:]]*bluetoothctl[[:space:]]' "$bluetooth_gui"; then
+  fail "the Bluetooth page must not call bluetoothctl without a timeout"
+fi
 grep -q 'virtualbox' "$sway_session" \
   || fail "kaadzos-sway-session must detect VirtualBox for the software renderer"
 grep -qx 'apt=network-manager-openvpn network-manager-openvpn-gnome network-manager-openconnect network-manager-openconnect-gnome wireguard-tools network-manager-applet' \
@@ -430,6 +451,22 @@ done
 grep -q 'trixie-security' \
   "$root/config/includes.chroot/usr/local/bin/kaadzos-install-finalize" \
   || fail "kaadzos-install-finalize must ensure the Debian security suite"
+# Thunar: translucent flat-black GTK 3 surfaces (0.85 like foot), hairlines,
+# the accent on the selected row and a thin scrollbar. Selectors use Thunar's
+# own classes so other GTK apps stay solid.
+thunarcss="$root/config/includes.chroot/etc/skel/.config/gtk-3.0/gtk.css"
+for needle in 'window.thunar' 'ThunarMainWindow' 'rgba(0, 0, 0, 0.85)' \
+              'rgba(10, 10, 10, 0.85)' '@theme_selected_bg_color' \
+              'scrollbar slider' '-gtk-icon-effect: dim'; do
+  grep -Fq -- "$needle" "$thunarcss" \
+    || fail "the Thunar stylesheet is missing: $needle"
+  grep -Fq -- "$needle" "$root/theme/generate.sh" \
+    || fail "theme/generate.sh does not generate the Thunar style: $needle"
+done
+if grep -Fq 'ThunarMainWindow' "$root/config/includes.chroot/etc/skel/.config/gtk-4.0/gtk.css"; then
+  fail "the Thunar style belongs in gtk-3.0 only"
+fi
+
 for marker in KAADZOS_UPDATES_OK KAADZOS_UPDATES_MISSING; do
   grep -q "$marker" "$session_ready" \
     || fail "kaadzos-session-ready must emit $marker"
@@ -596,7 +633,8 @@ grep -q 'waybar -c' "$accent" \
 
 # The dock itself: bottom edge, five applications, and the desktop clock in
 # the same bar. Waybar owns the exclusive zone, so the dock reserves its strip.
-for needle in '"position": "bottom"' '"height": 44' '"custom/terminal"' \
+for needle in '"position": "bottom"' '"mode": "hide"' '"height": 44' \
+              '"custom/terminal"' \
               '"custom/files"' '"custom/browser"' '"custom/settings"' \
               '"custom/control"' '"clock"'; do
   grep -Fq -- "$needle" "$dock_json" || fail "the dock config is missing: $needle"
@@ -609,6 +647,19 @@ for command in foot thunar epiphany kaadzos-settings kaadzos-control; do
 done
 grep -Fq '"on-click": "kaadzos-desktop menu"' "$dock_json" \
   || fail "the dock clock must open the app menu"
+# Only the bottom dock hides itself; the top bar stays always visible so the
+# workspaces and status never disappear. Both bars are translucent.
+if grep -Fq '"mode"' "$waybar"; then
+  fail "the top bar must stay visible; only the dock hides"
+fi
+grep -Fq '"mode": "hide"' "$root/theme/generate.sh" \
+  || fail "theme/generate.sh must generate the dock hide mode"
+for sheet in "$style" "$root/config/includes.chroot/etc/skel/.config/waybar/dock.css"; do
+  grep -Fq 'background: rgba(5, 5, 5, 0.75);' "$sheet" \
+    || fail "$(basename "$sheet") must use a translucent dark background"
+done
+grep -Fq 'background: rgba(5, 5, 5, 0.75);' "$root/theme/generate.sh" \
+  || fail "theme/generate.sh must generate translucent bar backgrounds"
 # One clock only. The dock keeps the date and time on its right; the top bar
 # carries the workspaces and the session modules.
 if grep -q '"modules-center": \["clock"\]' "$waybar"; then
@@ -783,10 +834,21 @@ grep -Fq 'exec /usr/local/bin/kaadzos-update daemon' \
   || fail "kaadzos-update is missing or not executable"
 grep -Fqx 'set $lock /usr/local/bin/kaadzos-lock' "$sway" \
   || fail "Sway must use the lock wrapper"
-grep -Eq '^client\.focused[[:space:]]+#ffffff #0a0a0a #ffffff #ffffff #ffffff' "$sway" \
-  || fail "the focused border must be 2px accent"
-grep -Eq '^client\.unfocused[[:space:]]+#141414 #000000 #8a8a8a #141414 #141414' "$sway" \
-  || fail "the unfocused border must be the faint line"
+# No white accent frame around tiled apps. Tiled windows have no border; only
+# floating windows keep a 1px grey hairline (KAADZ_BORDER #292929).
+grep -Fqx 'default_border none' "$sway" \
+  || fail "tiled windows must have no border"
+grep -Fqx 'default_floating_border pixel 1' "$sway" \
+  || fail "floating windows must keep a 1px border"
+grep -Eq '^client\.focused[[:space:]]+#ffffff #0a0a0a #ffffff #292929 #292929' "$sway" \
+  || fail "the focused window border must be the grey hairline, not the accent"
+grep -Eq '^client\.unfocused[[:space:]]+#000000 #000000 #8a8a8a #292929 #292929' "$sway" \
+  || fail "the unfocused border must be the grey hairline"
+for needle in 'default_border none' 'default_floating_border pixel 1' \
+              'client.focused          ${KAADZ_ACCENT} ${KAADZ_SURFACE} ${KAADZ_FG} ${KAADZ_BORDER} ${KAADZ_BORDER}'; do
+  grep -Fq -- "$needle" "$root/theme/generate.sh" \
+    || fail "theme/generate.sh must generate: $needle"
+done
 count=$(grep -c 'bindsym \$mod+Shift+w exec kaadzos-settings wallpapers' "$sway" || true)
 [ "$count" -eq 1 ] || fail "Sway needs one Super+Shift+W wallpaper binding"
 

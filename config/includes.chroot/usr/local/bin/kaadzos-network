@@ -1,16 +1,19 @@
 #!/bin/sh
 # KaadzOS network helper. The Waybar network click, the Wi-Fi binding, the
-# control centre, Settings and the installer preflight all use this one
-# zenity front end over NetworkManager's nmcli. It lists nearby Wi-Fi networks,
-# asks for the password, connects, and leaves advanced editing to the installed
-# nm-connection-editor. Ethernet needs no interaction; NetworkManager connects
-# it automatically.
+# control centre, Settings and the desktop entry open the GTK 3 network
+# window (kaadzos-network-gui.py), which lists nearby Wi-Fi networks, asks for
+# the password and connects. The installer preflight, the status dialog, the
+# radio toggle and the advanced editor stay in this POSIX-sh helper over
+# NetworkManager's nmcli. Ethernet needs no interaction; NetworkManager
+# connects it automatically.
 set -eu
 
 tab=$(printf '\t')
 workdir=
 wifi_dev=
 wifi_map=
+network_gui=${KAADZOS_NETWORK_GUI:-/usr/local/libexec/kaadzos/kaadzos-network-gui.py}
+python=${KAADZOS_PYTHON:-python3}
 
 have() {
   command -v "$1" >/dev/null 2>&1
@@ -370,6 +373,19 @@ advanced() {
   return 1
 }
 
+# The user-facing entry points open the GTK window. A machine without
+# python3-gi or a display (for example a bare TTY) falls back to the zenity
+# list, so the helper still works everywhere it did before.
+open_gui() {
+  if have "$python" && [ -r "$network_gui" ] \
+     && { [ -n "${KAADZOS_NETWORK_GUI:-}" ] \
+          || [ -n "${WAYLAND_DISPLAY:-}${DISPLAY:-}" ]; }; then
+    require_nmcli
+    exec "$python" "$network_gui"
+  fi
+  wifi_menu
+}
+
 wifi_menu() {
   require_zenity
   require_nmcli
@@ -494,8 +510,7 @@ installer() {
 }
 
 case "${1:-menu}" in
-  menu) menu ;;
-  connect|wifi) wifi_menu ;;
+  menu|connect|wifi) open_gui ;;
   status) status_dialog ;;
   toggle) toggle_wifi ;;
   advanced) advanced ;;

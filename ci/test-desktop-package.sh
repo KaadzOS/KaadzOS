@@ -91,6 +91,14 @@ test -x "$tmp/root/usr/local/libexec/kaadzos/desktop-icons.py" \
   || fail "the icon client must be executable"
 test -x "$tmp/root/usr/local/libexec/kaadzos/kaadzos-gui.py" \
   || fail "the settings window must be executable"
+test -x "$tmp/root/usr/local/libexec/kaadzos/kaadzos-network-gui.py" \
+  || fail "the network window must be executable"
+test -x "$tmp/root/usr/local/libexec/kaadzos/kaadzos-bluetooth-gui.py" \
+  || fail "the Bluetooth page must be executable"
+grep -Fq 'kaadzos-network-gui.py' "$tmp/root/usr/local/bin/kaadzos-network" \
+  || fail "the packaged kaadzos-network must open the GTK window"
+grep -Fq 'kaadzos-bluetooth-gui.py' "$tmp/root/usr/local/bin/kaadzos-bluetooth" \
+  || fail "the packaged kaadzos-bluetooth must open the GTK page"
 
 echo "== the action helpers ship with the window =="
 # The window is only the front end: the helpers behind every row must ship
@@ -101,7 +109,9 @@ for path in \
   /usr/local/bin/kaadzos-file-action \
   /usr/local/bin/kaadzos-clipboard \
   /usr/local/bin/kaadzos-update \
-  /usr/local/libexec/kaadzos/kaadzos-gui.py; do
+  /usr/local/libexec/kaadzos/kaadzos-gui.py \
+  /usr/local/libexec/kaadzos/kaadzos-network-gui.py \
+  /usr/local/libexec/kaadzos/kaadzos-bluetooth-gui.py; do
   [ -f "$tmp/root$path" ] || fail "$path is missing"
 done
 test -x "$tmp/root/usr/local/bin/kaadzos-settings" \

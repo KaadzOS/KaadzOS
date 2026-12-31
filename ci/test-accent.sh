@@ -97,9 +97,9 @@ gtk3="$config/gtk-3.0/gtk.css"
 
 grep -Fqx 'accent=green' "$theme" || fail "the accent choice was not persisted"
 
-grep -Fqx 'client.focused #22c55e #0a0a0a #ffffff #22c55e #22c55e' "$borders" \
-  || fail "the Sway window border override was not written"
-expect 'swaymsg [client.focused #22c55e #0a0a0a #ffffff #22c55e #22c55e]'
+grep -Fqx 'client.focused #22c55e #0a0a0a #ffffff #292929 #292929' "$borders" \
+  || fail "the Sway floating-window border override was not written"
+expect 'swaymsg [client.focused #22c55e #0a0a0a #ffffff #292929 #292929]'
 expect 'pkill [-x] [waybar]'
 expect 'swaymsg [exec waybar]'
 expect 'swaymsg [exec waybar -c'

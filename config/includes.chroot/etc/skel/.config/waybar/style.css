@@ -6,8 +6,9 @@
     font-size: 11px;
     min-height: 0;
 }
+# Semi-transparent dark so the wallpaper shows through (Sway has no blur).
 window#waybar {
-    background: #050505;
+    background: rgba(5, 5, 5, 0.75);
     color: #ffffff;
     border-bottom: 2px solid #292929;
 }

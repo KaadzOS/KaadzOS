@@ -1,9 +1,14 @@
 #!/bin/sh
 # KaadzOS Bluetooth helper. Waybar and the Super+X binding call this so the
 # desktop has one place for "open the manager" and "toggle adapter power".
+# The manager is the GTK 3 Bluetooth page (kaadzos-bluetooth-gui.py) over
+# bluetoothctl; Blueman stays installed and the page offers it as Advanced.
 # It is deliberately non-fatal: a machine with no adapter gets a notification,
 # not a broken session.
 set -eu
+
+bt_gui=${KAADZOS_BLUETOOTH_GUI:-/usr/local/libexec/kaadzos/kaadzos-bluetooth-gui.py}
+python=${KAADZOS_PYTHON:-python3}
 
 notify() {
   if command -v notify-send >/dev/null 2>&1; then
@@ -30,6 +35,12 @@ has_controller() {
 
 case "${1:-manager}" in
   manager)
+    if command -v "$python" >/dev/null 2>&1 && [ -r "$bt_gui" ] \
+       && { [ -n "${KAADZOS_BLUETOOTH_GUI:-}" ] \
+            || [ -n "${WAYLAND_DISPLAY:-}${DISPLAY:-}" ]; }; then
+      require_bluetoothctl
+      exec "$python" "$bt_gui" "$@"
+    fi
     if command -v blueman-manager >/dev/null 2>&1; then
       exec blueman-manager
     fi

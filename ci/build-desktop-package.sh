@@ -106,7 +106,9 @@ files=(
   usr/local/bin/kaadzos-update
   usr/local/libexec/kaadzos/desktop-icons.py
   usr/local/libexec/kaadzos/kaadzos-gui.py
+  usr/local/libexec/kaadzos/kaadzos-bluetooth-gui.py
   usr/local/libexec/kaadzos/kaadzos-lock-image.py
+  usr/local/libexec/kaadzos/kaadzos-network-gui.py
   usr/local/libexec/kaadzos/kaadzos-osd.py
 )
 
@@ -132,7 +134,9 @@ done
 chmod 0755 "$pkg/usr/local/bin/"* \
   "$pkg/usr/local/libexec/kaadzos/desktop-icons.py" \
   "$pkg/usr/local/libexec/kaadzos/kaadzos-gui.py" \
+  "$pkg/usr/local/libexec/kaadzos/kaadzos-bluetooth-gui.py" \
   "$pkg/usr/local/libexec/kaadzos/kaadzos-lock-image.py" \
+  "$pkg/usr/local/libexec/kaadzos/kaadzos-network-gui.py" \
   "$pkg/usr/local/libexec/kaadzos/kaadzos-osd.py"
 
 cat > "$pkg/DEBIAN/postinst" <<'POSTINST'

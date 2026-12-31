@@ -29,8 +29,8 @@ fi
 for suite in test-search test-file-actions test-control test-settings \
              test-gui test-accent test-desktop-click test-desktop-icons \
              test-osd test-lock test-clipboard test-wallpapers \
-             test-welcome test-network test-packages test-opencode \
-             test-update test-install-steps; do
+             test-welcome test-network test-bluetooth-gui test-packages \
+             test-opencode test-update test-install-steps; do
   echo "running ci/$suite.sh"
   sh "$root/ci/$suite.sh" >/dev/null || fail "ci/$suite.sh failed"
 done

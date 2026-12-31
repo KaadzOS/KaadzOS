@@ -65,13 +65,16 @@ input type:touchpad {
 }
 
 # Appearance
-client.focused          ${KAADZ_ACCENT} ${KAADZ_SURFACE} ${KAADZ_FG} ${KAADZ_ACCENT} ${KAADZ_ACCENT}
-client.focused_inactive ${KAADZ_BORDER_FAINT} ${KAADZ_BG_ALT} ${KAADZ_FG_MUTED} ${KAADZ_BORDER_FAINT} ${KAADZ_BORDER_FAINT}
-client.unfocused        ${KAADZ_BORDER_FAINT} ${KAADZ_BG} ${KAADZ_FG_MUTED} ${KAADZ_BORDER_FAINT} ${KAADZ_BORDER_FAINT}
+# Tiled windows have no frame: the white accent border is gone. Floating
+# windows keep one thin grey hairline, never the accent, so a floating dialog
+# still reads against a wallpaper.
+client.focused          ${KAADZ_ACCENT} ${KAADZ_SURFACE} ${KAADZ_FG} ${KAADZ_BORDER} ${KAADZ_BORDER}
+client.focused_inactive ${KAADZ_BG_ALT} ${KAADZ_BG_ALT} ${KAADZ_FG_MUTED} ${KAADZ_BORDER} ${KAADZ_BORDER}
+client.unfocused        ${KAADZ_BG} ${KAADZ_BG} ${KAADZ_FG_MUTED} ${KAADZ_BORDER} ${KAADZ_BORDER}
 client.urgent           ${KAADZ_URGENT} ${KAADZ_URGENT} ${KAADZ_URGENT_FG} ${KAADZ_URGENT} ${KAADZ_URGENT}
-client.placeholder      ${KAADZ_BG} ${KAADZ_BG} ${KAADZ_FG} ${KAADZ_BG} ${KAADZ_BG}
-default_border pixel 2
-default_floating_border pixel 2
+client.placeholder      ${KAADZ_BG} ${KAADZ_BG} ${KAADZ_FG} ${KAADZ_BORDER} ${KAADZ_BORDER}
+default_border none
+default_floating_border pixel 1
 gaps inner 6
 gaps outer 2
 smart_gaps on
@@ -386,8 +389,9 @@ cat > "$cfg/waybar/style.css" <<WCSS
     font-size: ${KAADZ_FONT_SIZE}px;
     min-height: 0;
 }
+# Semi-transparent dark so the wallpaper shows through (Sway has no blur).
 window#waybar {
-    background: ${KAADZ_BG_ALT};
+    background: rgba(5, 5, 5, 0.75);
     color: ${KAADZ_FG};
     border-bottom: 2px solid ${KAADZ_BORDER};
 }
@@ -462,6 +466,7 @@ cat > "$cfg/waybar/dock.json" <<DOCK
 {
     "layer": "top",
     "position": "bottom",
+    "mode": "hide",
     "height": 44,
     "spacing": 0,
     "modules-left": [],
@@ -520,8 +525,9 @@ cat > "$cfg/waybar/dock.css" <<DOCKCSS
     font-size: ${KAADZ_FONT_SIZE}px;
     min-height: 0;
 }
+# Semi-transparent dark so the wallpaper shows through (Sway has no blur).
 window#waybar {
-    background: ${KAADZ_BG_ALT};
+    background: rgba(5, 5, 5, 0.75);
     color: ${KAADZ_FG};
     border-top: 2px solid ${KAADZ_BORDER};
 }
@@ -760,6 +766,146 @@ button, combobox arrow, spinbutton {
 }
 GTKCSS
 done
+
+# Thunar is GTK 3, so only its stylesheet gets the file-manager restyle. The
+# window is translucent over the wallpaper at 0.85 alpha (foot uses 0.9), with
+# flat black surfaces, no gradient bands, 1px hairlines, the user's accent on
+# the selected row and a thin scrollbar. Selectors cover Thunar's own classes
+# plus the generic window/treeview names, so an ignored selector only costs
+# translucency, never readability. GTK 3 cannot recolour icon pixbufs; the
+# sidebar icons are dimmed to stay monochrome-ish.
+cat >> "$cfg/gtk-3.0/gtk.css" <<THUNARCSS
+
+/* Thunar: translucent flat black over the wallpaper (about 0.85, like foot). */
+window.thunar,
+window#ThunarMainWindow,
+.ThunarMainWindow,
+ThunarMainWindow {
+    background-color: rgba(0, 0, 0, 0.85);
+    background-image: none;
+    color: ${KAADZ_FG};
+}
+window.thunar headerbar,
+window#ThunarMainWindow headerbar,
+.ThunarMainWindow headerbar,
+ThunarMainWindow headerbar {
+    background-color: rgba(0, 0, 0, 0.85);
+    background-image: none;
+    border-bottom: 1px solid ${KAADZ_BORDER};
+    box-shadow: none;
+}
+window.thunar toolbar,
+window.thunar .toolbar,
+window#ThunarMainWindow toolbar,
+.ThunarMainWindow toolbar {
+    background-color: rgba(0, 0, 0, 0.85);
+    background-image: none;
+    border-bottom: 1px solid ${KAADZ_BORDER};
+    box-shadow: none;
+}
+window.thunar toolbar button,
+window.thunar toolbutton button,
+window#ThunarMainWindow toolbar button,
+.ThunarMainWindow toolbar button {
+    background-color: transparent;
+    background-image: none;
+    border: 1px solid transparent;
+    box-shadow: none;
+}
+window.thunar toolbar button:hover,
+window#ThunarMainWindow toolbar button:hover,
+.ThunarMainWindow toolbar button:hover {
+    border-color: ${KAADZ_BORDER};
+}
+window.thunar .sidebar,
+window.thunar placessidebar,
+window.thunar #sidebar,
+window#ThunarMainWindow .sidebar,
+.ThunarMainWindow .sidebar,
+.ThunarMainWindow placessidebar {
+    background-color: rgba(0, 0, 0, 0.85);
+    background-image: none;
+    border-right: 1px solid ${KAADZ_BORDER};
+}
+window.thunar .sidebar row,
+window.thunar placessidebar row,
+window#ThunarMainWindow .sidebar row,
+.ThunarMainWindow .sidebar row {
+    background-color: transparent;
+    border-bottom: 1px solid rgba(41, 41, 41, 0.6);
+    padding: 4px 10px;
+    min-height: 26px;
+}
+window.thunar .sidebar row:selected,
+window.thunar placessidebar row:selected,
+window#ThunarMainWindow .sidebar row:selected,
+.ThunarMainWindow .sidebar row:selected {
+    background-color: @theme_selected_bg_color;
+    color: @theme_selected_fg_color;
+}
+window.thunar .sidebar image,
+window.thunar placessidebar image,
+.ThunarMainWindow .sidebar image {
+    -gtk-icon-effect: dim;
+}
+window.thunar .view,
+window.thunar treeview.view,
+window.thunar iconview,
+window#ThunarMainWindow .view,
+.ThunarMainWindow .view,
+.ThunarMainWindow treeview.view,
+.ThunarMainWindow iconview {
+    background-color: rgba(10, 10, 10, 0.85);
+    background-image: none;
+    color: ${KAADZ_FG};
+}
+window.thunar treeview.view,
+window#ThunarMainWindow treeview.view,
+.ThunarMainWindow treeview.view {
+    padding: 3px 4px;
+}
+window.thunar treeview.view:selected,
+window.thunar iconview:selected,
+window#ThunarMainWindow treeview.view:selected,
+.ThunarMainWindow treeview.view:selected,
+.ThunarMainWindow iconview:selected {
+    background-color: @theme_selected_bg_color;
+    color: @theme_selected_fg_color;
+}
+window.thunar treeview.view:hover,
+window#ThunarMainWindow treeview.view:hover,
+.ThunarMainWindow treeview.view:hover {
+    background-color: rgba(255, 255, 255, 0.08);
+}
+window.thunar separator,
+window.thunar paned > separator,
+window#ThunarMainWindow separator,
+.ThunarMainWindow separator {
+    background-color: ${KAADZ_BORDER};
+    background-image: none;
+    min-width: 1px;
+    min-height: 1px;
+}
+window.thunar scrollbar slider,
+window#ThunarMainWindow scrollbar slider,
+.ThunarMainWindow scrollbar slider {
+    background-color: rgba(255, 255, 255, 0.22);
+    border: none;
+    min-width: 4px;
+    min-height: 4px;
+}
+window.thunar scrollbar slider:hover,
+window#ThunarMainWindow scrollbar slider:hover,
+.ThunarMainWindow scrollbar slider:hover {
+    background-color: ${KAADZ_ACCENT};
+}
+window.thunar scrollbar,
+window#ThunarMainWindow scrollbar,
+.ThunarMainWindow scrollbar {
+    background-color: transparent;
+    border: none;
+}
+THUNARCSS
 
 # ---------------------------------------------------------------------- Qt6ct
 cat > "$cfg/qt6ct/qt6ct.conf" <<QTC

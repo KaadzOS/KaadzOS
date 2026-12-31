@@ -22,13 +22,16 @@ input type:touchpad {
 }
 
 # Appearance
-client.focused          #ffffff #0a0a0a #ffffff #ffffff #ffffff
-client.focused_inactive #141414 #050505 #8a8a8a #141414 #141414
-client.unfocused        #141414 #000000 #8a8a8a #141414 #141414
+# Tiled windows have no frame: the white accent border is gone. Floating
+# windows keep one thin grey hairline, never the accent, so a floating dialog
+# still reads against a wallpaper.
+client.focused          #ffffff #0a0a0a #ffffff #292929 #292929
+client.focused_inactive #050505 #050505 #8a8a8a #292929 #292929
+client.unfocused        #000000 #000000 #8a8a8a #292929 #292929
 client.urgent           #ff5c5c #ff5c5c #000000 #ff5c5c #ff5c5c
-client.placeholder      #000000 #000000 #ffffff #000000 #000000
-default_border pixel 2
-default_floating_border pixel 2
+client.placeholder      #000000 #000000 #ffffff #292929 #292929
+default_border none
+default_floating_border pixel 1
 gaps inner 6
 gaps outer 2
 smart_gaps on
@@ -90,9 +93,8 @@ exec /usr/local/bin/kaadzos-desktop-app
 # Super+Shift+V can show them. It adds no package: wl-clipboard and
 # fuzzel are already in the image.
 exec /usr/local/bin/kaadzos-clipboard watch
-# Updates: check for a newer KaadzOS desktop at login and once a day. The
-# check never asks for a password, and base packages wait for the user in
-# Settings > Updates. It never reboots and never logs out.
+# Updates: a login and daily check for a newer KaadzOS desktop and package
+# upgrades. It never asks for a password and never reboots or logs out.
 exec /usr/local/bin/kaadzos-update daemon
 exec /usr/local/bin/kaadzos-lock prep
 # Welcome window: once per user, on an installed system only.
@@ -120,7 +122,6 @@ bindsym $mod+Shift+s exec kaadzos-control
 bindsym $mod+comma exec kaadzos-settings
 # Wallpaper grid: the same Appearance page, one key away.
 bindsym $mod+Shift+w exec kaadzos-settings wallpapers
-# Updates: Settings > Updates checks and installs, so there is no key for it.
 # Clipboard history: pick a clip to copy it back. Super+V stays splitv.
 bindsym $mod+Shift+v exec kaadzos-clipboard pick
 # Packages: Synaptic, optional packs and the signed APT archive.
