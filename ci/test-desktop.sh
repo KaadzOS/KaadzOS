@@ -598,6 +598,7 @@ cmp -s "$cal_brand/slide-install.png" "$installer_shots/installer-slide.png" \
 # that opens the same fuzzel menu.
 dock_json="$root/config/includes.chroot/etc/skel/.config/waybar/dock.json"
 dock_css="$root/config/includes.chroot/etc/skel/.config/waybar/dock.css"
+dock_launcher="$root/config/includes.chroot/usr/local/bin/kaadzos-dock"
 icons_wrapper="$root/config/includes.chroot/usr/local/bin/kaadzos-desktop-app"
 icons_py="$root/config/includes.chroot/usr/local/libexec/kaadzos/desktop-icons.py"
 welcome="$root/config/includes.chroot/usr/local/bin/kaadzos-welcome"
@@ -628,12 +629,14 @@ grep -Fq '#custom-apps:hover' "$accent" \
   || fail "kaadzos-accent must rewrite the app button hover"
 grep -q 'write_dock "\$ap_hex"' "$accent" \
   || fail "kaadzos-accent must update the dock stylesheet"
-grep -q 'waybar -c' "$accent" \
-  || fail "kaadzos-accent must restart the dock bar"
+grep -q 'swaymsg reload' "$accent" \
+  || fail "kaadzos-accent must reload Sway to restart the dock bar"
+grep -q 'bar mode hide dock' "$accent" \
+  || fail "kaadzos-accent must keep the dock hidden after the accent change"
 
 # The dock itself: bottom edge, five applications, and the desktop clock in
 # the same bar. Waybar owns the exclusive zone, so the dock reserves its strip.
-for needle in '"position": "bottom"' '"mode": "hide"' '"height": 44' \
+for needle in '"position": "bottom"' '"ipc": true' '"height": 44' \
               '"custom/terminal"' \
               '"custom/files"' '"custom/browser"' '"custom/settings"' \
               '"custom/control"' '"clock"'; do
@@ -648,12 +651,34 @@ done
 grep -Fq '"on-click": "kaadzos-desktop menu"' "$dock_json" \
   || fail "the dock clock must open the app menu"
 # Only the bottom dock hides itself; the top bar stays always visible so the
-# workspaces and status never disappear. Both bars are translucent.
+# workspaces and status never disappear. Sway owns the dock as its own bar
+# block, so its hide mode really hides it while a window is focused and shows
+# it again while Super is held. Both bars are translucent.
 if grep -Fq '"mode"' "$waybar"; then
   fail "the top bar must stay visible; only the dock hides"
 fi
-grep -Fq '"mode": "hide"' "$root/theme/generate.sh" \
-  || fail "theme/generate.sh must generate the dock hide mode"
+grep -Fqx 'bar {' "$sway" \
+  || fail "the Sway config must own the dock as a bar block"
+for needle in 'id dock' 'swaybar_command /usr/local/bin/kaadzos-dock' \
+              'mode hide' 'hidden_state hide' 'modifier Mod4' \
+              'position bottom'; do
+  grep -Fq -- "$needle" "$sway" \
+    || fail "the Sway dock bar is missing: $needle"
+  grep -Fq -- "$needle" "$root/theme/generate.sh" \
+    || fail "theme/generate.sh does not generate the dock bar: $needle"
+done
+if grep -Eq '^exec .*waybar -c' "$sway"; then
+  fail "the Sway config must not start the dock with a separate exec line"
+fi
+if grep -Fq 'waybar -c "\$HOME/.config/waybar/dock.json"' "$sway"; then
+  fail "the Sway config still starts the dock outside the bar block"
+fi
+[ -x "$dock_launcher" ] || fail "kaadzos-dock is missing or not executable"
+dash -n "$dock_launcher" || fail "kaadzos-dock does not parse as POSIX sh"
+for needle in 'waybar -c' 'dock.json' 'dock.css' '"$@"'; do
+  grep -Fq -- "$needle" "$dock_launcher" \
+    || fail "kaadzos-dock is missing: $needle"
+done
 for sheet in "$style" "$root/config/includes.chroot/etc/skel/.config/waybar/dock.css"; do
   grep -Fq 'background: rgba(5, 5, 5, 0.75);' "$sheet" \
     || fail "$(basename "$sheet") must use a translucent dark background"
@@ -683,11 +708,11 @@ grep -Fq 'write_dock' "$accent" \
 
 # Sway starts the dock bar and the welcome helper, and the welcome window
 # floats instead of tiling.
-grep -Fq 'waybar -c "$HOME/.config/waybar/dock.json"' "$sway" \
+grep -Fq 'swaybar_command /usr/local/bin/kaadzos-dock' "$sway" \
   || fail "the Sway config must start the dock bar"
 grep -Fqx 'exec /usr/local/bin/kaadzos-welcome' "$sway" \
   || fail "the Sway config must start the welcome helper"
-for needle in 'waybar -c "\$HOME/.config/waybar/dock.json"' \
+for needle in 'swaybar_command /usr/local/bin/kaadzos-dock' \
               'exec /usr/local/bin/kaadzos-welcome'; do
   grep -Fq -- "$needle" "$root/theme/generate.sh" \
     || fail "theme/generate.sh does not generate: $needle"

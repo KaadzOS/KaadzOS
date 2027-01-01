@@ -120,10 +120,19 @@ exec sh -c 'if [ ! -e /etc/kaadzos/installed ]; then sleep 8; notify-send -a Kaa
 # and removes it again as soon as one appears, so a click, drag or selection
 # inside an application is never intercepted.
 exec /usr/local/bin/kaadzos-desktop watch
-# Bottom dock plus the desktop clock: a second Waybar instance with its own
-# config and stylesheet. Waybar owns the exclusive zone, so the dock reserves
-# its strip and covers no window.
-exec sh -c 'waybar -c "\$HOME/.config/waybar/dock.json" -s "\$HOME/.config/waybar/dock.css" >/tmp/waybar-dock.log 2>&1'
+# Bottom dock plus the desktop clock: Sway owns this bar, so its hide mode
+# really hides the dock while a window is focused and shows it again while
+# Super is held. Sway runs swaybar_command as one program name without a
+# shell, so /usr/local/bin/kaadzos-dock finds the user's dock.json and
+# dock.css and passes Sway's bar id (-b dock) to Waybar's Sway IPC.
+bar {
+    id dock
+    swaybar_command /usr/local/bin/kaadzos-dock
+    mode hide
+    hidden_state hide
+    modifier Mod4
+    position bottom
+}
 # Desktop shortcuts: Terminal, Files and Browser on the left of the empty
 # desktop. The GTK layer-shell client draws on the bottom layer, so a window
 # covers it, and it reserves no space. Only its tiles take pointer input, so
@@ -466,7 +475,7 @@ cat > "$cfg/waybar/dock.json" <<DOCK
 {
     "layer": "top",
     "position": "bottom",
-    "mode": "hide",
+    "ipc": true,
     "height": 44,
     "spacing": 0,
     "modules-left": [],

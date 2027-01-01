@@ -9,6 +9,8 @@ set -eu
 
 root=$(cd "$(dirname "$0")/.." && pwd)
 gui="$root/config/includes.chroot/usr/local/libexec/kaadzos/kaadzos-gui.py"
+icons_py="$root/config/includes.chroot/usr/local/libexec/kaadzos/desktop-icons.py"
+settings_sh="$root/config/includes.chroot/usr/local/bin/kaadzos-settings"
 
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
@@ -28,7 +30,21 @@ PY
 
 export XDG_CONFIG_HOME="$tmp/config"
 export XDG_CACHE_HOME="$tmp/cache"
-mkdir -p "$XDG_CONFIG_HOME/kaadzos"
+# The switch test runs the real kaadzos-settings helper through the same
+# command name the page table uses, with notify-send stubbed out.
+bin="$tmp/bin"
+mkdir -p "$bin" "$XDG_CONFIG_HOME/kaadzos"
+cat > "$bin/kaadzos-settings" <<EOF
+#!/bin/sh
+exec sh "$settings_sh" "\$@"
+EOF
+chmod +x "$bin/kaadzos-settings"
+cat > "$bin/notify-send" <<'EOF'
+#!/bin/sh
+exit 0
+EOF
+chmod +x "$bin/notify-send"
+export PATH="$bin:$PATH"
 printf 'accent=blue\n' > "$XDG_CONFIG_HOME/kaadzos/theme.conf"
 printf 'keyboard_layout=de\ntouchpad_tap=off\n' \
   > "$XDG_CONFIG_HOME/kaadzos/settings.conf"
@@ -80,8 +96,10 @@ for needle in \
 done
 
 echo "== the accent and the state come from the user's files =="
-python3 - "$gui" <<'PY' || fail "the accent, state or settings helpers are wrong"
+python3 - "$gui" "$icons_py" <<'PY' || fail "the accent, state or settings helpers are wrong"
 import importlib.util
+import os
+import subprocess
 import sys
 
 spec = importlib.util.spec_from_file_location("kaadzos_gui", sys.argv[1])
@@ -124,12 +142,98 @@ if update.get("status") != "update-available":
     raise SystemExit("the update state was not read: %r" % update)
 if update.get("latest_version") != "0.5.8":
     raise SystemExit("the update version was lost: %r" % update)
+
+# Every switch row must have a reachable action: either a command, or an
+# on/off pair whose commands exist in ALLOWED and actually reach the helper
+# through on_switch. A row with only on/off and no command must not be a
+# no-op switch.
+desktop_clock_row = None
+switch_rows = 0
+for app in ("settings", "control"):
+    for _page, _title, _subtitle, rows in module.pages(app):
+        for row in rows:
+            if row.get("kind") != "switch":
+                continue
+            switch_rows += 1
+            for state in (True, False):
+                argv = module.switch_command(row, state)
+                if not argv:
+                    raise SystemExit(
+                        "switch row %r has no action for state %r"
+                        % (row.get("label"), state))
+                if argv[0] not in module.ALLOWED:
+                    raise SystemExit(
+                        "switch row %r runs unknown command %r"
+                        % (row.get("label"), argv[0]))
+            if row.get("on") or row.get("off"):
+                if (module.switch_command(row, True) != row.get("on")
+                        or module.switch_command(row, False) != row.get("off")):
+                    raise SystemExit(
+                        "state commands for %r do not match on/off"
+                        % row.get("label"))
+            # Every switch row must actually reach the runner for both states.
+            seen = []
+            original_run = module.run_action
+            module.run_action = lambda argv, capture=False: seen.append(list(argv))
+            try:
+                for state in (True, False):
+                    if module.run_switch(row, state) is not True:
+                        raise SystemExit(
+                            "switch row %r did not run for state %r"
+                            % (row.get("label"), state))
+            finally:
+                module.run_action = original_run
+            if len(seen) != 2 or seen[0][0] not in module.ALLOWED \
+                    or seen[1][0] not in module.ALLOWED:
+                raise SystemExit(
+                    "switch row %r did not run its allowed commands"
+                    % row.get("label"))
+            if app == "settings" and row.get("label") == "Desktop clock":
+                desktop_clock_row = row
+if switch_rows < 5:
+    raise SystemExit("too few switch rows: %d" % switch_rows)
+if desktop_clock_row is None:
+    raise SystemExit("the Desktop clock switch row is missing")
+with open(sys.argv[1], encoding="utf-8") as handle:
+    gui_source = handle.read()
+if "run_switch(row, state)" not in gui_source:
+    raise SystemExit("on_switch must run run_switch(row, state)")
+
+# Ticking Desktop clock off writes desktop_clock=off through kaadzos-settings
+# desktop-clock off, and the desktop clock client reads that key as hidden;
+# on writes desktop_clock=on and shows the clock again.
+off = module.switch_command(desktop_clock_row, False)
+on = module.switch_command(desktop_clock_row, True)
+if off != ["kaadzos-settings", "desktop-clock", "off"]:
+    raise SystemExit("Desktop clock off command is wrong: %r" % (off,))
+if on != ["kaadzos-settings", "desktop-clock", "on"]:
+    raise SystemExit("Desktop clock on command is wrong: %r" % (on,))
+settings_path = os.path.join(module.config_home(), "kaadzos", "settings.conf")
+icons_spec = importlib.util.spec_from_file_location("desktop_icons", sys.argv[2])
+icons = importlib.util.module_from_spec(icons_spec)
+icons_spec.loader.exec_module(icons)
+result = subprocess.run(off, capture_output=True, text=True)
+if result.returncode != 0:
+    raise SystemExit("Desktop clock off failed: %s" % result.stderr)
+with open(settings_path, encoding="utf-8") as handle:
+    if "desktop_clock=off\n" not in handle.read():
+        raise SystemExit("the clock switch did not write desktop_clock=off")
+if icons.desktop_clock_enabled() is not False:
+    raise SystemExit("the desktop clock must hide after the switch goes off")
+result = subprocess.run(on, capture_output=True, text=True)
+if result.returncode != 0:
+    raise SystemExit("Desktop clock on failed: %s" % result.stderr)
+with open(settings_path, encoding="utf-8") as handle:
+    if "desktop_clock=on\n" not in handle.read():
+        raise SystemExit("the clock switch did not write desktop_clock=on")
+if icons.desktop_clock_enabled() is not True:
+    raise SystemExit("the desktop clock must show after the switch goes on")
 PY
 
 echo "== the window builds every page =="
 if python3 -c 'import gi' 2>/dev/null && command -v xvfb-run >/dev/null 2>&1; then
   for app in settings control; do
-    xvfb-run -a python3 "$gui" "$app" --self-test \
+    XDG_CONFIG_HOME="$tmp/config" xvfb-run -a python3 "$gui" "$app" --self-test \
       || fail "the $app window could not build its pages"
   done
 else

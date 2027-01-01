@@ -102,8 +102,8 @@ grep -Fqx 'client.focused #22c55e #0a0a0a #ffffff #292929 #292929' "$borders" \
 expect 'swaymsg [client.focused #22c55e #0a0a0a #ffffff #292929 #292929]'
 expect 'pkill [-x] [waybar]'
 expect 'swaymsg [exec waybar]'
-expect 'swaymsg [exec waybar -c'
-expect 'waybar-dock.log'
+expect 'swaymsg [reload]'
+expect 'swaymsg [bar mode hide dock]'
 
 if [ "$(grep -c 'kaadzos-accent-begin' "$style")" -ne 1 ] \
    || [ "$(grep -c 'kaadzos-accent-end' "$style")" -ne 1 ]; then

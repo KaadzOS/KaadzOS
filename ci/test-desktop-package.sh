@@ -17,13 +17,13 @@ fail() {
 }
 
 echo "== build the package =="
-bash "$root/ci/build-desktop-package.sh" 0.5.7 "$tmp/debs"
-deb="$tmp/debs/kaadzos-desktop_0.5.7_all.deb"
+bash "$root/ci/build-desktop-package.sh" 0.5.8 "$tmp/debs"
+deb="$tmp/debs/kaadzos-desktop_0.5.8_all.deb"
 test -f "$deb" || fail "the .deb was not built"
 
 echo "== check the control metadata =="
 test "$(dpkg-deb -f "$deb" Package)" = kaadzos-desktop
-test "$(dpkg-deb -f "$deb" Version)" = 0.5.7
+test "$(dpkg-deb -f "$deb" Version)" = 0.5.8
 test "$(dpkg-deb -f "$deb" Architecture)" = all
 depends=$(dpkg-deb -f "$deb" Depends)
 for dep in python3-gi python3-gi-cairo gir1.2-gtk-3.0 gir1.2-gtklayershell-0.1 \
@@ -55,6 +55,7 @@ for path in \
   /usr/share/applications/kaadzos-wallpaper.desktop \
   /usr/local/bin/kaadzos-desktop \
   /usr/local/bin/kaadzos-accent \
+  /usr/local/bin/kaadzos-dock \
   /usr/local/bin/kaadzos-lock \
   /usr/local/bin/kaadzos-osd \
   /usr/local/bin/kaadzos-welcome \
@@ -87,6 +88,10 @@ for name in 01-orbital 02-alley 03-leaves 04-fuji 05-lamp 06-train 07-city; do
 done
 test -x "$tmp/root/usr/local/bin/kaadzos-desktop-app" \
   || fail "the icon wrapper must be executable"
+test -x "$tmp/root/usr/local/bin/kaadzos-dock" \
+  || fail "the dock launcher must be executable"
+grep -Fq 'dock.json' "$tmp/root/usr/local/bin/kaadzos-dock" \
+  || fail "the dock launcher must start Waybar with the dock config"
 test -x "$tmp/root/usr/local/libexec/kaadzos/desktop-icons.py" \
   || fail "the icon client must be executable"
 test -x "$tmp/root/usr/local/libexec/kaadzos/kaadzos-gui.py" \
@@ -143,7 +148,8 @@ grep -q '^exec /usr/local/bin/kaadzos-desktop watch$' "$sway" \
   || fail "the Sway config must start the desktop-click watcher"
 grep -q '^exec /usr/local/bin/kaadzos-update daemon$' "$sway" \
   || fail "the Sway config must start the update checker"
-grep -q 'dock.json' "$sway" || fail "the Sway config must start the dock"
+grep -q 'swaybar_command /usr/local/bin/kaadzos-dock' "$sway" \
+  || fail "the Sway config must own the dock bar"
 grep -Fq 'bindsym $mod+Shift+w exec kaadzos-settings wallpapers' "$sway" \
   || fail "the Sway config must bind Super+Shift+W to the wallpaper grid"
 

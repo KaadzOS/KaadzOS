@@ -81,6 +81,7 @@ files=(
   # Credits and desktop helpers.
   usr/share/doc/kaadzos-desktop/wallpaper-credits.md
   usr/local/bin/kaadzos-accent
+  usr/local/bin/kaadzos-dock
   usr/local/bin/kaadzos-desktop
   usr/local/bin/kaadzos-desktop-app
   usr/local/bin/kaadzos-lock

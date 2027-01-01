@@ -569,6 +569,31 @@ def command_for(row):
     return row.get("command")
 
 
+def switch_command(row, state):
+    """Return the argv a switch row runs for state (True = on), or None.
+
+    A switch row may name one command per state (on and off) instead of a
+    single command. Those rows have no "command" key, so the state pair must
+    be resolved first; otherwise the switch would do nothing.
+    """
+    on = row.get("on")
+    off = row.get("off")
+    if on or off:
+        argv = on if state else off
+        return list(argv) if argv else None
+    command = command_for(row)
+    return list(command) if command else None
+
+
+def run_switch(row, state):
+    """Run a switch row's action for state. Return True when one ran."""
+    argv = switch_command(row, state)
+    if not argv:
+        return False
+    run_action(argv)
+    return True
+
+
 def check_commands(app):
     """Return a list of unknown commands in the page table."""
     unknown = []
@@ -973,13 +998,8 @@ class AppWindow:
                 return switch
 
             def on_switch(self, _switch, state, row):
-                command = command_for(row)
-                if not command:
+                if not run_switch(row, state):
                     return False
-                argv = list(command)
-                if row.get("on") or row.get("off"):
-                    argv = list(row["on"] if state else row["off"])
-                run_action(argv)
                 self.after_action()
                 return False
 

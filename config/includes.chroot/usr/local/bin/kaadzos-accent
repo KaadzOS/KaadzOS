@@ -282,15 +282,15 @@ apply_live() {
       nohup waybar >/dev/null 2>&1 &
     fi
   fi
-  # The dock is a second Waybar instance with its own stylesheet; the kill
-  # above stopped both, so start both again.
+  # The bottom dock is a Sway-owned bar (bar id dock); the kill above stopped
+  # it too. A Sway reload starts it again from the bar block, sends the hide
+  # mode back to Waybar's Sway IPC, and the bar stays hidden until Super.
   if [ -f "$config_home/waybar/dock.css" ] && have waybar; then
-    if have swaymsg \
-       && swaymsg "exec waybar -c '$config_home/waybar/dock.json' -s '$config_home/waybar/dock.css' >/tmp/waybar-dock.log 2>&1" >/dev/null 2>&1; then
-      :
+    if have swaymsg && swaymsg reload >/dev/null 2>&1; then
+      swaymsg 'bar mode hide dock' >/dev/null 2>&1 || true
     else
-      nohup waybar -c "$config_home/waybar/dock.json" -s "$config_home/waybar/dock.css" \
-        >/tmp/waybar-dock.log 2>&1 &
+      nohup waybar -b dock -c "$config_home/waybar/dock.json" \
+        -s "$config_home/waybar/dock.css" >/tmp/waybar-dock.log 2>&1 &
     fi
   fi
   # Notifications read their config when they start; makoctl reload repaints

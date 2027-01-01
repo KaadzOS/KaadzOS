@@ -1,0 +1,11 @@
+#!/bin/sh
+# KaadzOS bottom dock launcher. Sway owns the dock as its own bar block and
+# runs swaybar_command as one program name (it cannot pass Waybar's -c/-s
+# options or expand $HOME), appending the bar id as -b dock. This wrapper
+# resolves the per-user Waybar config and stylesheet and passes that -b dock
+# through to Waybar's Sway IPC integration, so Sway's hide mode works.
+set -eu
+
+config_home=${XDG_CONFIG_HOME:-${HOME:-/tmp}/.config}
+exec waybar -c "$config_home/waybar/dock.json" \
+  -s "$config_home/waybar/dock.css" "$@" >/tmp/waybar-dock.log 2>&1
